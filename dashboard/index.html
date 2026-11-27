@@ -1056,6 +1056,16 @@
       align-items: start;
     }
 
+    /* إصلاح الموبايل: منع أي عنصر داخل نافذة المنتج من توسيعها أوسع من الشاشة */
+    .product-modal-layout,
+    .product-modal-layout > *,
+    .form-grid,
+    .form-group,
+    .modal-tabs { min-width: 0; }
+    dialog { max-width: 94vw; }
+    .dialog-content { overflow-x: hidden; }
+    input, select, textarea { max-width: 100%; }
+
     .modal-tabs {
       display: flex;
       gap: 8px;
@@ -1763,6 +1773,16 @@
         <div class="muted" style="font-size:12px;">يمكنك اختيار أكثر من صورة في نفس الوقت</div>
       </div>
 
+      <div id="reviewsPending" style="display:none; margin-top:12px;">
+        <div class="muted" style="font-size:12.5px; margin-bottom:6px;">صور جاهزة للرفع — اضغط «تأكيد الرفع» لإضافتها للمنتج</div>
+        <div id="reviewsPendingStrip" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+        <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+          <button type="button" class="primary" id="reviewsConfirmBtn">تأكيد الرفع</button>
+          <button type="button" class="secondary" id="reviewsCancelBtn">إلغاء</button>
+        </div>
+      </div>
+      <div id="reviewsStatus" class="muted" style="font-size:12.5px; margin-top:8px; min-height:18px;"></div>
+
       <div id="reviewsListContainer"></div>
 
       <div class="dialog-footer">
@@ -1848,11 +1868,6 @@
       <div class="product-modal-layout">
         <!-- الجانب الأيمن: الحقول والتبويبات -->
         <div>
-          <div class="modal-tabs">
-            <button type="button" class="modal-tab-btn active" data-tab="basicTab">1. البيانات الأساسية والتسعير</button>
-            <button type="button" class="modal-tab-btn" data-tab="medicalTab">2. الإرشادات والتفاصيل</button>
-          </div>
-
           <!-- تبويب البيانات الأساسية -->
           <div id="basicTab" class="form-grid">
             <div class="visibility-box">
@@ -1924,7 +1939,8 @@
             </div>
           </div>
 
-          <!-- تبويب الإرشادات والتفاصيل -->
+          <!-- حقول الإرشادات والتفاصيل: مخفية من الواجهة بناءً على طلب صاحب المتجر (نوفمبر 2026).
+               تبقى في الصفحة حتى لا تُمسح قيمها من قاعدة البيانات عند حفظ المنتج. -->
           <div id="medicalTab" class="form-grid" hidden>
             <div class="form-group full">
               <label for="productIndications">دواعي الاستخدام</label>
@@ -2969,6 +2985,9 @@ window.TEVES_DEMO = (function () {
     if (!p) return;
     $('reviewsProductId').value = p.id;
     $('reviewsModalTitle').textContent = `آراء العملاء: ${p.name}`;
+    pendingReviewFiles = [];
+    renderPendingReviews();
+    setReviewsStatus('');
     renderReviewsGrid(p);
     reviewsDialog.showModal();
   }
@@ -3006,6 +3025,7 @@ window.TEVES_DEMO = (function () {
     busy = true;
     const zone = $('reviewsDropZone');
     zone.classList.add('is-busy');
+    setReviewsStatus('جاري رفع الصور...');
     const uploaded = [];
     try {
       // compress in order first, so a bad file stops before anything is uploaded
@@ -3022,9 +3042,11 @@ window.TEVES_DEMO = (function () {
       }
       await dbInsert('product_reviews', rows);
       showToast(`تمت إضافة (${rows.length}) صورة من آراء العملاء`);
+      setReviewsStatus(`تمت إضافة (${rows.length}) صورة. الصور هتظهر تحت المنتج في الموقع بعد تحديث الصفحة.`);
     } catch (err) {
       for (const p of uploaded) { try { await storageRemove(p); } catch (e) { /* best effort cleanup */ } }
       showToast(err.full ? FULL_MSG : 'خطأ في رفع الصور: ' + err.message);
+      setReviewsStatus('لم تتم الإضافة: ' + (err.full ? FULL_MSG : err.message), true);
     }
     zone.classList.remove('is-busy');
     busy = false;
@@ -3033,11 +3055,63 @@ window.TEVES_DEMO = (function () {
     if (fresh) renderReviewsGrid(fresh);
   }
 
-  setupFileDragAndDrop($('reviewsDropZone'), handleReviewFilesUpload);
-  $('reviewScreenshotsInput').addEventListener('change', async (e) => {
-    const files = Array.from(e.target.files);
-    await handleReviewFilesUpload(files);
+  // الصور المختارة تنتظر ضغط «تأكيد الرفع» قبل ما تترفع فعلاً
+  let pendingReviewFiles = [];
+  function setReviewsStatus(text, isErr) {
+    const el = $('reviewsStatus');
+    if (!el) return;
+    el.textContent = text || '';
+    el.style.color = isErr ? '#c92a2a' : 'var(--muted)';
+  }
+  function renderPendingReviews() {
+    const wrap = $('reviewsPending'), strip = $('reviewsPendingStrip');
+    if (!wrap || !strip) return;
+    strip.innerHTML = '';
+    pendingReviewFiles.forEach((f, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.title = 'إزالة هذه الصورة';
+      b.style.cssText = 'position:relative;width:78px;height:104px;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;cursor:pointer';
+      const img = document.createElement('img');
+      img.src = URL.createObjectURL(f);
+      img.alt = '';
+      img.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block';
+      const x = document.createElement('span');
+      x.textContent = '×';
+      x.style.cssText = 'position:absolute;top:2px;inset-inline-end:2px;background:rgba(94,0,45,.85);color:#fff;border-radius:50%;width:18px;height:18px;display:grid;place-items:center;font-size:12px;line-height:1';
+      b.appendChild(img); b.appendChild(x);
+      b.addEventListener('click', () => { pendingReviewFiles.splice(i, 1); renderPendingReviews(); });
+      strip.appendChild(b);
+    });
+    wrap.style.display = pendingReviewFiles.length ? 'block' : 'none';
+    const btn = $('reviewsConfirmBtn');
+    if (btn) btn.textContent = pendingReviewFiles.length > 1 ? ('تأكيد رفع (' + pendingReviewFiles.length + ') صور') : 'تأكيد الرفع';
+  }
+  $('reviewScreenshotsInput').addEventListener('change', (e) => {
+    const files = Array.from(e.target.files || []);
     e.target.value = '';
+    if (!files.length) return;
+    pendingReviewFiles = pendingReviewFiles.concat(files);
+    setReviewsStatus('');
+    renderPendingReviews();
+  });
+  $('reviewsCancelBtn').addEventListener('click', () => {
+    pendingReviewFiles = [];
+    renderPendingReviews();
+    setReviewsStatus('تم إلغاء الصور المختارة.');
+  });
+  $('reviewsConfirmBtn').addEventListener('click', async () => {
+    if (!pendingReviewFiles.length || busy) return;
+    const files = pendingReviewFiles.slice();
+    pendingReviewFiles = [];
+    renderPendingReviews();
+    await handleReviewFilesUpload(files);
+  });
+  setupFileDragAndDrop($('reviewsDropZone'), (files) => {
+    if (!files || !files.length) return;
+    pendingReviewFiles = pendingReviewFiles.concat(Array.from(files));
+    setReviewsStatus('');
+    renderPendingReviews();
   });
 
   async function deleteReview(reviewId) {
