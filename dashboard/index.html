@@ -1221,6 +1221,97 @@
       transform: scale(1.08);
     }
 
+    .edit-shot-btn {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border-radius: 50%;
+      background: rgba(94, 0, 45, 0.92);
+      color: #fff;
+      font-size: 13px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    .edit-shot-btn:hover {
+      background: var(--wine-dark);
+      transform: scale(1.08);
+    }
+
+    /* محرر وقص صور آراء العملاء */
+    dialog#imageEditorDialog {
+      width: min(720px, 95vw);
+    }
+
+    .img-ed-stage {
+      position: relative;
+      background: #1b110f;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      min-height: 180px;
+      max-height: 46vh;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .img-ed-stage canvas {
+      display: block;
+      max-width: 100%;
+      max-height: 46vh;
+      cursor: crosshair;
+    }
+
+    .img-ed-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 14px;
+      padding: 10px 12px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+    }
+
+    .img-ed-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .img-ed-btn {
+      padding: 6px 11px;
+      font-size: 12.5px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line);
+      background: var(--paper);
+      color: var(--bean);
+    }
+
+    .img-ed-btn:hover {
+      border-color: var(--wine);
+      color: var(--wine);
+    }
+
+    .img-ed-btn.active {
+      background: var(--wine);
+      color: #fff;
+      border-color: var(--wine);
+    }
+
+    .img-ed-dims {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      direction: ltr;
+    }
+
     /* إدارة الأقسام */
     .add-cat-box {
       background: var(--surface);
@@ -1796,6 +1887,38 @@
     <img id="lightboxImg" src="" alt="معاينة رأي العميل">
     <div style="margin-top: 12px;">
       <button type="button" class="secondary" onclick="document.getElementById('lightboxDialog').close()">إغلاق المعاينة</button>
+    </div>
+  </dialog>
+
+  <!-- محرر وقص صور آراء العملاء -->
+  <dialog id="imageEditorDialog">
+    <div class="dialog-content">
+      <h2>
+        <span>تعديل وقص الصورة</span>
+        <span class="img-ed-dims" id="imgEdDims"></span>
+      </h2>
+      <div class="img-ed-stage" id="imgEdStage">
+        <canvas id="imgEdCanvas"></canvas>
+      </div>
+      <div class="img-ed-toolbar">
+        <div class="img-ed-group" id="imgEdRatios">
+          <button type="button" class="img-ed-btn active" data-ratio="free">قص حر</button>
+          <button type="button" class="img-ed-btn" data-ratio="0.75">3:4</button>
+          <button type="button" class="img-ed-btn" data-ratio="1">1:1</button>
+          <button type="button" class="img-ed-btn" data-ratio="1.3333">4:3</button>
+          <button type="button" class="img-ed-btn" data-ratio="0.5625">9:16</button>
+        </div>
+        <div class="img-ed-group">
+          <button type="button" class="img-ed-btn" id="imgEdRotateLeft" title="تدوير لليسار">↺ تدوير</button>
+          <button type="button" class="img-ed-btn" id="imgEdRotateRight" title="تدوير لليمين">↻ تدوير</button>
+          <button type="button" class="img-ed-btn" id="imgEdFlipH" title="قلب أفقي">⇄ قلب</button>
+          <button type="button" class="img-ed-btn" id="imgEdReset">إعادة ضبط</button>
+        </div>
+      </div>
+      <div class="dialog-footer">
+        <button type="button" class="secondary" id="imgEdCancelBtn">إلغاء</button>
+        <button type="button" class="primary" id="imgEdSaveBtn">حفظ التعديل</button>
+      </div>
     </div>
   </dialog>
 
@@ -3003,6 +3126,7 @@ window.TEVES_DEMO = (function () {
     container.innerHTML = '<div class="reviews-grid">' + list.map((r, idx) => `
       <div class="review-shot-card" data-review-id="${esc(r.id)}">
         <img src="${esc(r.image_url)}" alt="رأي عميل ${idx + 1}" loading="lazy" class="review-img">
+        <button type="button" class="edit-shot-btn" title="قص وتعديل الصورة">✎</button>
         <button type="button" class="delete-shot-btn" title="حذف هذه الصورة">✕</button>
       </div>`).join('') + '</div>';
   }
@@ -3011,6 +3135,7 @@ window.TEVES_DEMO = (function () {
     const card = e.target.closest('[data-review-id]');
     if (!card) return;
     if (e.target.closest('.delete-shot-btn')) return deleteReview(card.dataset.reviewId);
+    if (e.target.closest('.edit-shot-btn')) return editExistingReview(card.dataset.reviewId);
     if (e.target.closest('.review-img')) {
       $('lightboxImg').src = card.querySelector('img').src;
       $('lightboxDialog').showModal();
@@ -3068,32 +3193,87 @@ window.TEVES_DEMO = (function () {
     if (!wrap || !strip) return;
     strip.innerHTML = '';
     pendingReviewFiles.forEach((f, i) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.title = 'إزالة هذه الصورة';
-      b.style.cssText = 'position:relative;width:78px;height:104px;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;cursor:pointer';
+      const box = document.createElement('div');
+      box.style.cssText = 'position:relative;width:78px;height:104px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff';
       const img = document.createElement('img');
       img.src = URL.createObjectURL(f);
       img.alt = '';
       img.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block';
-      const x = document.createElement('span');
+      const ed = document.createElement('button');
+      ed.type = 'button';
+      ed.title = 'قص وتعديل الصورة';
+      ed.textContent = '✎';
+      ed.style.cssText = 'position:absolute;top:2px;inset-inline-start:2px;background:rgba(94,0,45,.9);color:#fff;border:0;border-radius:50%;width:20px;height:20px;padding:0;display:grid;place-items:center;font-size:11px;line-height:1;cursor:pointer';
+      ed.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        openImageEditor(f, {
+          onSave: (croppedFile) => {
+            pendingReviewFiles[i] = croppedFile;
+            renderPendingReviews();
+            showToast('تم تعديل الصورة بنجاح');
+          }
+        });
+      });
+      const x = document.createElement('button');
+      x.type = 'button';
+      x.title = 'إزالة هذه الصورة';
       x.textContent = '×';
-      x.style.cssText = 'position:absolute;top:2px;inset-inline-end:2px;background:rgba(94,0,45,.85);color:#fff;border-radius:50%;width:18px;height:18px;display:grid;place-items:center;font-size:12px;line-height:1';
-      b.appendChild(img); b.appendChild(x);
-      b.addEventListener('click', () => { pendingReviewFiles.splice(i, 1); renderPendingReviews(); });
-      strip.appendChild(b);
+      x.style.cssText = 'position:absolute;top:2px;inset-inline-end:2px;background:rgba(201,42,42,.9);color:#fff;border:0;border-radius:50%;width:20px;height:20px;padding:0;display:grid;place-items:center;font-size:12px;line-height:1;cursor:pointer';
+      x.addEventListener('click', () => { pendingReviewFiles.splice(i, 1); renderPendingReviews(); });
+      box.appendChild(img); box.appendChild(ed); box.appendChild(x);
+      strip.appendChild(box);
     });
     wrap.style.display = pendingReviewFiles.length ? 'block' : 'none';
     const btn = $('reviewsConfirmBtn');
     if (btn) btn.textContent = pendingReviewFiles.length > 1 ? ('تأكيد رفع (' + pendingReviewFiles.length + ') صور') : 'تأكيد الرفع';
   }
+
+  async function editExistingReview(reviewId) {
+    const r = reviews.find((x) => String(x.id) === String(reviewId));
+    if (!r || busy) return;
+    openImageEditor(r.image_url, {
+      onSave: async (croppedFile) => {
+        if (busy) return;
+        busy = true;
+        setReviewsStatus('جاري حفظ الصورة المعدلة...');
+        let uploadedPath = '';
+        try {
+          const blob = await compressImage(croppedFile, 0.85, LIMITS.review);
+          const path = `reviews/${r.product_id}/${Date.now()}-${randomId()}.jpg`;
+          const newUrl = await storageUpload(path, blob);
+          uploadedPath = path;
+          await dbPatch('product_reviews', `id=eq.${encodeURIComponent(r.id)}`, { image_url: newUrl });
+          const oldUrl = r.image_url;
+          if (oldUrl) { try { await storageRemove(oldUrl); } catch (e) { /* best effort */ } }
+          showToast('تم تعديل وحفظ صورة الرأي');
+          setReviewsStatus('تم حفظ التعديل بنجاح.');
+        } catch (err) {
+          if (uploadedPath) { try { await storageRemove(uploadedPath); } catch (e) { /* cleanup */ } }
+          showToast(err.full ? FULL_MSG : 'تعذر حفظ التعديل: ' + err.message);
+          setReviewsStatus('لم يتم الحفظ: ' + (err.full ? FULL_MSG : err.message), true);
+        }
+        busy = false;
+        await reloadSafely();
+        const fresh = products.find((p) => String(p.id) === String(r.product_id));
+        if (fresh) renderReviewsGrid(fresh);
+      }
+    });
+  }
+  function queueReviewFilesWithEditor(files) {
+    files = Array.from(files || []).filter(Boolean);
+    if (!files.length) return;
+    openImageEditorQueue(files, (edited) => {
+      if (!edited.length) return;
+      pendingReviewFiles = pendingReviewFiles.concat(edited);
+      setReviewsStatus('');
+      renderPendingReviews();
+    });
+  }
+
   $('reviewScreenshotsInput').addEventListener('change', (e) => {
     const files = Array.from(e.target.files || []);
     e.target.value = '';
-    if (!files.length) return;
-    pendingReviewFiles = pendingReviewFiles.concat(files);
-    setReviewsStatus('');
-    renderPendingReviews();
+    queueReviewFilesWithEditor(files);
   });
   $('reviewsCancelBtn').addEventListener('click', () => {
     pendingReviewFiles = [];
@@ -3108,10 +3288,7 @@ window.TEVES_DEMO = (function () {
     await handleReviewFilesUpload(files);
   });
   setupFileDragAndDrop($('reviewsDropZone'), (files) => {
-    if (!files || !files.length) return;
-    pendingReviewFiles = pendingReviewFiles.concat(Array.from(files));
-    setReviewsStatus('');
-    renderPendingReviews();
+    queueReviewFilesWithEditor(files);
   });
 
   async function deleteReview(reviewId) {
@@ -3727,7 +3904,344 @@ window.TEVES_DEMO = (function () {
     }
   }
 
-  window.TevesAdmin = { request, esc, customConfirm, showToast, products: () => products, reload: () => reloadSafely(), compressImage, storageUpload, storageRemove, randomId, FULL_MSG };
+  // ==========================================
+  // 18. Image Editor & Cropper (for customer reviews)
+  // ==========================================
+  const imgEdDialog = $('imageEditorDialog');
+  const imgEdCanvas = $('imgEdCanvas');
+  const imgEdCtx = imgEdCanvas.getContext('2d');
+  let edState = null;
+
+  function loadEditableImage(source) {
+    return new Promise(async (resolve, reject) => {
+      try {
+        let objUrl = '';
+        if (source instanceof Blob) {
+          objUrl = URL.createObjectURL(source);
+        } else {
+          const s = String(source || '');
+          if (s.startsWith('data:') || s.startsWith('blob:')) {
+            objUrl = s;
+          } else {
+            const res = await fetch(s, { mode: 'cors' });
+            if (!res.ok) throw new Error('تعذر تحميل الصورة');
+            const blob = await res.blob();
+            objUrl = URL.createObjectURL(blob);
+          }
+        }
+        const img = new Image();
+        img.onload = () => resolve({ img, revoke: objUrl.startsWith('blob:') ? objUrl : '' });
+        img.onerror = () => {
+          if (objUrl.startsWith('blob:')) URL.revokeObjectURL(objUrl);
+          reject(new Error('تعذر قراءة الصورة'));
+        };
+        img.src = objUrl;
+      } catch (e) {
+        reject(new Error('تعذر تحميل الصورة للتعديل: ' + (e.message || '')));
+      }
+    });
+  }
+
+  function buildTransformedCanvas(img, rotateDeg, flipH) {
+    const rad = ((rotateDeg % 360) + 360) % 360;
+    const swap = rad === 90 || rad === 270;
+    const w = swap ? img.height : img.width;
+    const h = swap ? img.width : img.height;
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, w, h);
+    ctx.save();
+    ctx.translate(w / 2, h / 2);
+    ctx.rotate((rad * Math.PI) / 180);
+    ctx.scale(flipH ? -1 : 1, 1);
+    ctx.drawImage(img, -img.width / 2, -img.height / 2);
+    ctx.restore();
+    return c;
+  }
+
+  function resetEditorCrop() {
+    if (!edState) return;
+    edState.srcCanvas = buildTransformedCanvas(edState.img, edState.rotate, edState.flipH);
+    const sw = edState.srcCanvas.width;
+    const sh = edState.srcCanvas.height;
+    const maxW = Math.min(660, window.innerWidth * 0.85);
+    const maxH = Math.min(400, window.innerHeight * 0.44);
+    const scale = Math.min(maxW / sw, maxH / sh, 1);
+    edState.dispW = Math.max(120, Math.round(sw * scale));
+    edState.dispH = Math.max(120, Math.round(sh * scale));
+    imgEdCanvas.width = edState.dispW;
+    imgEdCanvas.height = edState.dispH;
+    edState.crop = { x: 0, y: 0, w: edState.dispW, h: edState.dispH };
+    applyAspectRatio(edState.ratio);
+    drawEditor();
+  }
+
+  function applyAspectRatio(ratio) {
+    if (!edState) return;
+    edState.ratio = ratio;
+    if (ratio === 'free') { drawEditor(); return; }
+    const r = Number(ratio);
+    if (!r || !Number.isFinite(r)) return;
+    const dw = edState.dispW;
+    const dh = edState.dispH;
+    let cw = edState.crop.w;
+    let ch = Math.round(cw / r);
+    if (ch > dh) { ch = dh; cw = Math.round(ch * r); }
+    if (cw > dw) { cw = dw; ch = Math.round(cw / r); }
+    const cx = Math.max(0, Math.min(dw - cw, Math.round(edState.crop.x + (edState.crop.w - cw) / 2)));
+    const cy = Math.max(0, Math.min(dh - ch, Math.round(edState.crop.y + (edState.crop.h - ch) / 2)));
+    edState.crop = { x: cx, y: cy, w: Math.max(24, cw), h: Math.max(24, ch) };
+    drawEditor();
+  }
+
+  function drawEditor() {
+    if (!edState) return;
+    const { dispW, dispH, crop, srcCanvas } = edState;
+    imgEdCtx.clearRect(0, 0, dispW, dispH);
+    imgEdCtx.drawImage(srcCanvas, 0, 0, dispW, dispH);
+
+    // Darken area outside crop
+    imgEdCtx.fillStyle = 'rgba(0, 0, 0, 0.56)';
+    imgEdCtx.fillRect(0, 0, dispW, crop.y);
+    imgEdCtx.fillRect(0, crop.y + crop.h, dispW, dispH - (crop.y + crop.h));
+    imgEdCtx.fillRect(0, crop.y, crop.x, crop.h);
+    imgEdCtx.fillRect(crop.x + crop.w, crop.y, dispW - (crop.x + crop.w), crop.h);
+
+    // Crop border
+    imgEdCtx.strokeStyle = '#fff';
+    imgEdCtx.lineWidth = 2;
+    imgEdCtx.strokeRect(crop.x, crop.y, crop.w, crop.h);
+
+    // Rule of thirds grid
+    imgEdCtx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+    imgEdCtx.lineWidth = 1;
+    imgEdCtx.beginPath();
+    imgEdCtx.moveTo(crop.x + crop.w / 3, crop.y);
+    imgEdCtx.lineTo(crop.x + crop.w / 3, crop.y + crop.h);
+    imgEdCtx.moveTo(crop.x + (2 * crop.w) / 3, crop.y);
+    imgEdCtx.lineTo(crop.x + (2 * crop.w) / 3, crop.y + crop.h);
+    imgEdCtx.moveTo(crop.x, crop.y + crop.h / 3);
+    imgEdCtx.lineTo(crop.x + crop.w, crop.y + crop.h / 3);
+    imgEdCtx.moveTo(crop.x, crop.y + (2 * crop.h) / 3);
+    imgEdCtx.lineTo(crop.x + crop.w, crop.y + (2 * crop.h) / 3);
+    imgEdCtx.stroke();
+
+    // Corner & edge handles
+    const hs = 10;
+    imgEdCtx.fillStyle = '#b89a68';
+    imgEdCtx.strokeStyle = '#fff';
+    imgEdCtx.lineWidth = 1.5;
+    const pts = [
+      [crop.x, crop.y],
+      [crop.x + crop.w, crop.y],
+      [crop.x, crop.y + crop.h],
+      [crop.x + crop.w, crop.y + crop.h],
+      [crop.x + crop.w / 2, crop.y],
+      [crop.x + crop.w / 2, crop.y + crop.h],
+      [crop.x, crop.y + crop.h / 2],
+      [crop.x + crop.w, crop.y + crop.h / 2]
+    ];
+    pts.forEach(([px, py]) => {
+      imgEdCtx.fillRect(px - hs / 2, py - hs / 2, hs, hs);
+      imgEdCtx.strokeRect(px - hs / 2, py - hs / 2, hs, hs);
+    });
+
+    const scaleX = srcCanvas.width / dispW;
+    const scaleY = srcCanvas.height / dispH;
+    $('imgEdDims').textContent = Math.round(crop.w * scaleX) + ' × ' + Math.round(crop.h * scaleY) + ' px';
+  }
+
+  function editorPoint(e) {
+    const rect = imgEdCanvas.getBoundingClientRect();
+    const scaleX = imgEdCanvas.width / rect.width;
+    const scaleY = imgEdCanvas.height / rect.height;
+    return {
+      x: (e.clientX - rect.left) * scaleX,
+      y: (e.clientY - rect.top) * scaleY
+    };
+  }
+
+  function hitTestCrop(pt, crop) {
+    const t = 16;
+    const nearL = Math.abs(pt.x - crop.x) <= t;
+    const nearR = Math.abs(pt.x - (crop.x + crop.w)) <= t;
+    const nearT = Math.abs(pt.y - crop.y) <= t;
+    const nearB = Math.abs(pt.y - (crop.y + crop.h)) <= t;
+    const inX = pt.x >= crop.x - t && pt.x <= crop.x + crop.w + t;
+    const inY = pt.y >= crop.y - t && pt.y <= crop.y + crop.h + t;
+    if (nearL && nearT) return 'nw';
+    if (nearR && nearT) return 'ne';
+    if (nearL && nearB) return 'sw';
+    if (nearR && nearB) return 'se';
+    if (nearT && inX) return 'n';
+    if (nearB && inX) return 's';
+    if (nearL && inY) return 'w';
+    if (nearR && inY) return 'e';
+    if (pt.x >= crop.x && pt.x <= crop.x + crop.w && pt.y >= crop.y && pt.y <= crop.y + crop.h) return 'move';
+    return null;
+  }
+
+  imgEdCanvas.addEventListener('pointerdown', (e) => {
+    if (!edState) return;
+    const pt = editorPoint(e);
+    const mode = hitTestCrop(pt, edState.crop);
+    if (!mode) return;
+    e.preventDefault();
+    imgEdCanvas.setPointerCapture(e.pointerId);
+    edState.drag = { mode, startPt: pt, startCrop: { ...edState.crop } };
+  });
+
+  imgEdCanvas.addEventListener('pointermove', (e) => {
+    if (!edState) return;
+    const pt = editorPoint(e);
+    if (!edState.drag) {
+      const m = hitTestCrop(pt, edState.crop);
+      imgEdCanvas.style.cursor = m === 'move' ? 'move' : m ? (m + '-resize') : 'default';
+      return;
+    }
+    const { mode, startPt, startCrop } = edState.drag;
+    const dx = pt.x - startPt.x;
+    const dy = pt.y - startPt.y;
+    const dw = edState.dispW;
+    const dh = edState.dispH;
+    const minS = 28;
+    let { x, y, w, h } = startCrop;
+
+    if (mode === 'move') {
+      x = Math.max(0, Math.min(dw - w, startCrop.x + dx));
+      y = Math.max(0, Math.min(dh - h, startCrop.y + dy));
+    } else {
+      if (mode.includes('e')) w = Math.max(minS, Math.min(dw - x, startCrop.w + dx));
+      if (mode.includes('s')) h = Math.max(minS, Math.min(dh - y, startCrop.h + dy));
+      if (mode.includes('w')) {
+        const nx = Math.max(0, Math.min(startCrop.x + startCrop.w - minS, startCrop.x + dx));
+        w = startCrop.x + startCrop.w - nx;
+        x = nx;
+      }
+      if (mode.includes('n')) {
+        const ny = Math.max(0, Math.min(startCrop.y + startCrop.h - minS, startCrop.y + dy));
+        h = startCrop.y + startCrop.h - ny;
+        y = ny;
+      }
+      if (edState.ratio !== 'free') {
+        const r = Number(edState.ratio);
+        if (mode === 'n' || mode === 's') {
+          w = Math.round(h * r);
+          if (x + w > dw) { w = dw - x; h = Math.round(w / r); }
+        } else {
+          h = Math.round(w / r);
+          if (y + h > dh) { h = dh - y; w = Math.round(h * r); }
+        }
+        w = Math.max(minS, w);
+        h = Math.max(minS, h);
+      }
+    }
+    edState.crop = { x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h) };
+    drawEditor();
+  });
+
+  imgEdCanvas.addEventListener('pointerup', () => { if (edState) edState.drag = null; });
+  imgEdCanvas.addEventListener('pointercancel', () => { if (edState) edState.drag = null; });
+
+  $('imgEdRatios').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-ratio]');
+    if (!b || !edState) return;
+    $('imgEdRatios').querySelectorAll('.img-ed-btn').forEach((x) => x.classList.toggle('active', x === b));
+    applyAspectRatio(b.dataset.ratio);
+  });
+  $('imgEdRotateLeft').addEventListener('click', () => { if (!edState) return; edState.rotate = (edState.rotate - 90) % 360; resetEditorCrop(); });
+  $('imgEdRotateRight').addEventListener('click', () => { if (!edState) return; edState.rotate = (edState.rotate + 90) % 360; resetEditorCrop(); });
+  $('imgEdFlipH').addEventListener('click', () => { if (!edState) return; edState.flipH = !edState.flipH; resetEditorCrop(); });
+  $('imgEdReset').addEventListener('click', () => {
+    if (!edState) return;
+    edState.rotate = 0; edState.flipH = false; edState.ratio = 'free';
+    $('imgEdRatios').querySelectorAll('.img-ed-btn').forEach((x) => x.classList.toggle('active', x.dataset.ratio === 'free'));
+    resetEditorCrop();
+  });
+
+  function closeImageEditor(wasSaved) {
+    const cb = edState && !wasSaved ? edState.onCancel : null;
+    if (edState && edState.revoke) URL.revokeObjectURL(edState.revoke);
+    edState = null;
+    if (imgEdDialog.open) imgEdDialog.close();
+    if (cb) cb();
+  }
+
+  $('imgEdCancelBtn').addEventListener('click', () => closeImageEditor(false));
+  imgEdDialog.addEventListener('cancel', (e) => { e.preventDefault(); closeImageEditor(false); });
+
+  $('imgEdSaveBtn').addEventListener('click', async () => {
+    if (!edState) return;
+    const btn = $('imgEdSaveBtn');
+    setBusy(btn, true, 'جارٍ القص…');
+    try {
+      const { srcCanvas, dispW, dispH, crop, onSave } = edState;
+      const sx = Math.max(0, Math.round(crop.x * (srcCanvas.width / dispW)));
+      const sy = Math.max(0, Math.round(crop.y * (srcCanvas.height / dispH)));
+      const sw = Math.max(1, Math.min(srcCanvas.width - sx, Math.round(crop.w * (srcCanvas.width / dispW))));
+      const sh = Math.max(1, Math.min(srcCanvas.height - sy, Math.round(crop.h * (srcCanvas.height / dispH))));
+      const maxW = 1000;
+      const outW = sw > maxW ? maxW : sw;
+      const outH = sw > maxW ? Math.round(sh * (maxW / sw)) : sh;
+      const outCanvas = document.createElement('canvas');
+      outCanvas.width = outW;
+      outCanvas.height = outH;
+      const octx = outCanvas.getContext('2d');
+      octx.fillStyle = '#fff';
+      octx.fillRect(0, 0, outW, outH);
+      octx.drawImage(srcCanvas, sx, sy, sw, sh, 0, 0, outW, outH);
+      let q = 0.88;
+      let blob = await canvasToBlob(outCanvas, q);
+      while (blob && blob.size > LIMITS.review && q > 0.6) {
+        q = Math.max(0.6, +(q - 0.05).toFixed(2));
+        blob = await canvasToBlob(outCanvas, q);
+      }
+      if (!blob) throw new Error('تعذر حفظ الصورة');
+      const file = new File([blob], 'review-' + Date.now() + '.jpg', { type: 'image/jpeg' });
+      closeImageEditor(true);
+      if (onSave) await onSave(file);
+    } catch (err) {
+      showToast('تعذر قص الصورة: ' + (err.message || ''));
+    }
+    setBusy(btn, false);
+  });
+
+  async function openImageEditor(source, opts = {}) {
+    try {
+      const { img, revoke } = await loadEditableImage(source);
+      const titleEl = imgEdDialog.querySelector('h2 span:first-child');
+      if (titleEl) titleEl.textContent = opts.title || 'تعديل وقص الصورة';
+      edState = { img, revoke, rotate: 0, flipH: false, ratio: 'free', dispW: 0, dispH: 0, crop: null, drag: null, onSave: opts.onSave, onCancel: opts.onCancel };
+      $('imgEdRatios').querySelectorAll('.img-ed-btn').forEach((x) => x.classList.toggle('active', x.dataset.ratio === 'free'));
+      imgEdDialog.showModal();
+      resetEditorCrop();
+    } catch (err) {
+      showToast(err.message || 'تعذر فتح محرر الصورة');
+      if (opts.onCancel) opts.onCancel();
+    }
+  }
+
+  function openImageEditorQueue(files, onDone) {
+    const list = Array.from(files || []).filter(Boolean);
+    const results = [];
+    let idx = 0;
+    function next() {
+      if (idx >= list.length) { if (onDone) onDone(results); return; }
+      const i = idx++;
+      const title = list.length > 1 ? `تعديل وقص الصورة (${i + 1} من ${list.length})` : 'تعديل وقص الصورة';
+      openImageEditor(list[i], {
+        title,
+        onSave: (editedFile) => { results.push(editedFile); setTimeout(next, 0); },
+        onCancel: () => { setTimeout(next, 0); }
+      });
+    }
+    next();
+  }
+
+  window.TevesAdmin = { request, esc, customConfirm, showToast, products: () => products, reload: () => reloadSafely(), compressImage, storageUpload, storageRemove, randomId, FULL_MSG, openImageEditor, openImageEditorQueue };
   init();
 })();
 
@@ -4138,7 +4652,7 @@ window.TEVES_DEMO = (function () {
   const view = document.getElementById('siteRevView');
   if (!view) return;
   const KEY = 'site_reviews', MAX = 40, LIMIT = 400 * 1024;
-  let list = [], loaded = false, loading = false, failed = false, busy = false, note = '';
+  let list = [], pending = [], loaded = false, loading = false, failed = false, busy = false, note = '';
   const esc = (v) => A().esc(v);
 
   const style = document.createElement('style');
@@ -4151,11 +4665,11 @@ window.TEVES_DEMO = (function () {
     '.sr-card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius-md);overflow:hidden;box-shadow:var(--shadow-sm);display:grid}' +
     '.sr-img{position:relative;aspect-ratio:3/4;background:#fff}.sr-img img{width:100%;height:100%;object-fit:cover;display:block}' +
     '.sr-num{position:absolute;top:8px;inset-inline-start:8px;background:var(--wine);color:#fff;border-radius:999px;min-width:24px;height:24px;display:grid;place-items:center;font-size:12px;font-weight:700;padding:0 6px}' +
-    '.sr-acts{display:flex;gap:6px;padding:8px;justify-content:space-between}' +
-    '.sr-btn{border:1px solid var(--line);background:#fff;color:var(--wine);border-radius:var(--radius-sm);font:inherit;font-size:12px;font-weight:700;padding:7px 10px;cursor:pointer;flex:1}' +
+    '.sr-acts{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px}' +
+    '.sr-btn{border:1px solid var(--line);background:#fff;color:var(--wine);border-radius:var(--radius-sm);font:inherit;font-size:12px;font-weight:700;padding:6px 8px;cursor:pointer;min-width:0;width:100%}' +
     '.sr-btn:disabled{opacity:.4;cursor:default}.sr-btn.del{color:var(--danger);flex:0 0 auto}' +
     '.sr-msg{font-size:13px;min-height:18px;color:var(--success)}.sr-msg.err{color:var(--danger)}' +
-    '.sr-empty{color:var(--muted);text-align:center;padding:24px 0;font-size:14px}';
+    '.sr-pend{display:grid;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);padding:12px}' +    '.sr-pend-strip{display:flex;gap:10px;flex-wrap:wrap}' +    '.sr-pend-item{position:relative;width:86px;height:114px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}' +    '.sr-pend-item img{width:100%;height:100%;object-fit:cover;display:block}' +    '.sr-pend-ed{position:absolute;top:4px;inset-inline-start:4px;background:rgba(94,0,45,.92);color:#fff;border:0;border-radius:50%;width:24px;height:24px;padding:0;display:grid;place-items:center;font-size:12px;line-height:1;cursor:pointer}' +    '.sr-pend-del{position:absolute;top:4px;inset-inline-end:4px;background:rgba(201,42,42,.92);color:#fff;border:0;border-radius:50%;width:24px;height:24px;padding:0;display:grid;place-items:center;font-size:13px;line-height:1;cursor:pointer}' +    '.sr-pend-acts{display:flex;gap:8px;flex-wrap:wrap}' +    '.sr-empty{color:var(--muted);text-align:center;padding:24px 0;font-size:14px}';
   document.head.appendChild(style);
 
   const parse = (v) => {
@@ -4169,10 +4683,38 @@ window.TEVES_DEMO = (function () {
     if (loading && !loaded) { view.innerHTML = '<div class="sr-empty">جار التحميل...</div>'; return; }
     if (failed && !loaded) { view.innerHTML = '<div class="sr-empty">تعذر تحميل الآراء <button type="button" class="sr-btn" id="srRetry" style="flex:none">إعادة المحاولة</button></div>'; return; }
     view.innerHTML = '<div class="sr-wrap"><div class="sr-head"><h3>آراء العملاء في الموقع</h3><p>صور آراء العملاء اللي بتظهر في قسم "آراء عملائنا" بالموقع. الأول في القائمة هو الأول في الموقع. لو القائمة فاضية القسم بيختفي من الموقع.</p></div>' +
-      '<div class="sr-zone' + (busy ? ' busy' : '') + '" id="srZone"><input type="file" id="srInput" accept="image/*" multiple hidden><b>اضغط أو اسحب صور الآراء هنا</b><span>' + (busy ? 'جار الرفع...' : 'ممكن تختار أكثر من صورة') + '</span></div>' +
+      '<div class="sr-zone' + (busy ? ' busy' : '') + '" id="srZone"><input type="file" id="srInput" accept="image/*" multiple hidden><b>اضغط أو اسحب صور الآراء هنا</b><span>' + (busy ? 'جار الرفع...' : 'اختر صورة أو أكثر لتعديلها وقصها قبل الرفع') + '</span></div>' +
+      (pending.length ? '<div class="sr-pend" id="srPending"><div style="font-size:13px;font-weight:700;color:var(--wine);">صور جاهزة للرفع (' + pending.length + ') — اضغط ✎ لقص وتعديل أي صورة قبل تأكيد الرفع</div><div class="sr-pend-strip" id="srPendingStrip"></div><div class="sr-pend-acts"><button type="button" class="primary" id="srConfirmUploadBtn"' + (busy ? ' disabled' : '') + '>' + (pending.length > 1 ? 'تأكيد رفع (' + pending.length + ') صور' : 'تأكيد الرفع') + '</button><button type="button" class="secondary" id="srCancelPendingBtn"' + (busy ? ' disabled' : '') + '>إلغاء</button></div></div>' : '') +
       '<div class="sr-msg' + (note.startsWith('!') ? ' err' : '') + '" id="srMsg" role="status">' + esc(note.replace(/^!/, '')) + '</div>' +
       (list.length ? '<div class="sr-grid">' + list.map((u, i) => '<div class="sr-card"><div class="sr-img"><img src="' + esc(u) + '" alt="رأي عميل ' + (i + 1) + '" loading="lazy"><span class="sr-num">' + (i + 1) + '</span></div>' +
-        '<div class="sr-acts"><button type="button" class="sr-btn" data-act="up" data-i="' + i + '"' + (i === 0 || busy ? ' disabled' : '') + '>تقديم</button><button type="button" class="sr-btn" data-act="down" data-i="' + i + '"' + (i === list.length - 1 || busy ? ' disabled' : '') + '>تأخير</button><button type="button" class="sr-btn del" data-act="del" data-i="' + i + '"' + (busy ? ' disabled' : '') + '>حذف</button></div></div>').join('') + '</div>' : '<div class="sr-empty">لسه مفيش صور. القسم مخفي في الموقع لحد ما تضيف.</div>') + '</div>';
+        '<div class="sr-acts"><button type="button" class="sr-btn" data-act="edit" data-i="' + i + '"' + (busy ? ' disabled' : '') + '>قص</button><button type="button" class="sr-btn" data-act="up" data-i="' + i + '"' + (i === 0 || busy ? ' disabled' : '') + '>تقديم</button><button type="button" class="sr-btn" data-act="down" data-i="' + i + '"' + (i === list.length - 1 || busy ? ' disabled' : '') + '>تأخير</button><button type="button" class="sr-btn del" data-act="del" data-i="' + i + '"' + (busy ? ' disabled' : '') + '>حذف</button></div></div>').join('') + '</div>' : '<div class="sr-empty">لسه مفيش صور. القسم مخفي في الموقع لحد ما تضيف.</div>') + '</div>';
+    const strip = view.querySelector('#srPendingStrip');
+    if (strip) {
+      pending.forEach((f, idx) => {
+        const box = document.createElement('div');
+        box.className = 'sr-pend-item';
+        const img = document.createElement('img');
+        img.src = URL.createObjectURL(f);
+        img.alt = '';
+        const ed = document.createElement('button');
+        ed.type = 'button'; ed.className = 'sr-pend-ed'; ed.title = 'قص وتعديل الصورة'; ed.textContent = '✎';
+        ed.addEventListener('click', () => {
+          if (busy || !A().openImageEditor) return;
+          A().openImageEditor(f, {
+            onSave: (croppedFile) => {
+              pending[idx] = croppedFile;
+              note = 'تم تعديل الصورة، اضغط «تأكيد الرفع» للحفظ';
+              render();
+            }
+          });
+        });
+        const del = document.createElement('button');
+        del.type = 'button'; del.className = 'sr-pend-del'; del.title = 'إزالة الصورة'; del.textContent = '×';
+        del.addEventListener('click', () => { if (busy) return; pending.splice(idx, 1); render(); });
+        box.appendChild(img); box.appendChild(ed); box.appendChild(del);
+        strip.appendChild(box);
+      });
+    }
   }
 
   async function load() {
@@ -4196,11 +4738,28 @@ window.TEVES_DEMO = (function () {
     list = next;
   }
 
-  async function addFiles(files) {
+  function queueFiles(files) {
     files = Array.from(files || []).filter(Boolean);
     if (!files.length || busy) return;
-    if (list.length + files.length > MAX) { note = '!الحد الأقصى ' + MAX + ' صورة'; render(); return; }
-    busy = true; note = ''; render();
+    if (list.length + pending.length + files.length > MAX) { note = '!الحد الأقصى ' + MAX + ' صورة'; render(); return; }
+    if (A().openImageEditorQueue) {
+      A().openImageEditorQueue(files, (edited) => {
+        if (!edited.length) return;
+        pending = pending.concat(edited);
+        note = '';
+        render();
+      });
+    } else {
+      pending = pending.concat(files);
+      note = '';
+      render();
+    }
+  }
+
+  async function uploadPending() {
+    if (!pending.length || busy) return;
+    const files = pending.slice();
+    busy = true; note = 'جاري رفع الصور...'; render();
     const uploaded = [];
     try {
       const blobs = [];
@@ -4211,6 +4770,7 @@ window.TEVES_DEMO = (function () {
         urls.push(await A().storageUpload(path, blobs[i])); uploaded.push(path);
       }
       await persist(list.concat(urls));
+      pending = [];
       note = 'تمت إضافة (' + urls.length + ') صورة';
     } catch (err) {
       for (const p of uploaded) { try { await A().storageRemove(p); } catch (e) { /* best effort */ } }
@@ -4225,6 +4785,33 @@ window.TEVES_DEMO = (function () {
     busy = true; render();
     try { await persist(next); note = ''; } catch (e) { note = '!لم يتم حفظ الترتيب: ' + (e && e.message || ''); }
     busy = false; render();
+  }
+
+  function editSiteReview(i) {
+    if (busy) return;
+    const url = list[i]; if (!url || !A().openImageEditor) return;
+    A().openImageEditor(url, {
+      onSave: async (croppedFile) => {
+        if (busy) return;
+        busy = true; note = 'جاري حفظ الصورة المعدلة...'; render();
+        let uploadedPath = '';
+        try {
+          const blob = await A().compressImage(croppedFile, 0.85, LIMIT);
+          const path = 'site-reviews/' + Date.now() + '-' + A().randomId() + '.jpg';
+          const newUrl = await A().storageUpload(path, blob);
+          uploadedPath = path;
+          const next = list.slice();
+          next[i] = newUrl;
+          await persist(next);
+          note = 'تم تعديل وحفظ الصورة';
+          try { await A().storageRemove(url); } catch (e) { /* old image cleanup */ }
+        } catch (err) {
+          if (uploadedPath) { try { await A().storageRemove(uploadedPath); } catch (e) { /* cleanup */ } }
+          note = '!' + (err && err.full ? A().FULL_MSG : 'تعذر حفظ التعديل: ' + (err && err.message || ''));
+        }
+        busy = false; render();
+      }
+    });
   }
 
   async function remove(i) {
@@ -4243,15 +4830,19 @@ window.TEVES_DEMO = (function () {
 
   view.addEventListener('click', (e) => {
     if (e.target.closest('#srRetry')) { load(); return; }
+    if (e.target.closest('#srConfirmUploadBtn')) { uploadPending(); return; }
+    if (e.target.closest('#srCancelPendingBtn')) { if (!busy) { pending = []; note = ''; render(); } return; }
     if (e.target.closest('#srZone')) { const inp = view.querySelector('#srInput'); if (inp && !busy) inp.click(); return; }
     const b = e.target.closest('[data-act]'); if (!b) return;
     const i = Number(b.dataset.i);
-    if (b.dataset.act === 'up') move(i, -1); else if (b.dataset.act === 'down') move(i, 1); else remove(i);
+    if (b.dataset.act === 'edit') editSiteReview(i); else if (b.dataset.act === 'up') move(i, -1); else if (b.dataset.act === 'down') move(i, 1); else remove(i);
   });
-  view.addEventListener('change', (e) => { if (e.target.id === 'srInput') { addFiles(e.target.files); } });
+  view.addEventListener('change', (e) => {
+    if (e.target.id === 'srInput') { queueFiles(e.target.files); e.target.value = ''; }
+  });
   view.addEventListener('dragover', (e) => { const z = e.target.closest('#srZone'); if (z) { e.preventDefault(); z.classList.add('drag'); } });
   view.addEventListener('dragleave', (e) => { const z = e.target.closest('#srZone'); if (z) z.classList.remove('drag'); });
-  view.addEventListener('drop', (e) => { const z = e.target.closest('#srZone'); if (z) { e.preventDefault(); z.classList.remove('drag'); addFiles(e.dataTransfer && e.dataTransfer.files); } });
+  view.addEventListener('drop', (e) => { const z = e.target.closest('#srZone'); if (z) { e.preventDefault(); z.classList.remove('drag'); queueFiles(e.dataTransfer && e.dataTransfer.files); } });
 
   document.addEventListener('teves:view', (e) => { if (e.detail === 'siterev') { if (!loaded) load(); else render(); } });
 })();
