@@ -1292,6 +1292,9 @@
 /* Reviews carousel with screenshots: smaller slides so 3:4 pictures are not huge. */
 .reviews .fc .reviews-grid > .review-thumb{width:calc(var(--fc-vw,300px) * .56)}
 @media(min-width:721px){.reviews .fc .reviews-grid > .review-thumb{width:calc((var(--fc-vw,900px) - 8px - 48px) / 4)}}
+.reviews .fc .reviews-grid{align-items:center}
+.reviews .fc .reviews-grid > .review-thumb{aspect-ratio:auto;height:auto}
+.reviews .fc .reviews-grid > .review-thumb img{width:100%;height:auto;max-height:420px;object-fit:contain}
 
 </style>
 </head>
