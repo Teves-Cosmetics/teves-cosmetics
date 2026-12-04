@@ -1211,16 +1211,58 @@
 @media(prefers-reduced-motion:reduce){.free-shipping-fill,.free-shipping-fill:after,.free-shipping-track:before{transition:none;animation:none!important}.modal-add-btn,.order-confirm-btn,.app-add{animation:none!important}}
 
 /* Coupon field in the cart */
-.coupon-box{margin:0 0 14px}
+.coupon-box{margin:0 0 16px;padding:14px 14px 12px;background:#fff4dc;border:2px dashed #b89a68;border-radius:16px}
+.coupon-box label{color:#5e002d;font-weight:800;font-size:15px}
 .coupon-row{display:flex;gap:8px;align-items:stretch}
-.coupon-row input{flex:1;min-width:0;margin:0!important;text-transform:uppercase;text-align:left}
+.coupon-row input{flex:1;min-width:0;margin:0!important;background:#fff;border:1.5px solid #b89a68!important;text-transform:uppercase;text-align:left}
 .coupon-row input::placeholder{text-transform:none;text-align:right}
-.coupon-row input:disabled{background:#faf6f2;color:var(--muted)}
+.coupon-row input:disabled{background:#fffaf0;color:#5e002d;font-weight:700}
 .coupon-btn{flex:none;border:1px solid var(--wine);background:var(--wine);color:#fff;border-radius:12px;padding:0 18px;font:700 14px Cairo,system-ui,sans-serif;cursor:pointer}
 .coupon-btn.remove{background:#fff;color:var(--wine)}
 .coupon-btn:disabled{opacity:.55;cursor:default}
-.coupon-msg{margin-top:8px;font-size:13px;font-weight:600;line-height:1.7;color:#a01c1c}
-.coupon-msg.ok{color:#2f7a3d}
+.coupon-msg{margin-top:8px;font-size:13px;font-weight:700;line-height:1.7;color:#a01c1c}
+.coupon-msg.ok{color:#1b7a43}
+.saving-box{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:12px 14px;background:#e6f7ec;border:2px solid #1b7a43;border-radius:16px;color:#14693a;position:relative;overflow:hidden;animation:tvPop .45s cubic-bezier(.2,.8,.2,1) both}
+.saving-box[hidden]{display:none!important}
+.saving-box:after{content:"";position:absolute;top:0;bottom:0;left:0;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.7),transparent);transform:translateX(-130%);animation:tvSheen 4.2s ease-in-out 1s infinite;pointer-events:none}
+.saving-ico{flex:none;width:30px;height:30px;border-radius:50%;background:#1b7a43;color:#fff;display:grid;place-items:center;font-size:17px;font-weight:800;animation:tvGlowGreen 2.8s ease-in-out infinite}
+.saving-lines{display:grid;gap:2px}
+.saving-line{font:800 19px/1.5 Cairo,system-ui,sans-serif;color:#14693a}
+.saving-sub{font:700 13px/1.6 Cairo,system-ui,sans-serif;color:#2f7a3d}
+.ship-row strong{font-weight:800;color:var(--wine)}
+.ship-row.is-free strong{color:#14693a;background:#e6f7ec;border-radius:999px;padding:1px 12px}
+.ship-row:not([hidden]){animation:tvFlash 1.4s ease-out both}
+/* motion, shared by the coupon box, savings box, shipping lines and the welcome message.
+   Only opacity / transform / shadow / colour: nothing here changes the layout. */
+@keyframes tvPop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes tvSheen{0%{transform:translateX(-130%)}45%,100%{transform:translateX(330%)}}
+@keyframes tvGlowGold{0%,100%{box-shadow:0 0 0 0 rgba(184,154,104,0)}50%{box-shadow:0 0 0 5px rgba(184,154,104,.28)}}
+@keyframes tvGlowGreen{0%,100%{box-shadow:0 0 0 0 rgba(27,122,67,0)}50%{box-shadow:0 0 0 6px rgba(27,122,67,.25)}}
+@keyframes tvFlash{from{background:rgba(184,154,104,.35)}to{background:rgba(184,154,104,0)}}
+@keyframes tvTextShine{from{background-position:0 0}to{background-position:-200% 0}}
+.coupon-box{animation:tvGlowGold 3.8s ease-in-out infinite}
+.coupon-box:focus-within{animation:none;box-shadow:0 0 0 3px rgba(184,154,104,.4)}
+.free-shipping-box{position:relative;overflow:hidden}
+.free-shipping-box:after{content:"";position:absolute;top:0;bottom:0;left:0;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.6),transparent);transform:translateX(-130%);animation:tvSheen 4.6s ease-in-out infinite;pointer-events:none}
+.free-shipping-text strong{background:linear-gradient(90deg,#5e002d 0%,#b89a68 45%,#5e002d 90%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:tvTextShine 3.4s linear infinite}
+.free-shipping-box.is-free .free-shipping-text strong,.page-shipping-bar.is-free .free-shipping-text strong{background:none;-webkit-text-fill-color:currentColor;animation:none}
+.page-shipping-badge{animation:tvGlowGold 3.2s ease-in-out infinite}
+.page-shipping-bar.is-free .page-shipping-badge{animation:none}
+/* welcome message */
+.tvw-overlay{position:fixed;inset:0;z-index:5000;display:grid;place-items:center;padding:20px;background:rgba(44,0,22,.58);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);opacity:0;transition:opacity .3s ease}
+.tvw-overlay.on{opacity:1}
+.tvw-card{position:relative;overflow:hidden;width:min(390px,100%);max-height:92vh;overflow-y:auto;box-sizing:border-box;text-align:center;padding:36px 24px 26px;border-radius:26px;border:1.5px solid #b89a68;background:linear-gradient(160deg,#5e002d 0%,#7b1141 55%,#5e002d 100%);color:#faf6f2;box-shadow:0 24px 70px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.06);animation:tvPop .55s cubic-bezier(.2,.8,.2,1) both;font-family:Cairo,system-ui,sans-serif}
+.tvw-card:before{content:"";position:absolute;top:0;bottom:0;left:0;width:35%;background:linear-gradient(100deg,transparent,rgba(243,223,180,.22),transparent);transform:translateX(-130%);animation:tvSheen 5s ease-in-out 1.2s infinite;pointer-events:none}
+.tvw-card:focus{outline:none}
+.tvw-orn{display:block;font-size:26px;line-height:1;color:#d8bf8a;margin:0 0 10px}
+.tvw-title{margin:0 0 10px;font:800 24px/1.5 Cairo,system-ui,sans-serif;color:#f3dfb4}
+.tvw-body{margin:0 0 16px;font:600 15.5px/1.95 Cairo,system-ui,sans-serif;color:#faf6f2;white-space:pre-line}
+.tvw-code{display:block;margin:0 auto 18px;cursor:pointer;background:#fff4dc;color:#5e002d;border:2px dashed #b89a68;border-radius:16px;padding:10px 26px 8px;font-family:Cairo,system-ui,sans-serif;animation:tvGlowGold 3.2s ease-in-out infinite}
+.tvw-code b{display:block;font:800 24px/1.4 Cairo,system-ui,sans-serif;letter-spacing:.14em;direction:ltr}
+.tvw-code span{display:block;font:700 12px/1.6 Cairo,system-ui,sans-serif;color:#7d5f6d}
+.tvw-cta{display:block;width:100%;border:0;cursor:pointer;border-radius:999px;padding:13px 18px;background:linear-gradient(90deg,#b89a68,#dcc590);color:#3d0020;font:800 16px Cairo,system-ui,sans-serif}
+.tvw-close{position:absolute;top:12px;left:12px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(216,191,138,.7);background:rgba(255,255,255,.06);color:#f3dfb4;font:400 22px/1 Arial,sans-serif;cursor:pointer;display:grid;place-items:center;z-index:2}
+@media(prefers-reduced-motion:reduce){.coupon-box,.saving-box,.saving-box:after,.saving-ico,.ship-row,.free-shipping-box:after,.free-shipping-text strong,.page-shipping-badge,.tvw-card,.tvw-card:before,.tvw-code{animation:none!important}.tvw-overlay{transition:none}.free-shipping-text strong{-webkit-text-fill-color:currentColor;background:none}}
 </style>
 </head>
 <body>
@@ -1358,7 +1400,8 @@
   <div class="cart-items" id="cartItems"></div>
   <div class="cart-order">
     <div class="drawer-section">
-      <div class="cart-summary-lines"><div class="summary-row"><span>إجمالي الطلب</span><strong id="cartSubtotal">0 جنيه</strong></div><div class="summary-row" id="cartDiscountRow" hidden><span>خصم الكوبون</span><strong id="cartDiscount">0 جنيه</strong></div><div class="summary-row"><span>الإجمالي النهائي</span><strong id="cartTotal">0 جنيه</strong></div></div>
+      <div class="cart-summary-lines"><div class="summary-row"><span>إجمالي الطلب</span><strong id="cartSubtotal">0 جنيه</strong></div><div class="summary-row" id="cartDiscountRow" hidden><span>خصم الكوبون</span><strong id="cartDiscount">0 جنيه</strong></div><div class="summary-row ship-row" id="cartShippingRow" hidden><span>الشحن</span><strong id="cartShipping">0 جنيه</strong></div><div class="summary-row"><span>الإجمالي النهائي</span><strong id="cartTotal">0 جنيه</strong></div></div>
+    <div class="saving-box" id="savingBox" role="status" hidden><span class="saving-ico" aria-hidden="true">✓</span><div class="saving-lines" id="savingLines"></div></div>
     <div class="coupon-box" id="couponBox"><label for="couponInput">كود الخصم</label><div class="coupon-row"><input id="couponInput" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="اكتب كود الخصم" dir="ltr"><button type="button" class="coupon-btn" id="couponBtn">تطبيق</button></div><div class="coupon-msg" id="couponMsg" role="status" hidden></div></div>
     <label for="customerName">الاسم</label><input id="customerName" type="text" inputmode="text" pattern="[\p{L}\s]+" autocomplete="name" placeholder="الاسم بالكامل">
     <label for="customerPhone">رقم الهاتف</label><input id="customerPhone" type="tel" inputmode="numeric" pattern="[0-9٠-٩]+" autocomplete="tel" placeholder="01xxxxxxxxx">
@@ -2200,7 +2243,7 @@ try {
   let pending = null; // { fp, requestId } reused on retry so a lost reply never makes a second order
 
   // ---------- coupon ----------
-  let coupon = null; // { code, percent } confirmed by the server check; the server re-checks on order
+  let coupon = null; // { code, kind, value } confirmed by the server check; the server re-checks on order
   let lastSub = 0;
   let couponBusy = false;
   const couponInput = $('couponInput'), couponBtn = $('couponBtn'), couponMsg = $('couponMsg');
@@ -2216,18 +2259,65 @@ try {
       .replace(/\s+/g, '').toUpperCase();
   }
   const couponCode = () => (coupon ? coupon.code : null);
+  // same rule as the server: percent rounds to whole pounds, fixed never goes above the subtotal
+  function couponDiscount(sub) {
+    if (!coupon) return 0;
+    const d = coupon.kind === 'fixed' ? Math.min(coupon.value, sub) : Math.round(sub * coupon.value / 100);
+    return Math.max(0, Math.min(d, sub));
+  }
+  // shipping: price comes from the server (null = no shipping line at all). Charged again on the server in create_order.
+  let ship = null; // { price: number, freeOver: number }
+  async function fetchShipping() {
+    if (DEMO) return;
+    try {
+      const r = await fetch(BASE + '/rest/v1/rpc/get_shipping', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: '{}' });
+      if (!r.ok) return;
+      const d = await r.json();
+      ship = (d && d.price != null && Number(d.price) >= 0) ? { price: Number(d.price), freeOver: Number(d.free_over) || 1250 } : null;
+      renderCoupon();
+    } catch (e) { /* keep the previous value, never block the cart */ }
+  }
+  fetchShipping();
+  (function () {
+    const dr = $('cartDrawer');
+    if (!dr || !window.MutationObserver) return;
+    let was = false;
+    new MutationObserver(() => { const now = dr.classList.contains('open'); if (now && !was) fetchShipping(); was = now; }).observe(dr, { attributes: true, attributeFilter: ['class'] });
+  })();
+  function renderSavings(entries) {
+    const box = $('savingBox'), lines = $('savingLines');
+    if (!box || !lines) return;
+    if (!entries.length) { lines.innerHTML = ''; box.hidden = true; return; }
+    const total = entries.reduce((a, e) => a + e.amt, 0);
+    const head = total > 0 ? 'وفّرت ' + total + ' جنيه' : 'شحن مجاني';
+    const subs = entries.length === 1
+      ? [entries[0].kind === 'coupon' ? 'بكوبون ' + coupon.code : (total > 0 ? 'شحن مجاني' : '')]
+      : entries.map((e) => (e.kind === 'coupon' ? 'كوبون ' + coupon.code + ': ' + e.amt + ' جنيه' : (e.amt > 0 ? 'شحن مجاني: ' + e.amt + ' جنيه' : 'شحن مجاني')));
+    lines.innerHTML = '<div class="saving-line">' + esc(head) + '</div>' + subs.filter(Boolean).map((t) => '<div class="saving-sub">' + esc(t) + '</div>').join('');
+    box.hidden = false;
+  }
   function renderCoupon() {
-    const row = $('cartDiscountRow');
+    const row = $('cartDiscountRow'), srow = $('cartShippingRow');
     const sub = Math.round(lastSub);
-    if (coupon && sub > 0) {
-      const d = Math.round(sub * coupon.percent / 100);
-      $('cartDiscount').textContent = '-' + d + ' جنيه';
-      row.hidden = false;
-      $('cartTotal').textContent = (sub - d) + ' جنيه';
-    } else {
-      row.hidden = true;
-      $('cartTotal').textContent = sub + ' جنيه';
+    const d = coupon && sub > 0 ? couponDiscount(sub) : 0;
+    let charged = 0, shipSaved = 0, showShip = false, freeShip = false, zeroFree = false;
+    if (ship && sub > 0) {
+      showShip = true;
+      zeroFree = ship.price === 0;
+      freeShip = zeroFree || sub >= ship.freeOver;
+      charged = freeShip ? 0 : ship.price;
+      shipSaved = freeShip && !zeroFree ? ship.price : 0;
     }
+    const entries = [];
+    if (d > 0) entries.push({ kind: 'coupon', amt: d });
+    if (showShip && freeShip) entries.push({ kind: 'ship', amt: shipSaved });
+    renderSavings(entries);
+    row.hidden = !(d > 0);
+    if (d > 0) $('cartDiscount').textContent = '-' + d + ' جنيه';
+    srow.hidden = !showShip;
+    srow.classList.toggle('is-free', showShip && freeShip);
+    if (showShip) $('cartShipping').textContent = freeShip ? 'مجاني' : charged + ' جنيه';
+    $('cartTotal').textContent = (sub > 0 ? sub - d + charged : 0) + ' جنيه';
     if (couponInput) couponInput.disabled = !!coupon;
     if (couponBtn) { couponBtn.textContent = coupon ? 'إزالة' : 'تطبيق'; couponBtn.classList.toggle('remove', !!coupon); }
   }
@@ -2252,9 +2342,10 @@ try {
         body: JSON.stringify({ p_code: code })
       });
       if (!r.ok) throw new Error('status ' + r.status);
-      const pct = await r.json();
-      if (typeof pct !== 'number' || !(pct >= 1 && pct <= 100)) { couponSay('الكود غير صحيح أو غير مفعّل'); }
-      else { coupon = { code: code, percent: pct }; couponSay('تم تطبيق كود الخصم: ' + pct + '%', true); renderCoupon(); }
+      const info = await r.json();
+      const kind = info && info.kind, val = info && Number(info.value);
+      if (!info || (kind !== 'percent' && kind !== 'fixed') || !(val >= 1)) { couponSay('الكود غير صحيح أو غير مفعّل'); }
+      else { coupon = { code: code, kind: kind, value: val }; couponSay('تم تطبيق كود الخصم: ' + (kind === 'fixed' ? val + ' جنيه' : val + '%'), true); renderCoupon(); }
     } catch (e) {
       couponSay('تعذر التحقق من الكود، حاول مرة أخرى');
     } finally {
@@ -2833,6 +2924,81 @@ document.querySelectorAll('a.hero-cta[href="#bestSellers"]').forEach(function(a)
   }
 })();
 
+</script>
+<script>
+/* Welcome message: one campaign, controlled from the dashboard, read through the public get_welcome function.
+   Fails silently: if anything goes wrong the site is untouched. */
+(function () {
+  'use strict';
+  try {
+    const cfg = window.TEVES_CONFIG || {};
+    const BASE = String(cfg.url || cfg.supabaseUrl || '').replace(/\/$/, '');
+    const KEY = String(cfg.anonKey || cfg.supabaseAnonKey || '');
+    if (!BASE || !KEY || !window.fetch) return;
+    const SEEN = 'tv_welcome_seen', CLOSED = 'tv_welcome_closed';
+    const get = (st, k) => { try { return window[st].getItem(k); } catch (e) { return null; } };
+    const set = (st, k, v) => { try { window[st].setItem(k, v); } catch (e) { /* ignore */ } };
+    async function run() {
+      if (location.hash === '#cart' || document.querySelector('.tvw-overlay')) return;
+      const ctrl = window.AbortController ? new AbortController() : null;
+      const t = ctrl ? setTimeout(() => ctrl.abort(), 6000) : null;
+      let d;
+      try {
+        const r = await fetch(BASE + '/rest/v1/rpc/get_welcome', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: '{}', signal: ctrl ? ctrl.signal : undefined });
+        if (!r.ok) return;
+        d = await r.json();
+      } finally { if (t) clearTimeout(t); }
+      if (!d || !d.body || !d.code) return;
+      const v = String(d.version);
+      if (get('sessionStorage', CLOSED) === v) return;
+      if (d.frequency === 'once' && get('localStorage', SEEN) === v) return;
+      show(d, v);
+    }
+    function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+    function show(d, v) {
+      const ov = el('div', 'tvw-overlay');
+      const card = el('div', 'tvw-card');
+      card.setAttribute('role', 'dialog'); card.setAttribute('aria-modal', 'true');
+      const close = el('button', 'tvw-close', '×'); close.type = 'button'; close.setAttribute('aria-label', 'إغلاق');
+      card.appendChild(close);
+      card.appendChild(el('span', 'tvw-orn', '✦'));
+      if (d.title) { const h = el('h2', 'tvw-title', d.title); card.appendChild(h); card.setAttribute('aria-label', d.title); }
+      card.appendChild(el('p', 'tvw-body', d.body));
+      const code = el('button', 'tvw-code'); code.type = 'button';
+      code.appendChild(el('b', '', d.code)); code.appendChild(el('span', '', 'اضغط لنسخ الكود'));
+      card.appendChild(code);
+      let cta = null;
+      if (d.button) { cta = el('button', 'tvw-cta', d.button); cta.type = 'button'; card.appendChild(cta); }
+      ov.appendChild(card); document.body.appendChild(ov);
+      requestAnimationFrame(() => ov.classList.add('on'));
+      if (d.frequency === 'once') set('localStorage', SEEN, v);
+      let done = false;
+      function dismiss(go) {
+        if (done) return; done = true;
+        set('sessionStorage', CLOSED, v);
+        document.removeEventListener('keydown', onKey);
+        ov.classList.remove('on');
+        setTimeout(() => { if (ov.parentNode) ov.parentNode.removeChild(ov); }, 320);
+        if (go) { const p = document.getElementById('products'); if (p && p.scrollIntoView) p.scrollIntoView({ behavior: 'smooth' }); }
+      }
+      function onKey(e) { if (e.key === 'Escape') dismiss(false); }
+      document.addEventListener('keydown', onKey);
+      close.addEventListener('click', () => dismiss(false));
+      ov.addEventListener('click', (e) => { if (e.target === ov) dismiss(false); });
+      if (cta) cta.addEventListener('click', () => dismiss(true));
+      code.addEventListener('click', () => {
+        const done2 = () => { const s = code.querySelector('span'); if (s) s.textContent = 'تم نسخ الكود'; if (window.teves_toast) window.teves_toast('تم نسخ الكود'); };
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(d.code).then(done2, () => {});
+          else { const ta = document.createElement('textarea'); ta.value = d.code; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); done2(); }
+        } catch (e) { /* ignore */ }
+      });
+      try { card.tabIndex = -1; card.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+    }
+    const start = () => setTimeout(() => { run().catch(() => {}); }, 1200);
+    if (document.readyState === 'complete') start(); else window.addEventListener('load', start);
+  } catch (e) { /* never block the site */ }
+})();
 </script>
 </body>
 </html>
