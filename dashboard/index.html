@@ -5217,9 +5217,9 @@ window.TEVES_DEMO = (function () {
   function stateOf(d) {
     if (!d.enabled) return ['مش ظاهرة: الرسالة متوقفة', false];
     const c = coupons.find((x) => x.code === d.coupon);
-    if (!c) return ['مش ظاهرة: اختار كوبون', false];
-    if (!c.active) return ['مش ظاهرة: الكوبون متوقف', false];
-    if (c.expires_at && Date.parse(c.expires_at) <= Date.now()) return ['مش ظاهرة: الكوبون منتهي', false];
+    if (d.coupon && !c) return ['مش ظاهرة: الكوبون اتحذف', false];
+    if (c && !c.active) return ['مش ظاهرة: الكوبون متوقف', false];
+    if (c && c.expires_at && Date.parse(c.expires_at) <= Date.now()) return ['مش ظاهرة: الكوبون منتهي', false];
     if (camp && camp.ends_at) {
       const t = Date.parse(camp.ends_at);
       if (t <= Date.now()) return ['مش ظاهرة: المدة خلصت. احفظ تاني عشان تبدأ مدة جديدة', false];
@@ -5231,8 +5231,8 @@ window.TEVES_DEMO = (function () {
     const c = coupons.find((x) => x.code === d.coupon);
     return '<div class="wp-card">' + (d.title.trim() ? '<h4 class="wp-title">' + esc(fill(d.title, c)) + '</h4>' : '') +
       '<p class="wp-body">' + esc(fill(d.body, c) || 'نص الرسالة هيظهر هنا') + '</p>' +
-      '<div class="wp-disc">' + (c ? 'خصم ' + esc(kindText(c)) : 'خصم') + '</div>' +
-      '<div class="wp-code"><b>' + esc(c ? c.code : 'CODE') + '</b><span>اضغط لنسخ الكود</span></div>' +
+      (d.coupon ? '<div class="wp-disc">' + (c ? 'خصم ' + esc(kindText(c)) : 'خصم') + '</div>' +
+      '<div class="wp-code"><b>' + esc(d.coupon) + '</b><span>اضغط لنسخ الكود</span></div>' : '') +
       (d.button.trim() ? '<div class="wp-cta">' + esc(d.button.trim()) + '</div>' : '') + '</div>';
   }
   function updatePreview() {
@@ -5249,7 +5249,7 @@ window.TEVES_DEMO = (function () {
       enabled: camp ? !!camp.enabled : false, title: camp ? camp.title : '', body: camp ? camp.body : '', button: camp && camp.button_label ? camp.button_label : '',
       coupon: camp && camp.coupon_code ? camp.coupon_code : '', num: splitMinutes(camp && camp.duration_minutes).num, unit: splitMinutes(camp && camp.duration_minutes).unit, freq: camp ? camp.frequency : 'always' };
     draft = d;
-    const opts = '<option value="">اختار الكوبون</option>' + coupons.map((c) => '<option value="' + esc(c.code) + '"' + (c.code === d.coupon ? ' selected' : '') + '>' + esc(c.code + ' - ' + kindText(c) + ' - ' + cstate(c)) + '</option>').join('') +
+    const opts = '<option value="">من غير كوبون</option>' + coupons.map((c) => '<option value="' + esc(c.code) + '"' + (c.code === d.coupon ? ' selected' : '') + '>' + esc(c.code + ' - ' + kindText(c) + ' - ' + cstate(c)) + '</option>').join('') +
       (d.coupon && !coupons.some((c) => c.code === d.coupon) ? '<option value="' + esc(d.coupon) + '" selected>' + esc(d.coupon + ' - اتحذف') + '</option>' : '');
     view.innerHTML = '<div class="cp-wrap"><div class="cp-head"><h3>الرسالة الترحيبية</h3><p>رسالة بتظهر للزائر لما يفتح الموقع وفيها كوبون خصم. رسالة واحدة بس في المرة.</p></div>' +
       '<div class="wl-form">' +
@@ -5259,12 +5259,13 @@ window.TEVES_DEMO = (function () {
       '<div><label class="wl-l" for="wlBody">نص الرسالة</label><textarea id="wlBody" maxlength="400" placeholder="اكتب أي جملة">' + esc(d.body) + '</textarea>' +
       '</div>' +
       '<div><label class="wl-l" for="wlBtn">كلمة الزرار (اختياري)</label><input type="text" id="wlBtn" maxlength="30" placeholder="مثال: تسوق دلوقتي" value="' + esc(d.button) + '"><div class="wl-hint">الزرار بيقفل الرسالة وينزّل الزائر على المنتجات. لو سيبته فاضي مفيش زرار.</div></div>' +
-      '<div><label class="wl-l" for="wlCoupon">الكوبون</label><select id="wlCoupon">' + opts + '</select><div class="wl-hint">لو الكوبون اتوقف أو انتهى الرسالة مش بتظهر خالص.</div></div>' +
+      '<div><label class="wl-l" for="wlCoupon">الكوبون</label><select id="wlCoupon">' + opts + '</select><div class="wl-hint">اختياري. سيبها "من غير كوبون" لو الرسالة كلام بس. لو اخترت كوبون واتوقف أو انتهى الرسالة مش بتظهر خالص.</div></div>' +
       '<div><label class="wl-l" for="wlNum">المدة (من لحظة الحفظ)</label><div class="wl-two"><input type="text" id="wlNum" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="المدة (رقم)" value="' + esc(d.num) + '"><select id="wlUnit"><option value="min"' + (d.unit === 'min' ? ' selected' : '') + '>دقائق</option><option value="hour"' + (d.unit === 'hour' ? ' selected' : '') + '>ساعات</option><option value="day"' + (d.unit === 'day' ? ' selected' : '') + '>أيام</option></select></div>' +
       '<div class="wl-hint">سيب الرقم فاضي لو عايز الرسالة تفضل لحد ما توقفها. المدة بتبدأ من لحظة ما تضغط حفظ.</div></div>' +
       '<div><label class="wl-l" for="wlFreq">بتظهر</label><select id="wlFreq"><option value="once"' + (d.freq === 'once' ? ' selected' : '') + '>مرة واحدة لكل زائر</option><option value="always"' + (d.freq === 'always' ? ' selected' : '') + '>في كل زيارة</option></select></div>' +
       '<div class="wl-prev-h">معاينة (زي ما هتظهر في الموقع)</div><div class="wl-stage" id="wlPrev"></div>' +
       '<button type="button" class="ord-btn primary" id="wlSave"' + (busy ? ' disabled' : '') + '>حفظ الرسالة</button>' +
+      (camp && (camp.enabled || camp.title || camp.body || camp.coupon_code) ? '<button type="button" class="ord-btn danger" id="wlDel"' + (busy ? ' disabled' : '') + '>حذف الرسالة</button>' : '') +
       '<div class="wl-hint">كل مرة تحفظ فيها، المدة بتبدأ من جديد، والزوار اللي شافوا الرسالة قبل كده هيشوفوها تاني (في وضع مرة واحدة لكل زائر).</div>' +
       '<div class="cp-msg' + (note.charAt(0) === '!' ? ' err' : '') + '" id="wlMsg" role="status">' + esc(note.replace(/^!/, '')) + '</div></div></div>';
     updatePreview();
@@ -5287,7 +5288,6 @@ window.TEVES_DEMO = (function () {
     if (busy) return;
     const d = readForm();
     if (d.enabled && !d.body.trim()) { note = '!اكتب نص الرسالة'; return render(); }
-    if (d.enabled && !d.coupon) { note = '!اختار الكوبون'; return render(); }
     let minutes = null;
     const n = digits(d.num).trim();
     if (n !== '') {
@@ -5306,7 +5306,21 @@ window.TEVES_DEMO = (function () {
     busy = false; render();
   }
 
+  async function del() {
+    if (busy) return;
+    const ok = await A().customConfirm('حذف الرسالة', 'هتحذف الرسالة الترحيبية نهائيًا ومش هتظهر في الموقع خالص. الكوبون نفسه مش هيتأثر.', 'حذف الرسالة');
+    if (!ok) return;
+    busy = true; note = ''; render();
+    try {
+      await A().request('/rest/v1/rpc/delete_welcome', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      const w = await (await A().request('/rest/v1/welcome_campaign?select=*&id=eq.1')).json();
+      camp = w && w[0] ? w[0] : null; draft = null;
+      note = 'تم حذف الرسالة'; A().showToast('تم حذف الرسالة');
+    } catch (err) { note = '!لم يتم الحذف: ' + err.message; }
+    busy = false; render();
+  }
   view.addEventListener('click', (e) => {
+    if (e.target.id === 'wlDel') return del();
     if (e.target.id === 'wlRetry') return load();
     if (e.target.id === 'wlSave') return save();
   });
