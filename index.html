@@ -1165,6 +1165,62 @@
 .reviews .fc .reviews-grid > .review-thumb{aspect-ratio:auto;height:auto}
 .reviews .fc .reviews-grid > .review-thumb img{width:100%;height:auto;max-height:420px;object-fit:contain}
 
+/* Free shipping progress bar (1250 EGP), continuous speed animation & attention-grabbing CTA nudge */
+.free-shipping-box{padding:13px 24px;background:linear-gradient(135deg,#faf6f2 0%,#f3e1df 100%);border-bottom:1px solid rgba(184,154,104,.4);flex:0 0 auto}
+.free-shipping-text{font-size:13.5px;font-weight:700;color:#5e002d;margin:0 0 8px;text-align:center;line-height:1.5}
+.free-shipping-text strong{font-weight:800;color:#5e002d}
+.free-shipping-box.is-free .free-shipping-text,.free-shipping-box.is-free .free-shipping-text strong{color:var(--success,#1b7a43)}
+.free-shipping-track{position:relative;width:100%;height:11px;border-radius:999px;background:rgba(94,0,45,.12);overflow:hidden;box-shadow:inset 0 1px 3px rgba(94,0,45,.12)}
+.free-shipping-track:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.45) 50%,transparent 100%);background-size:200% 100%;animation:tvTrackShimmer 1.8s linear infinite;pointer-events:none;z-index:1}
+.free-shipping-fill{position:relative;height:100%;width:18px;border-radius:999px;background-color:#5e002d;background-image:repeating-linear-gradient(-45deg,rgba(255,255,255,.34) 0 8px,transparent 8px 16px),linear-gradient(90deg,#b89a68 0%,#8c1d4c 55%,#5e002d 100%);background-size:22.6px 22.6px,100% 100%;animation:tvSpeedStripes .65s linear infinite;transition:width .4s cubic-bezier(.22,1,.36,1);overflow:hidden;z-index:2;box-shadow:0 0 10px rgba(184,154,104,.55)}
+.free-shipping-fill:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.65) 50%,transparent 100%);transform:translateX(-100%);animation:tvSpeedStreak 1.25s cubic-bezier(.4,0,.2,1) infinite}
+.free-shipping-box.is-free .free-shipping-fill{background-color:#1b7a43;background-image:repeating-linear-gradient(-45deg,rgba(255,255,255,.32) 0 8px,transparent 8px 16px),linear-gradient(90deg,#1b7a43,#2f9e5b);box-shadow:0 0 12px rgba(27,122,67,.45)}
+
+/* Prominent on-page sticky free-shipping bar */
+.page-shipping-bar{position:sticky;top:68px;z-index:40;padding:10px 0;background:rgba(255,253,249,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid rgba(184,154,104,.32);border-bottom:1px solid rgba(184,154,104,.45);box-shadow:0 8px 24px rgba(94,0,45,.08)}
+.page-shipping-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;cursor:pointer}
+.page-shipping-bar .free-shipping-text{margin:0;text-align:start;font-size:14px;flex:1 1 240px}
+.page-shipping-bar .free-shipping-track{flex:1 1 260px;max-width:460px;height:12px}
+.page-shipping-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:#5e002d;color:#faf6f2;font-size:12px;font-weight:700;white-space:nowrap}
+.page-shipping-bar.is-free .page-shipping-badge{background:#1b7a43}
+@media(max-width:720px){.page-shipping-bar{top:56px;padding:9px 0}.page-shipping-inner{gap:8px}.page-shipping-bar .free-shipping-text{font-size:12.5px;flex:1 1 100%;text-align:center}.page-shipping-bar .free-shipping-track{flex:1 1 100%;max-width:none;height:10px}.page-shipping-badge{display:none}}
+@media(max-width:480px){.free-shipping-box{padding:12px 18px}.free-shipping-text{font-size:13px}}
+
+@keyframes tvSpeedStripes{from{background-position:0 0,0 0}to{background-position:22.6px 0,0 0}}
+@keyframes tvSpeedStreak{0%{transform:translateX(-120%)}100%{transform:translateX(220%)}}
+@keyframes tvTrackShimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+@keyframes tevesBtnNudge{
+  0%,72%,100%{transform:translateY(0) scale(1) rotate(0deg);box-shadow:0 6px 16px rgba(94,0,45,.16)}
+  77%{transform:translateY(-2px) scale(1.03) rotate(-1.2deg);box-shadow:0 10px 24px rgba(184,154,104,.45)}
+  82%{transform:translateY(-2px) scale(1.03) rotate(1.2deg);box-shadow:0 10px 24px rgba(184,154,104,.45)}
+  87%{transform:translateY(-1px) scale(1.02) rotate(-.7deg)}
+  92%{transform:translateY(0) scale(1.01) rotate(.5deg)}
+}
+@keyframes tevesIconNudge{
+  0%,74%,100%{transform:scale(1) rotate(0deg)}
+  79%{transform:scale(1.13) rotate(-8deg)}
+  84%{transform:scale(1.13) rotate(8deg)}
+  89%{transform:scale(1.07) rotate(-4deg)}
+  94%{transform:scale(1) rotate(0deg)}
+}
+.modal-add-btn{animation:tevesBtnNudge 3.6s ease-in-out infinite}
+.order-confirm-btn:not(:disabled){animation:tevesBtnNudge 3.6s ease-in-out infinite}
+.app-add{animation:tevesIconNudge 3.8s ease-in-out infinite}
+.modal-add-btn:hover,.order-confirm-btn:hover,.app-add:hover{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.free-shipping-fill,.free-shipping-fill:after,.free-shipping-track:before{transition:none;animation:none!important}.modal-add-btn,.order-confirm-btn,.app-add{animation:none!important}}
+
+/* Coupon field in the cart */
+.coupon-box{margin:0 0 14px}
+.coupon-row{display:flex;gap:8px;align-items:stretch}
+.coupon-row input{flex:1;min-width:0;margin:0!important;text-transform:uppercase;text-align:left}
+.coupon-row input::placeholder{text-transform:none;text-align:right}
+.coupon-row input:disabled{background:#faf6f2;color:var(--muted)}
+.coupon-btn{flex:none;border:1px solid var(--wine);background:var(--wine);color:#fff;border-radius:12px;padding:0 18px;font:700 14px Cairo,system-ui,sans-serif;cursor:pointer}
+.coupon-btn.remove{background:#fff;color:var(--wine)}
+.coupon-btn:disabled{opacity:.55;cursor:default}
+.coupon-msg{margin-top:8px;font-size:13px;font-weight:600;line-height:1.7;color:#a01c1c}
+.coupon-msg.ok{color:#2f7a3d}
 </style>
 </head>
 <body>
@@ -1199,6 +1255,8 @@
   </div>
   <div class="hero-note"><div><b>100%</b>منتجات طبيعية</div><div><b>EGY</b>منتج مصري</div><div><b>Teves</b>عناية مثالية</div></div>
 </section>
+
+<div class="page-shipping-bar" id="pageFreeShippingBox" role="region" aria-label="شريط الشحن المجاني"><div class="container page-shipping-inner" onclick="toggleCart(true)"><div class="free-shipping-text" id="pageFreeShippingText">متبقي لك <strong>1250 جنيه</strong> على الشحن المجاني</div><div class="free-shipping-track" role="progressbar" aria-label="التقدم نحو الشحن المجاني" aria-valuemin="0" aria-valuemax="1250" aria-valuenow="0" id="pageFreeShippingProgress"><div class="free-shipping-fill" id="pageFreeShippingFill"></div></div><span class="page-shipping-badge" id="pageFreeShippingBadge">شحن مجاني عند 1250 ج</span></div></div>
 
 <section class="section best-sellers" id="bestSellers" hidden><div class="leaf-shadow ls-b1" aria-hidden="true"><svg viewBox="0 0 200 320" xmlns="http://www.w3.org/2000/svg"><path d="M100 318 C 88 250 84 160 106 12" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="119.2" cy="269.0" rx="26.0" ry="10.1" fill="currentColor" transform="rotate(42.6 96.1 269.0)"/><ellipse cx="72.6" cy="232.3" rx="24.1" ry="9.3" fill="currentColor" transform="rotate(-45.4 94.0 232.3)"/><ellipse cx="112.6" cy="195.6" rx="22.2" ry="8.6" fill="currentColor" transform="rotate(47.3 92.9 195.6)"/><ellipse cx="75.1" cy="158.9" rx="20.4" ry="7.9" fill="currentColor" transform="rotate(-48.0 93.1 158.9)"/><ellipse cx="111.2" cy="122.2" rx="18.5" ry="7.2" fill="currentColor" transform="rotate(47.4 94.8 122.2)"/><ellipse cx="83.0" cy="85.4" rx="16.6" ry="6.4" fill="currentColor" transform="rotate(-45.6 97.7 85.4)"/><ellipse cx="114.7" cy="48.7" rx="14.7" ry="5.7" fill="currentColor" transform="rotate(42.8 101.6 48.7)"/></svg></div>
   <div class="container">
@@ -1295,11 +1353,13 @@
 
 <aside class="cart-drawer" id="cartDrawer" aria-label="عربة التسوق">
   <div class="cart-head"><h2>عربة التسوق</h2><button class="icon-close" type="button" onclick="toggleCart(false)" aria-label="إغلاق">×</button></div>
+  <div class="free-shipping-box" id="freeShippingBox" aria-live="polite"><div class="free-shipping-text" id="freeShippingText">متبقي لك <strong>1250 جنيه</strong> على الشحن المجاني</div><div class="free-shipping-track" role="progressbar" aria-label="التقدم نحو الشحن المجاني" aria-valuemin="0" aria-valuemax="1250" aria-valuenow="0" id="freeShippingProgress"><div class="free-shipping-fill" id="freeShippingFill"></div></div></div>
   <div class="order-result" id="orderResult" hidden></div>
   <div class="cart-items" id="cartItems"></div>
   <div class="cart-order">
     <div class="drawer-section">
-      <div class="cart-summary-lines"><div class="summary-row"><span>إجمالي الطلب</span><strong id="cartSubtotal">0 جنيه</strong></div><div class="summary-row"><span>الإجمالي النهائي</span><strong id="cartTotal">0 جنيه</strong></div></div>
+      <div class="cart-summary-lines"><div class="summary-row"><span>إجمالي الطلب</span><strong id="cartSubtotal">0 جنيه</strong></div><div class="summary-row" id="cartDiscountRow" hidden><span>خصم الكوبون</span><strong id="cartDiscount">0 جنيه</strong></div><div class="summary-row"><span>الإجمالي النهائي</span><strong id="cartTotal">0 جنيه</strong></div></div>
+    <div class="coupon-box" id="couponBox"><label for="couponInput">كود الخصم</label><div class="coupon-row"><input id="couponInput" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="اكتب كود الخصم" dir="ltr"><button type="button" class="coupon-btn" id="couponBtn">تطبيق</button></div><div class="coupon-msg" id="couponMsg" role="status" hidden></div></div>
     <label for="customerName">الاسم</label><input id="customerName" type="text" inputmode="text" pattern="[\p{L}\s]+" autocomplete="name" placeholder="الاسم بالكامل">
     <label for="customerPhone">رقم الهاتف</label><input id="customerPhone" type="tel" inputmode="numeric" pattern="[0-9٠-٩]+" autocomplete="tel" placeholder="01xxxxxxxxx">
     <label for="customerAddress">العنوان</label><textarea id="customerAddress" rows="2" placeholder="المحافظة والعنوان بالتفصيل"></textarea>
@@ -1534,6 +1594,31 @@
     const total = Math.round(subtotal);
     document.getElementById('cartSubtotal').textContent = `${total} جنيه`;
     document.getElementById('cartTotal').textContent = `${total} جنيه`;
+    if (window.teves_afterTotals) window.teves_afterTotals(total);
+    const threshold = 1250;
+    const remaining = Math.max(0, threshold - total);
+    const pct = Math.min(100, Math.round((total / threshold) * 100));
+    const fillWidth = total === 0 ? '18px' : `${Math.max(8, pct)}%`;
+    const isFree = remaining === 0;
+    const msg = isFree
+      ? 'مبروك! حصلتِ على <strong>الشحن المجاني</strong> 🎉'
+      : `متبقي لك <strong>${remaining} جنيه</strong> على الشحن المجاني`;
+    [
+      ['freeShippingBox', 'freeShippingText', 'freeShippingFill', 'freeShippingProgress'],
+      ['pageFreeShippingBox', 'pageFreeShippingText', 'pageFreeShippingFill', 'pageFreeShippingProgress']
+    ].forEach(([boxId, txtId, fillId, barId]) => {
+      const box = document.getElementById(boxId);
+      const txt = document.getElementById(txtId);
+      const fill = document.getElementById(fillId);
+      const bar = document.getElementById(barId);
+      if (!box || !txt || !fill || !bar) return;
+      fill.style.width = isFree ? '100%' : fillWidth;
+      bar.setAttribute('aria-valuenow', String(Math.min(total, threshold)));
+      box.classList.toggle('is-free', isFree);
+      txt.innerHTML = msg;
+    });
+    const badge = document.getElementById('pageFreeShippingBadge');
+    if (badge) badge.textContent = isFree ? 'شحن مجاني مفعّل ✓' : 'شحن مجاني عند 1250 ج';
   }
   let cartSavedY = 0;
   function toggleCart(show) {
@@ -2114,8 +2199,76 @@ try {
   let last = null; // { fp, code, requestId }
   let pending = null; // { fp, requestId } reused on retry so a lost reply never makes a second order
 
+  // ---------- coupon ----------
+  let coupon = null; // { code, percent } confirmed by the server check; the server re-checks on order
+  let lastSub = 0;
+  let couponBusy = false;
+  const couponInput = $('couponInput'), couponBtn = $('couponBtn'), couponMsg = $('couponMsg');
+  function couponSay(t, ok) {
+    if (!couponMsg) return;
+    if (!t) { couponMsg.hidden = true; couponMsg.textContent = ''; return; }
+    couponMsg.textContent = t; couponMsg.className = 'coupon-msg' + (ok ? ' ok' : ''); couponMsg.hidden = false;
+  }
+  function couponNorm(v) {
+    return String(v || '')
+      .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+      .replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06F0))
+      .replace(/\s+/g, '').toUpperCase();
+  }
+  const couponCode = () => (coupon ? coupon.code : null);
+  function renderCoupon() {
+    const row = $('cartDiscountRow');
+    const sub = Math.round(lastSub);
+    if (coupon && sub > 0) {
+      const d = Math.round(sub * coupon.percent / 100);
+      $('cartDiscount').textContent = '-' + d + ' جنيه';
+      row.hidden = false;
+      $('cartTotal').textContent = (sub - d) + ' جنيه';
+    } else {
+      row.hidden = true;
+      $('cartTotal').textContent = sub + ' جنيه';
+    }
+    if (couponInput) couponInput.disabled = !!coupon;
+    if (couponBtn) { couponBtn.textContent = coupon ? 'إزالة' : 'تطبيق'; couponBtn.classList.toggle('remove', !!coupon); }
+  }
+  window.teves_afterTotals = (subtotal) => { lastSub = Number(subtotal) || 0; renderCoupon(); };
+  function removeCoupon(silent) {
+    coupon = null;
+    if (couponInput) couponInput.value = '';
+    if (!silent) couponSay('');
+    renderCoupon();
+  }
+  async function applyCoupon() {
+    if (couponBusy || coupon) return;
+    const code = couponNorm(couponInput.value);
+    couponInput.value = code;
+    if (!code) return couponSay('اكتب كود الخصم أولًا');
+    if (DEMO) return couponSay('الكود غير صحيح أو غير مفعّل');
+    couponBusy = true; couponBtn.disabled = true; couponSay('');
+    try {
+      const r = await fetch(BASE + '/rest/v1/rpc/check_coupon', {
+        method: 'POST',
+        headers: { apikey: KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_code: code })
+      });
+      if (!r.ok) throw new Error('status ' + r.status);
+      const pct = await r.json();
+      if (typeof pct !== 'number' || !(pct >= 1 && pct <= 100)) { couponSay('الكود غير صحيح أو غير مفعّل'); }
+      else { coupon = { code: code, percent: pct }; couponSay('تم تطبيق كود الخصم: ' + pct + '%', true); renderCoupon(); }
+    } catch (e) {
+      couponSay('تعذر التحقق من الكود، حاول مرة أخرى');
+    } finally {
+      couponBusy = false; couponBtn.disabled = false;
+    }
+  }
+  if (couponBtn) couponBtn.addEventListener('click', () => { if (coupon) removeCoupon(); else applyCoupon(); });
+  if (couponInput) {
+    couponInput.addEventListener('input', () => couponSay(''));
+    couponInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); applyCoupon(); } });
+  }
+
   function fingerprint(items, name, phone, address) {
-    return JSON.stringify([items, name, phone, address]);
+    return JSON.stringify([items, name, phone, address, couponCode()]);
   }
 
   function showResult(code, waBlocked) {
@@ -2233,9 +2386,9 @@ try {
         const r = await fetch(BASE + '/rest/v1/rpc/create_order', {
           method: 'POST',
           headers: { apikey: KEY, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ p_items: items, p_name: name, p_phone: phone, p_address: address, p_instapay: true, p_request_id: pending.requestId })
+          body: JSON.stringify({ p_items: items, p_name: name, p_phone: phone, p_address: address, p_instapay: true, p_request_id: pending.requestId, p_coupon: couponCode() })
         });
-        if (!r.ok) { const t = await r.text().catch(() => ''); const e = new Error('status ' + r.status); e.limited = /rate_limited/.test(t); throw e; }
+        if (!r.ok) { const t = await r.text().catch(() => ''); const e = new Error('status ' + r.status); e.limited = /rate_limited/.test(t); e.coupon = /bad coupon/.test(t); throw e; }
         data = await r.json();
         if (!data || !data.code) throw new Error('bad reply');
       }
@@ -2256,13 +2409,19 @@ try {
         if (window.teves_clearCart) window.teves_clearCart();
         ['customerName', 'customerPhone', 'customerAddress'].forEach((id) => { const el = $(id); if (el) el.value = ''; });
         const cod2 = $('cashOnDelivery'); if (cod2) cod2.checked = false;
+        removeCoupon();
         toggleCart(false);
         toast('تم تأكيد طلبك بنجاح، جارٍ فتح واتساب بالكود');
       }
     } catch (e) {
       if (waWin && !waWin.closed) { try { waWin.close(); } catch (err) {} }
-      $('orderError').querySelector('span').textContent = e.limited ? 'طلبات كثيرة في وقت قصير، حاول بعد قليل' : 'تعذر تأكيد الطلب، حاول مرة أخرى';
-      $('orderError').hidden = false;
+      if (e.coupon) {
+        removeCoupon(true);
+        formError('كود الخصم لم يعد صالحًا وتم إلغاؤه. راجع الإجمالي ثم أكد الطلب مرة أخرى');
+      } else {
+        $('orderError').querySelector('span').textContent = e.limited ? 'طلبات كثيرة في وقت قصير، حاول بعد قليل' : 'تعذر تأكيد الطلب، حاول مرة أخرى';
+        $('orderError').hidden = false;
+      }
     } finally {
       setSending(false);
     }
