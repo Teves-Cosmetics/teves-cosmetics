@@ -4281,13 +4281,15 @@ window.TEVES_DEMO = (function () {
   // ---------- shell ----------
   const tabs = document.createElement('div');
   tabs.className = 'view-tabs'; tabs.id = 'viewTabs'; tabs.hidden = true;
-  tabs.innerHTML = '<button type="button" class="view-tab on" data-v="products">المنتجات</button><button type="button" class="view-tab" data-v="orders">الطلبات <span class="new-count" id="newCount" hidden>0</span></button><button type="button" class="view-tab" data-v="siterev">آراء العملاء</button>';
+  tabs.innerHTML = '<button type="button" class="view-tab on" data-v="products">المنتجات</button><button type="button" class="view-tab" data-v="orders">الطلبات <span class="new-count" id="newCount" hidden>0</span></button><button type="button" class="view-tab" data-v="siterev">آراء العملاء</button><button type="button" class="view-tab" data-v="coupons">الكوبونات</button>';
   const ordersView = document.createElement('section');
   ordersView.id = 'ordersView'; ordersView.hidden = true;
   const siteRevView = document.createElement('section');
   siteRevView.id = 'siteRevView'; siteRevView.hidden = true;
+  const couponsView = document.createElement('section');
+  couponsView.id = 'couponsView'; couponsView.hidden = true;
   tabs.style.alignItems = 'center'; /* alert-sound toggle removed from the screen: the new-order sound is always on */
-  panel.prepend(tabs); panel.appendChild(ordersView); panel.appendChild(siteRevView);
+  panel.prepend(tabs); panel.appendChild(ordersView); panel.appendChild(siteRevView); panel.appendChild(couponsView);
 
   function blinkSave() {
     document.querySelectorAll('.ord-save').forEach((b) => { b.classList.remove('blink'); void b.offsetWidth; b.classList.add('blink'); });
@@ -4300,6 +4302,7 @@ window.TEVES_DEMO = (function () {
       if (c === tabs) return;
       if (c === ordersView) c.hidden = v !== 'orders';
       else if (c === siteRevView) c.hidden = v !== 'siterev';
+      else if (c === couponsView) c.hidden = v !== 'coupons';
       else if (v !== 'products') { if (c.dataset.wasHidden === undefined) c.dataset.wasHidden = c.hidden ? '1' : ''; c.hidden = true; }
       else if (c.dataset.wasHidden !== undefined) { c.hidden = c.dataset.wasHidden === '1'; delete c.dataset.wasHidden; }
     });
@@ -4847,6 +4850,225 @@ window.TEVES_DEMO = (function () {
   document.addEventListener('teves:view', (e) => { if (e.detail === 'siterev') { if (!loaded) load(); else render(); } });
 })();
 
+</script>
+  <script>
+/* Teves dashboard: coupons tab. Table public.coupons (code, percent, active, expires_at). Same session as the other tabs, fetch only. */
+(function () {
+  'use strict';
+  const A = () => window.TevesAdmin;
+  const view = document.getElementById('couponsView');
+  if (!view) return;
+  let list = [], loaded = false, loading = false, failed = false, busy = false, note = '', editing = null, timer = null;
+  const esc = (v) => A().esc(v);
+  const MAX_MIN = 5256000; // 3650 days
+  const UNITS = { min: 1, hour: 60, day: 1440 };
+  const SELECT = '/rest/v1/coupons?select=code,percent,active,expires_at,created_at&order=created_at.desc';
+
+  const style = document.createElement('style');
+  style.textContent = '.cp-wrap{display:grid;gap:18px}' +
+    '.cp-head h3{margin:0 0 4px;font-size:18px;color:var(--wine)}.cp-head p{margin:0;color:var(--muted);font-size:13px}' +
+    '.cp-form{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius-md);padding:14px}' +
+    '.cp-form input,.cp-form select,.cp-edit input,.cp-edit select{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:var(--radius-sm);padding:10px 12px;font:inherit;background:#fff;outline-color:var(--wine)}' +
+    '.cp-form #cpCode{direction:ltr;text-align:left;text-transform:uppercase}' +
+    '.cp-form button{grid-column:1/-1}' +
+    '.cp-msg{font-size:13px;min-height:18px;color:var(--success)}.cp-msg.err{color:var(--danger)}' +
+    '.cp-list{display:grid;gap:10px}' +
+    '.cp-card{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius-md);padding:12px 14px;box-shadow:var(--shadow-sm)}' +
+    '.cp-code{font-weight:800;font-size:16px;color:var(--wine);direction:ltr;letter-spacing:.04em}' +
+    '.cp-pct{font-weight:700;color:var(--bean)}' +
+    '.cp-st{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;background:#e8f5ea;color:#2f7a3d}.cp-st.off{background:#f1ecee;color:var(--muted)}.cp-st.exp{background:#fdecec;color:#a01c1c}' +
+    '.cp-time{flex-basis:100%;font-size:12.5px;color:var(--muted)}' +
+    '.cp-acts{display:flex;flex-wrap:wrap;gap:8px;margin-inline-start:auto}' +
+    '.cp-edit{flex-basis:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px;border-top:1px solid var(--line);padding-top:10px}' +
+    '.cp-edit label{font-size:12.5px;color:var(--muted);display:block;margin:0 0 4px}.cp-edit .cp-edit-acts{grid-column:1/-1;display:flex;gap:8px}';
+  document.head.appendChild(style);
+
+  function status(c) {
+    if (c.expires_at && Date.parse(c.expires_at) <= Date.now()) return 'exp';
+    return c.active ? 'on' : 'off';
+  }
+  function left(ms) {
+    const m = Math.floor(ms / 60000);
+    if (m < 1) return 'أقل من دقيقة';
+    const d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60;
+    const parts = [];
+    if (d) parts.push(d + ' يوم');
+    if (h) parts.push(h + ' ساعة');
+    if (!d && mm) parts.push(mm + ' دقيقة');
+    return parts.slice(0, 2).join(' و');
+  }
+  function dt(iso) {
+    const d = new Date(iso); if (isNaN(d)) return '';
+    let h = d.getHours(); const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12;
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + ' ' + h + ':' + String(d.getMinutes()).padStart(2, '0') + ' ' + ap;
+  }
+  function timeLine(c) {
+    const st = status(c);
+    if (!c.expires_at) return 'بدون مدة';
+    if (st === 'exp') return 'انتهى في ' + dt(c.expires_at);
+    return (c.active ? 'باقي ' + left(Date.parse(c.expires_at) - Date.now()) + ' ، ' : '') + 'ينتهي ' + dt(c.expires_at);
+  }
+  const unitSelect = (id, withKeep) => '<select id="' + id + '">' + (withKeep ? '<option value="keep">سيب المدة زي ما هي</option>' : '') +
+    '<option value="min">دقائق</option><option value="hour">ساعات</option><option value="day"' + (withKeep ? '' : ' selected') + '>أيام</option><option value="none">بدون مدة</option></select>';
+
+  function cardHTML(c) {
+    const st = status(c);
+    let h = '<div class="cp-card"><span class="cp-code">' + esc(c.code) + '</span><span class="cp-pct">' + esc(c.percent) + '%</span>' +
+      '<span class="cp-st' + (st === 'off' ? ' off' : st === 'exp' ? ' exp' : '') + '">' + (st === 'on' ? 'شغال' : st === 'off' ? 'متوقف' : 'منتهي') + '</span>' +
+      '<div class="cp-acts">' +
+      (st === 'exp' ? '' : '<button type="button" class="ord-btn" data-act="toggle" data-code="' + esc(c.code) + '"' + (busy ? ' disabled' : '') + '>' + (c.active ? 'إيقاف' : 'تفعيل') + '</button>') +
+      '<button type="button" class="ord-btn" data-act="edit" data-code="' + esc(c.code) + '"' + (busy ? ' disabled' : '') + '>تعديل</button>' +
+      '<button type="button" class="ord-btn danger" data-act="del" data-code="' + esc(c.code) + '"' + (busy ? ' disabled' : '') + '>حذف</button></div>' +
+      '<div class="cp-time">' + esc(timeLine(c)) + '</div>';
+    if (editing === c.code) {
+      h += '<div class="cp-edit"><div><label for="cpEPct">النسبة %</label><input id="cpEPct" type="text" inputmode="numeric" maxlength="3" value="' + esc(c.percent) + '"></div>' +
+        '<div><label for="cpEUnit">مدة جديدة من دلوقتي</label>' + unitSelect('cpEUnit', true) + '</div>' +
+        '<div><label for="cpENum">الرقم</label><input id="cpENum" type="text" inputmode="numeric" maxlength="7" placeholder="المدة (رقم)" disabled></div><div></div>' +
+        '<div class="cp-edit-acts"><button type="button" class="ord-btn primary" data-act="save"' + (busy ? ' disabled' : '') + '>حفظ</button><button type="button" class="ord-btn" data-act="cancel">إلغاء</button></div></div>';
+    }
+    return h + '</div>';
+  }
+  function renderList() {
+    const box = document.getElementById('cpList'); if (!box) return;
+    box.innerHTML = list.length ? '<div class="cp-list">' + list.map(cardHTML).join('') + '</div>' : '<div class="ord-empty">مفيش كوبونات لسه</div>';
+  }
+  function setMsg() {
+    const m = document.getElementById('cpMsg'); if (!m) return;
+    m.textContent = note.replace(/^!/, ''); m.className = 'cp-msg' + (note.charAt(0) === '!' ? ' err' : '');
+  }
+  function render() {
+    if (loading && !loaded) { view.innerHTML = '<div class="ord-empty">جار التحميل...</div>'; return; }
+    if (failed && !loaded) { view.innerHTML = '<div class="ord-error" role="alert"><span>تعذر تحميل الكوبونات</span><button type="button" class="ord-btn" id="cpRetry">إعادة المحاولة</button></div>'; return; }
+    if (!document.getElementById('cpList')) {
+      view.innerHTML = '<div class="cp-wrap"><div class="cp-head"><h3>كوبونات الخصم</h3><p>اكتب الكود ونسبة الخصم والمدة. العميل بيكتب الكود في العربة والخصم بيتحسب لوحده، والكوبون بيقف لوحده لما المدة تخلص.</p></div>' +
+        '<div class="cp-form"><input id="cpCode" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" maxlength="20" placeholder="الكود (حروف إنجليزي وأرقام)">' +
+        '<input id="cpPct" type="text" inputmode="numeric" autocomplete="off" maxlength="3" placeholder="النسبة % (من 1 إلى 95)">' +
+        '<input id="cpNum" type="text" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="المدة (رقم)">' + unitSelect('cpUnit', false) +
+        '<button type="button" class="ord-btn primary" id="cpAdd">إضافة الكوبون</button></div>' +
+        '<div class="cp-msg" id="cpMsg" role="status"></div><div id="cpList"></div></div>';
+    }
+    const add = document.getElementById('cpAdd'); if (add) add.disabled = busy;
+    setMsg(); renderList();
+  }
+
+  async function reloadList() {
+    const res = await A().request(SELECT); list = await res.json(); loaded = true;
+  }
+  async function load() {
+    if (loading || !A()) return;
+    loading = true; failed = false; render();
+    try { await reloadList(); } catch (e) { failed = true; }
+    loading = false; render();
+  }
+
+  const digits = (v) => String(v == null ? '' : v)
+    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06F0));
+  // unit + number -> minutes; returns { minutes } or { error }
+  function minutesFrom(unit, numRaw) {
+    const n = digits(numRaw).trim();
+    if (!/^\d{1,7}$/.test(n) || Number(n) < 1) return { error: 'المدة لازم تكون رقم صحيح أكبر من صفر' };
+    const m = Number(n) * UNITS[unit];
+    if (m > MAX_MIN) return { error: 'أقصى مدة 3650 يوم' };
+    return { minutes: m };
+  }
+  const pctOk = (p) => /^\d{1,2}$/.test(p) && Number(p) >= 1 && Number(p) <= 95;
+  const rpc = (name, body) => A().request('/rest/v1/rpc/' + name, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+
+  async function add() {
+    if (busy) return;
+    const code = digits(document.getElementById('cpCode').value).replace(/\s+/g, '').toUpperCase();
+    const pctRaw = digits(document.getElementById('cpPct').value).trim();
+    const unit = document.getElementById('cpUnit').value;
+    document.getElementById('cpCode').value = code;
+    if (!/^[A-Z0-9]{3,20}$/.test(code)) { note = '!الكود لازم يكون من 3 إلى 20 حرف إنجليزي أو رقم بدون مسافات'; return setMsg(); }
+    if (!pctOk(pctRaw)) { note = '!النسبة لازم تكون رقم من 1 إلى 95'; return setMsg(); }
+    let minutes = null;
+    if (unit !== 'none') {
+      const r = minutesFrom(unit, document.getElementById('cpNum').value);
+      if (r.error) { note = '!' + r.error; return setMsg(); }
+      minutes = r.minutes;
+    }
+    if (list.some((c) => c.code === code)) { note = '!الكود ده موجود قبل كده'; return setMsg(); }
+    busy = true; note = ''; render();
+    try {
+      await rpc('create_coupon', { p_code: code, p_percent: Number(pctRaw), p_minutes: minutes });
+      note = 'تم إضافة الكوبون';
+      ['cpCode', 'cpPct', 'cpNum'].forEach((id) => { document.getElementById(id).value = ''; });
+      A().showToast('تم إضافة الكوبون');
+    } catch (e) { note = '!' + (e.status === 409 ? 'الكود ده موجود قبل كده' : 'لم يتم الحفظ: ' + e.message); }
+    busy = false;
+    try { await reloadList(); } catch (e) { /* keep old list */ }
+    render();
+  }
+
+  async function toggle(code) {
+    const c = list.find((x) => x.code === code); if (!c || busy) return;
+    busy = true; render();
+    try {
+      const r = await A().request('/rest/v1/coupons?code=eq.' + encodeURIComponent(code), { method: 'PATCH', headers: { 'Content-Type': 'application/json', Prefer: 'return=representation' }, body: JSON.stringify({ active: !c.active }) });
+      const rows = await r.json(); if (!rows.length) throw new Error('لم يتم الحفظ');
+      c.active = !c.active; note = c.active ? 'تم تفعيل الكوبون' : 'تم إيقاف الكوبون';
+    } catch (e) { note = '!لم يتم الحفظ: ' + e.message; }
+    busy = false; render();
+  }
+
+  async function saveEdit(code) {
+    if (busy) return;
+    const pctRaw = digits(document.getElementById('cpEPct').value).trim();
+    const unit = document.getElementById('cpEUnit').value;
+    if (!pctOk(pctRaw)) { note = '!النسبة لازم تكون رقم من 1 إلى 95'; return setMsg(); }
+    let mode = 'keep', minutes = null;
+    if (unit === 'none') mode = 'none';
+    else if (unit !== 'keep') {
+      const r = minutesFrom(unit, document.getElementById('cpENum').value);
+      if (r.error) { note = '!' + r.error; return setMsg(); }
+      mode = 'set'; minutes = r.minutes;
+    }
+    busy = true; note = ''; render();
+    try {
+      await rpc('update_coupon', { p_code: code, p_percent: Number(pctRaw), p_expiry_mode: mode, p_minutes: minutes });
+      note = 'تم تعديل الكوبون'; editing = null;
+    } catch (e) { note = '!لم يتم الحفظ: ' + e.message; }
+    busy = false;
+    try { await reloadList(); } catch (e) { /* keep old list */ }
+    render();
+  }
+
+  async function del(code) {
+    if (busy) return;
+    const ok = await A().customConfirm('حذف الكوبون', 'هتحذف الكوبون «' + code + '» نهائيًا. الطلبات القديمة مش هتتأثر.', 'حذف الكوبون');
+    if (!ok) return;
+    busy = true; render();
+    try {
+      const r = await A().request('/rest/v1/coupons?code=eq.' + encodeURIComponent(code), { method: 'DELETE', headers: { Prefer: 'return=representation' } });
+      const rows = await r.json(); if (!rows.length) throw new Error('لم يتم الحذف');
+      list = list.filter((x) => x.code !== code); if (editing === code) editing = null; note = 'تم حذف الكوبون';
+    } catch (e) { note = '!لم يتم الحذف: ' + e.message; }
+    busy = false; render();
+  }
+
+  view.addEventListener('click', (e) => {
+    if (e.target.id === 'cpRetry') return load();
+    if (e.target.id === 'cpAdd') return add();
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    const code = b.dataset.code || editing;
+    if (b.dataset.act === 'toggle') toggle(code);
+    else if (b.dataset.act === 'del') del(code);
+    else if (b.dataset.act === 'edit') { editing = editing === code ? null : code; note = ''; render(); }
+    else if (b.dataset.act === 'cancel') { editing = null; render(); }
+    else if (b.dataset.act === 'save') saveEdit(editing);
+  });
+  view.addEventListener('change', (e) => {
+    if (e.target.id === 'cpUnit') { const n = document.getElementById('cpNum'); n.disabled = e.target.value === 'none'; }
+    if (e.target.id === 'cpEUnit') { const n = document.getElementById('cpENum'); n.disabled = e.target.value === 'keep' || e.target.value === 'none'; }
+  });
+  view.addEventListener('keydown', (e) => { if (e.key === 'Enter' && /^cp(Code|Pct|Num)$/.test(e.target.id)) { e.preventDefault(); add(); } });
+  view.addEventListener('input', (e) => { if (note && /^cp/.test(e.target.id || '')) { note = ''; setMsg(); } });
+  document.addEventListener('teves:view', (e) => { if (e.detail === 'coupons') { if (!loaded) load(); else render(); } });
+  // keep "time left" fresh while the tab is open (does not touch the form or an open edit box)
+  timer = setInterval(() => { if (!view.hidden && loaded && !editing && !busy) renderList(); }, 30000);
+}());
 </script>
 </body>
 </html>
