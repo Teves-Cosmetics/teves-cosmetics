@@ -2949,7 +2949,7 @@ document.querySelectorAll('a.hero-cta[href="#bestSellers"]').forEach(function(a)
         if (!r.ok) return;
         d = await r.json();
       } finally { if (t) clearTimeout(t); }
-      if (!d || !d.body || !d.code) return;
+      if (!d || !d.body) return;
       const v = String(d.version);
       if (get('sessionStorage', CLOSED) === v) return;
       if (d.frequency === 'once' && get('localStorage', SEEN) === v) return;
@@ -2964,10 +2964,13 @@ document.querySelectorAll('a.hero-cta[href="#bestSellers"]').forEach(function(a)
       card.appendChild(close);
       if (d.title) { const h = el('h2', 'tvw-title', d.title); card.appendChild(h); card.setAttribute('aria-label', d.title); }
       card.appendChild(el('p', 'tvw-body', d.body));
-      if (d.discount) card.appendChild(el('p', 'tvw-disc', 'خصم ' + d.discount));
-      const code = el('button', 'tvw-code'); code.type = 'button';
-      code.appendChild(el('b', '', d.code)); code.appendChild(el('span', '', 'اضغط لنسخ الكود'));
-      card.appendChild(code);
+      let code = null;
+      if (d.code) {
+        if (d.discount) card.appendChild(el('p', 'tvw-disc', 'خصم ' + d.discount));
+        code = el('button', 'tvw-code'); code.type = 'button';
+        code.appendChild(el('b', '', d.code)); code.appendChild(el('span', '', 'اضغط لنسخ الكود'));
+        card.appendChild(code);
+      }
       let cta = null;
       if (d.button) { cta = el('button', 'tvw-cta', d.button); cta.type = 'button'; card.appendChild(cta); }
       ov.appendChild(card); document.body.appendChild(ov);
@@ -2987,7 +2990,7 @@ document.querySelectorAll('a.hero-cta[href="#bestSellers"]').forEach(function(a)
       close.addEventListener('click', () => dismiss(false));
       ov.addEventListener('click', (e) => { if (e.target === ov) dismiss(false); });
       if (cta) cta.addEventListener('click', () => dismiss(true));
-      code.addEventListener('click', () => {
+      if (code) code.addEventListener('click', () => {
         const done2 = () => { const s = code.querySelector('span'); if (s) s.textContent = 'تم نسخ الكود'; if (window.teves_toast) window.teves_toast('تم نسخ الكود'); };
         try {
           if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(d.code).then(done2, () => {});
