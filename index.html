@@ -1249,19 +1249,20 @@
 .page-shipping-badge{animation:tvGlowGold 3.2s ease-in-out infinite}
 .page-shipping-bar.is-free .page-shipping-badge{animation:none}
 /* welcome message */
-.tvw-overlay{position:fixed;inset:0;z-index:5000;display:grid;place-items:center;padding:20px;background:rgba(44,0,22,.58);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);opacity:0;transition:opacity .3s ease}
+.tvw-overlay{position:fixed;inset:0;z-index:5000;display:grid;place-items:center;padding:20px;background:rgba(94,0,45,.38);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);opacity:0;transition:opacity .3s ease}
 .tvw-overlay.on{opacity:1}
-.tvw-card{position:relative;overflow:hidden;width:min(390px,100%);max-height:92vh;overflow-y:auto;box-sizing:border-box;text-align:center;padding:36px 24px 26px;border-radius:26px;border:1.5px solid #b89a68;background:linear-gradient(160deg,#5e002d 0%,#7b1141 55%,#5e002d 100%);color:#faf6f2;box-shadow:0 24px 70px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.06);animation:tvPop .55s cubic-bezier(.2,.8,.2,1) both;font-family:Cairo,system-ui,sans-serif}
-.tvw-card:before{content:"";position:absolute;top:0;bottom:0;left:0;width:35%;background:linear-gradient(100deg,transparent,rgba(243,223,180,.22),transparent);transform:translateX(-130%);animation:tvSheen 5s ease-in-out 1.2s infinite;pointer-events:none}
+.tvw-card{position:relative;overflow:hidden;width:min(390px,100%);max-height:92vh;overflow-y:auto;box-sizing:border-box;text-align:center;padding:44px 26px 28px;border-radius:26px;border:1.5px solid #b89a68;background:linear-gradient(180deg,#fffdf9 0%,#faf6f2 55%,#f3e1df 100%);color:#5e002d;box-shadow:0 24px 60px rgba(94,0,45,.22),inset 0 0 0 5px #fffdf9,inset 0 0 0 6px rgba(184,154,104,.45);animation:tvPop .55s cubic-bezier(.2,.8,.2,1) both;font-family:Cairo,system-ui,sans-serif}
+.tvw-card:before{content:"";position:absolute;top:0;bottom:0;left:0;width:35%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.7),transparent);transform:translateX(-130%);animation:tvSheen 5s ease-in-out 1.2s infinite;pointer-events:none}
 .tvw-card:focus{outline:none}
-.tvw-orn{display:block;font-size:26px;line-height:1;color:#d8bf8a;margin:0 0 10px}
-.tvw-title{margin:0 0 10px;font:800 24px/1.5 Cairo,system-ui,sans-serif;color:#f3dfb4}
-.tvw-body{margin:0 0 16px;font:600 15.5px/1.95 Cairo,system-ui,sans-serif;color:#faf6f2;white-space:pre-line}
-.tvw-code{display:block;margin:0 auto 18px;cursor:pointer;background:#fff4dc;color:#5e002d;border:2px dashed #b89a68;border-radius:16px;padding:10px 26px 8px;font-family:Cairo,system-ui,sans-serif;animation:tvGlowGold 3.2s ease-in-out infinite}
+.tvw-title{margin:0 0 12px;font:800 25px/1.5 "Playfair Display",Cairo,system-ui,sans-serif;color:#5e002d}
+.tvw-title:after{content:"";display:block;width:46px;height:2px;margin:10px auto 0;background:#b89a68;border-radius:2px}
+.tvw-body{margin:0 0 16px;font:600 15.5px/1.95 Cairo,system-ui,sans-serif;color:#5e002d;white-space:pre-line}
+.tvw-disc{margin:0 0 12px;font:800 20px/1.5 Cairo,system-ui,sans-serif;color:#5e002d}
+.tvw-code{display:block;margin:0 auto 18px;cursor:pointer;background:#fff;color:#5e002d;border:2px dashed #b89a68;border-radius:16px;padding:10px 26px 8px;font-family:Cairo,system-ui,sans-serif;animation:tvGlowGold 3.2s ease-in-out infinite}
 .tvw-code b{display:block;font:800 24px/1.4 Cairo,system-ui,sans-serif;letter-spacing:.14em;direction:ltr}
 .tvw-code span{display:block;font:700 12px/1.6 Cairo,system-ui,sans-serif;color:#7d5f6d}
-.tvw-cta{display:block;width:100%;border:0;cursor:pointer;border-radius:999px;padding:13px 18px;background:linear-gradient(90deg,#b89a68,#dcc590);color:#3d0020;font:800 16px Cairo,system-ui,sans-serif}
-.tvw-close{position:absolute;top:12px;left:12px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(216,191,138,.7);background:rgba(255,255,255,.06);color:#f3dfb4;font:400 22px/1 Arial,sans-serif;cursor:pointer;display:grid;place-items:center;z-index:2}
+.tvw-cta{display:block;width:100%;border:0;cursor:pointer;border-radius:999px;padding:13px 18px;background:#9c776e;color:#fff;font:700 16px Cairo,system-ui,sans-serif}
+.tvw-close{position:absolute;top:12px;left:12px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(184,154,104,.7);background:#fffdf9;color:#5e002d;font:400 22px/1 Arial,sans-serif;cursor:pointer;display:grid;place-items:center;z-index:2}
 @media(prefers-reduced-motion:reduce){.coupon-box,.saving-box,.saving-box:after,.saving-ico,.ship-row,.free-shipping-box:after,.free-shipping-text strong,.page-shipping-badge,.tvw-card,.tvw-card:before,.tvw-code{animation:none!important}.tvw-overlay{transition:none}.free-shipping-text strong{-webkit-text-fill-color:currentColor;background:none}}
 </style>
 </head>
@@ -2961,9 +2962,9 @@ document.querySelectorAll('a.hero-cta[href="#bestSellers"]').forEach(function(a)
       card.setAttribute('role', 'dialog'); card.setAttribute('aria-modal', 'true');
       const close = el('button', 'tvw-close', '×'); close.type = 'button'; close.setAttribute('aria-label', 'إغلاق');
       card.appendChild(close);
-      card.appendChild(el('span', 'tvw-orn', '✦'));
       if (d.title) { const h = el('h2', 'tvw-title', d.title); card.appendChild(h); card.setAttribute('aria-label', d.title); }
       card.appendChild(el('p', 'tvw-body', d.body));
+      if (d.discount) card.appendChild(el('p', 'tvw-disc', 'خصم ' + d.discount));
       const code = el('button', 'tvw-code'); code.type = 'button';
       code.appendChild(el('b', '', d.code)); code.appendChild(el('span', '', 'اضغط لنسخ الكود'));
       card.appendChild(code);
