@@ -1675,6 +1675,63 @@
 }
 
 </style>
+<style id="tv-french">
+/* French look: colours, borders, shadows and button shapes taken from the public site's own CSS. Looks only. */
+:root{--wine:#5e002d;--wine-dark:#4a0023;--wine-hover:#7a1a47;--wine-light:rgba(94,0,45,.07);--bean:#5e002d;--cream:#faf6f2;--paper:#fffdf9;--surface:#fbf4f1;--muted:#7d5f6d;--line:rgba(94,0,45,.13);--gold:#b89a68;--gold-dark:#8c6d36;--gold-light:rgba(184,154,104,.16);--shadow-sm:0 6px 22px rgba(94,0,45,.06);--shadow-md:0 20px 60px rgba(94,0,45,.10);--shadow-lg:0 24px 60px rgba(94,0,45,.22);--radius-sm:12px;--radius-md:14px;--radius-lg:22px}
+body{background:linear-gradient(180deg,#fffdf9 0,#faf6f2 320px);color:#5e002d}
+header{background:linear-gradient(180deg,rgba(255,253,249,.94),rgba(250,246,242,.9));-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);border-bottom:1px solid rgba(184,154,104,.55);box-shadow:0 10px 30px rgba(94,0,45,.07);color:#5e002d}
+header h1{color:#5e002d;font-weight:600}
+.brand-badge{color:#8c6d36;background:rgba(184,154,104,.12);border:1px solid rgba(184,154,104,.5)}
+.status-pill{background:#fff;color:#5e002d;border:1px solid var(--line)}
+.status-dot{box-shadow:0 0 6px rgba(74,222,128,.7)}
+header .secondary{background:#fff;border:1px solid var(--line);color:#5e002d}
+header .secondary:hover{background:#9c776e;border-color:#9c776e;color:#fff}
+h2,h3,.toolbar h2,.dialog-content h2,.login-box h2{font-family:"Playfair Display",Cairo,serif;font-weight:700;color:#5e002d}
+.login-logo{font-weight:600}
+button{border-radius:999px}
+.primary,.ord-btn.primary{background:#8f6a61;border-color:#8f6a61;color:#fff;box-shadow:0 10px 22px rgba(94,0,45,.14)}
+.primary:hover:not(:disabled),.ord-btn.primary:hover:not(:disabled){background:#b89a68;border-color:#b89a68;color:#5e002d;box-shadow:0 10px 20px rgba(184,154,106,.3)}
+.secondary,.ord-btn{background:#fff;border:1px solid var(--line);color:#5e002d;border-radius:999px}
+.ord-btn{padding:7px 14px}
+.secondary:hover,.ord-btn:hover:not(:disabled){background:#9c776e;border-color:#9c776e;color:#fff}
+.danger,.ord-btn.danger{background:#fff;color:#b42323;border:1px solid #efc3c3;border-radius:999px}
+.danger:hover,.ord-btn.danger:hover:not(:disabled){background:#b42323;border-color:#b42323;color:#fff}
+.gold-btn{background:rgba(184,154,104,.14);color:#6f5424;border:1px solid rgba(184,154,104,.6)}
+.gold-btn:hover:not(:disabled){background:#b89a68;color:#5e002d}
+input:not([type="checkbox"]),select,textarea{background:#fff;border:1px solid var(--line);color:#5e002d;border-radius:14px}
+input:not([type="checkbox"]):focus,select:focus,textarea:focus{border-color:#b89a68;box-shadow:0 0 0 4px rgba(184,154,104,.22);background:#fff}
+.card,.toolbar,.stat-card,.table-wrapper,.top-banner,.login-box,.ord-stat,.wl-form{background:var(--paper);border:1px solid var(--line);box-shadow:var(--shadow-sm)}
+.card:hover{box-shadow:var(--shadow-md)}
+.login-box{border-top:3px solid #b89a68;box-shadow:var(--shadow-md)}
+.top-banner{border-right:4px solid #b89a68}
+.ord-stat{border-width:1px}
+.ord-stat:hover{border-color:#b89a68}
+th{background:#f7ebe8;color:#5e002d;border-bottom:1px solid var(--line)}
+td{border-bottom:1px solid var(--line)}
+tr:hover td{background:#fbf4f1}
+.view-tabs{border-bottom:1px solid rgba(184,154,104,.45)}
+.view-tab{color:#7d5f6d}
+.view-tab.on{color:#5e002d;border-bottom-color:#b89a68}
+.new-count{background:#9c776e}
+.pill{background:#fff;color:#5e002d;border:1px solid var(--line)}
+.pill.on{background:#8f6a61;border-color:#8f6a61;color:#fff}
+.tag{color:#5e002d;background:rgba(184,154,104,.16);border-radius:999px}
+.view-toggle,.modal-tabs{background:#fbf4f1;border:1px solid var(--line);border-radius:999px}
+.view-toggle button,.modal-tab-btn{border-radius:999px;color:#7d5f6d}
+.view-toggle button.active,.modal-tab-btn.active{background:#fff;color:#5e002d;box-shadow:0 4px 12px rgba(94,0,45,.1)}
+dialog{border:1px solid rgba(184,154,104,.5);border-radius:24px;background:var(--paper);color:#5e002d}
+dialog::backdrop{background:rgba(94,0,45,.38);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.toast{background:#5e002d;border-right:4px solid #b89a68;border-radius:16px}
+.upload-area{border-color:rgba(184,154,104,.7);background:#fffdf9}
+.muted,.stat-label{color:#7d5f6d}
+.stat-value,.price,.cat-name{color:#5e002d}
+.switch input:checked + .slider{background:#9c776e}
+#tkSave{background:#8f6a61;color:#fff;border-radius:999px;box-shadow:0 10px 22px rgba(94,0,45,.14)}#tkSave:hover:not(:disabled){background:#b89a68;color:#5e002d}
+#tickerCard.tk-card{border-radius:22px}
+.tk-card .tk-head h3{font-family:"Playfair Display",Cairo,serif}
+button.view-tab{border-radius:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
 
@@ -4253,10 +4310,12 @@ window.TEVES_DEMO = (function () {
   const A = () => window.TevesAdmin;
   const panel = document.getElementById('dashboardPanel');
   if (!panel) return;
-  const STATUS = { new: 'جديد', processing: 'قيد التنفيذ', completed: 'مكتمل', cancelled: 'ملغي' };
+  const STATUS = { new: 'جديد', completed: 'مكتمل', cancelled: 'ملغي' };
   const RANGES = [['day', '24 ساعة', 864e5], ['week', 'أسبوع', 7 * 864e5], ['month', 'شهر', 30 * 864e5], ['q', '3 شهور', 90 * 864e5], ['all', 'الكل', 0]];
   const esc = (v) => (A() ? A().esc(v) : String(v));
   let orders = [], loaded = false, loading = false, failed = false;
+  const PAGE = 50;
+  let totalRows = 0, stats = null, newCountAll = 0, searchTimer = null, moreBusy = false;
   let statusF = 'all', rangeF = 'all', q = '';
   const dirty = new Map(); // id -> chosen status not yet saved
   let knownIds = null, started = false, view = 'products', timer = null;
@@ -4281,7 +4340,7 @@ window.TEVES_DEMO = (function () {
   // ---------- shell ----------
   const tabs = document.createElement('div');
   tabs.className = 'view-tabs'; tabs.id = 'viewTabs'; tabs.hidden = true;
-  tabs.innerHTML = '<button type="button" class="view-tab on" data-v="products">المنتجات</button><button type="button" class="view-tab" data-v="orders">الطلبات <span class="new-count" id="newCount" hidden>0</span></button><button type="button" class="view-tab" data-v="siterev">آراء العملاء</button><button type="button" class="view-tab" data-v="coupons">الكوبونات</button><button type="button" class="view-tab" data-v="shipping">الشحن</button><button type="button" class="view-tab" data-v="welcome">الرسالة الترحيبية</button>';
+  tabs.innerHTML = '<button type="button" class="view-tab on" data-v="products">المنتجات</button><button type="button" class="view-tab" data-v="orders">الطلبات <span class="new-count" id="newCount" hidden>0</span></button><button type="button" class="view-tab" data-v="customers">العملاء</button><button type="button" class="view-tab" data-v="siterev">آراء العملاء</button><button type="button" class="view-tab" data-v="coupons">الكوبونات</button><button type="button" class="view-tab" data-v="shipping">الشحن</button><button type="button" class="view-tab" data-v="welcome">الرسالة الترحيبية</button>';
   const ordersView = document.createElement('section');
   ordersView.id = 'ordersView'; ordersView.hidden = true;
   const siteRevView = document.createElement('section');
@@ -4292,8 +4351,10 @@ window.TEVES_DEMO = (function () {
   shippingView.id = 'shippingView'; shippingView.hidden = true;
   const welcomeView = document.createElement('section');
   welcomeView.id = 'welcomeView'; welcomeView.hidden = true;
+  const customersView = document.createElement('section');
+  customersView.id = 'customersView'; customersView.hidden = true;
   tabs.style.alignItems = 'center'; /* alert-sound toggle removed from the screen: the new-order sound is always on */
-  panel.prepend(tabs); panel.appendChild(ordersView); panel.appendChild(siteRevView); panel.appendChild(couponsView); panel.appendChild(shippingView); panel.appendChild(welcomeView);
+  panel.prepend(tabs); panel.appendChild(ordersView); panel.appendChild(siteRevView); panel.appendChild(couponsView); panel.appendChild(shippingView); panel.appendChild(welcomeView); panel.appendChild(customersView);
 
   function blinkSave() {
     document.querySelectorAll('.ord-save').forEach((b) => { b.classList.remove('blink'); void b.offsetWidth; b.classList.add('blink'); });
@@ -4309,6 +4370,7 @@ window.TEVES_DEMO = (function () {
       else if (c === couponsView) c.hidden = v !== 'coupons';
       else if (c === shippingView) c.hidden = v !== 'shipping';
       else if (c === welcomeView) c.hidden = v !== 'welcome';
+      else if (c === customersView) c.hidden = v !== 'customers';
       else if (v !== 'products') { if (c.dataset.wasHidden === undefined) c.dataset.wasHidden = c.hidden ? '1' : ''; c.hidden = true; }
       else if (c.dataset.wasHidden !== undefined) { c.hidden = c.dataset.wasHidden === '1'; delete c.dataset.wasHidden; }
     });
@@ -4318,25 +4380,75 @@ window.TEVES_DEMO = (function () {
   }
   tabs.addEventListener('click', (e) => { const t = e.target.closest('.view-tab'); if (t) setView(t.dataset.v); });
 
-  // ---------- data ----------
-  async function fetchOrders() {
-    const res = await A().request('/rest/v1/orders?select=*&order=created_at.desc&limit=1000');
+  // ---------- data (paged: one page at a time, filters and counts come from the server) ----------
+  function rangeSince() {
+    const r = RANGES.find((x) => x[0] === rangeF);
+    return r && r[2] ? new Date(Date.now() - r[2]).toISOString() : null;
+  }
+  function pageQuery(offset) {
+    let u = '/rest/v1/orders?select=*&order=created_at.desc&limit=' + PAGE + '&offset=' + offset;
+    const since = rangeSince();
+    if (since) u += '&created_at=gte.' + encodeURIComponent(since);
+    if (statusF !== 'all') u += '&status=eq.' + statusF;
+    const code = q.trim().toUpperCase();
+    if (code) u += '&code=ilike.*' + encodeURIComponent(code) + '*';
+    return u;
+  }
+  async function fetchOrders(offset) {
+    const res = await A().request(pageQuery(offset || 0), { headers: { Prefer: 'count=exact' } });
+    let total = null;
+    try { const cr = res.headers.get('content-range') || ''; const m = /\/(\d+)$/.exec(cr); if (m) total = Number(m[1]); } catch (e) {}
+    const rows = await res.json();
+    return { rows: Array.isArray(rows) ? rows : [], total: total };
+  }
+  async function fetchStats() {
+    const res = await A().request('/rest/v1/rpc/orders_stats', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ p_since: rangeSince() }) });
     return res.json();
+  }
+  async function fetchNewCount() {
+    const res = await A().request('/rest/v1/rpc/orders_stats', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ p_since: null }) });
+    const j = await res.json();
+    return j && typeof j.new === 'number' ? j.new : 0;
   }
   async function load() {
     if (loading) return;
     loading = true; failed = false; render();
-    try { orders = await fetchOrders(); loaded = true; knownIds = new Set(orders.map((o) => o.id)); }
-    catch (e) { failed = true; }
+    try {
+      const page = await fetchOrders(0);
+      orders = page.rows; if (page.total != null) totalRows = page.total; else totalRows = orders.length;
+      knownIds = new Set(orders.map((o) => o.id));
+      loaded = true;
+      try { stats = await fetchStats(); } catch (e) { stats = null; }
+      try { newCountAll = await fetchNewCount(); } catch (e) { /* keep the old badge */ }
+    } catch (e) { failed = true; }
     loading = false; updateCount(); render();
+  }
+  async function loadMore() {
+    if (moreBusy || !loaded) return;
+    moreBusy = true;
+    const btn = document.getElementById('ordMore');
+    if (btn) { btn.disabled = true; btn.textContent = 'جارٍ التحميل…'; }
+    try {
+      const page = await fetchOrders(orders.length);
+      const seen = new Set(orders.map((o) => o.id));
+      page.rows.forEach((o) => { if (!seen.has(o.id)) { orders.push(o); seen.add(o.id); } });
+      if (page.total != null) totalRows = page.total;
+      else totalRows = orders.length;
+    } catch (e) { A().showToast('تعذر تحميل المزيد'); }
+    moreBusy = false; render();
   }
   async function poll() {
     if (!loaded || loading || dirty.size) return;
     try {
-      const fresh = await fetchOrders();
-      const newOnes = fresh.filter((o) => !knownIds.has(o.id));
-      orders = fresh; knownIds = new Set(fresh.map((o) => o.id));
-      if (newOnes.length) { newOnes.forEach((o) => newOrderToast(o)); }
+      const page = await fetchOrders(0);
+      const newOnes = page.rows.filter((o) => !knownIds.has(o.id));
+      if (newOnes.length) {
+        newOnes.forEach((o) => { knownIds.add(o.id); });
+        orders = newOnes.concat(orders);
+        if (page.total != null) totalRows = page.total;
+        newOnes.forEach((o) => newOrderToast(o));
+      }
+      try { newCountAll = await fetchNewCount(); } catch (e) {}
       updateCount(); if (view === 'orders') render();
     } catch (e) { /* silent: next poll retries */ }
   }
@@ -4349,7 +4461,7 @@ window.TEVES_DEMO = (function () {
     setTimeout(() => t.remove(), 6000);
   }
   function updateCount() {
-    const n = orders.filter((o) => o.status === 'new').length;
+    const n = typeof newCountAll === 'number' && newCountAll >= 0 ? newCountAll : orders.filter((o) => o.status === 'new').length;
     const el = document.getElementById('newCount'); el.textContent = n; el.hidden = n === 0;
   }
 
@@ -4360,20 +4472,21 @@ window.TEVES_DEMO = (function () {
   }
   function render() {
     if (view !== 'orders') return;
-    const base = orders.filter(inRange);
-    const cnt = (s) => base.filter((o) => o.status === s).length;
-    const stats = [['new', 'الطلبات الجديدة', cnt('new')], ['processing', 'قيد التنفيذ', cnt('processing')], ['completed', 'المكتملة', cnt('completed')], ['cancelled', 'الملغية', cnt('cancelled')], ['all', 'الإجمالي', base.length]];
-    let rows = base.filter((o) => statusF === 'all' || o.status === statusF);
+    const st = stats || {};
+    const cnt = (s) => (typeof st[s] === 'number' ? st[s] : 0);
+    const cards = [['new', 'جديد', cnt('new')], ['completed', 'مكتمل', cnt('completed')], ['cancelled', 'ملغي', cnt('cancelled')], ['all', 'الإجمالي', cnt('all')]];
+    const rows = orders;
     const code = q.trim().toUpperCase();
     const found = code ? orders.find((o) => o.code === code) : null;
-    if (code && !found) rows = rows.filter((o) => o.code.includes(code));
     if (found) expandedId = found.id;
+    const more = totalRows > orders.length;
     ordersView.innerHTML =
       '<div class="ord-top"><div class="ord-search"><input id="ordSearch" type="text" inputmode="text" autocomplete="off" placeholder="TV-XXXXXX" value="' + esc(q) + '">' + SVG.search + '<div class="ord-search-err" id="ordSearchErr" hidden>' + SVG.warn + ' الكود غير موجود</div></div>' +
       '<div class="pills">' + RANGES.map((r) => '<button type="button" class="pill' + (rangeF === r[0] ? ' on' : '') + '" data-range="' + r[0] + '">' + r[1] + '</button>').join('') + '</div></div>' +
-      '<div class="ord-stats">' + stats.map((s) => '<button type="button" class="ord-stat' + (statusF === s[0] ? ' on' : '') + '" data-st="' + s[0] + '"><div class="ico">' + SVG.receipt + '</div><div><b>' + s[2] + '</b><span>' + s[1] + '</span></div></button>').join('') + '</div>' +
+      '<div class="ord-stats">' + cards.map((s) => '<button type="button" class="ord-stat' + (statusF === s[0] ? ' on' : '') + '" data-st="' + s[0] + '"><div class="ico">' + SVG.receipt + '</div><div><b>' + s[2] + '</b><span>' + s[1] + '</span></div></button>').join('') + '</div>' +
       (failed ? '<div class="ord-error" role="alert"><span>تعذر تحميل الطلبات</span><button type="button" class="ord-btn" id="ordRetry">إعادة المحاولة</button></div>' : '') +
       (loading && !loaded ? skeleton() : (!failed && !rows.length ? '<div class="ord-empty">لا توجد طلبات في هذه الفترة</div>' : (rows.length ? table(rows) : ''))) +
+      (more ? '<div class="ord-more"><button type="button" class="ord-btn" id="ordMore">تحميل المزيد (' + (totalRows - orders.length) + ')</button></div>' : '') +
       '';
     const inp = document.getElementById('ordSearch');
     if (document.activeElement === document.body && q) { inp.focus(); inp.setSelectionRange(q.length, q.length); }
@@ -4386,31 +4499,47 @@ window.TEVES_DEMO = (function () {
   function table(rows) {
     // Same shape as the admin app: code/name/phone columns only, everything else inside
     // the tap-expanded details so the table always fits the phone width.
-    return '<table class="ord-table"><thead><tr><th>الكود</th><th>اسم العميل</th><th>الهاتف</th></tr></thead><tbody>' + rows.map(rowHTML).join('') + '</tbody></table>';
+    return '<table class="ord-table"><thead><tr><th>الكود</th><th>اسم العميل</th><th>الهاتف</th><th>الإيصال</th></tr></thead><tbody>' + rows.map(rowHTML).join('') + '</tbody></table>';
   }
   function line(label, value, ltr) {
     return '<div class="ord-line"><span class="ord-label">' + label + '</span><span class="ord-value' + (ltr ? ' ltr' : '') + '">' + value + '</span></div>';
   }
+  function receiptDaysLeft(createdAt) {
+    const t = Date.parse(createdAt || '');
+    if (!t) return null;
+    const d = 90 - Math.floor((Date.now() - t) / 86400000);
+    return d > 0 ? d : 0;
+  }
+  function receiptCell(o) {
+    if (o.receipt_path) {
+      const left = receiptDaysLeft(o.created_at);
+      return '<td class="ord-rcpt"><img data-receipt="' + esc(o.receipt_path) + '" alt="إيصال إنستاباي">' +
+        (left === null ? '' : '<span class="ord-rcpt-days">باقي ' + left + ' يوم</span>') + '</td>';
+    }
+    return '<td class="ord-rcpt"><span class="ord-rcpt-none">مفيش إيصال</span></td>';
+  }
   function rowHTML(o) {
     const open = expandedId === o.id;
-    let h = '<tr class="ord-row' + (open ? ' sel' : '') + '" data-expand="' + o.id + '"><td><span class="ord-code-txt">' + esc(o.code) + '</span></td><td>' + esc(o.customer_name) + '</td><td><span class="ltr">' + esc(o.customer_phone) + '</span></td></tr>';
-    if (open) h += '<tr class="ord-open"><td colspan="3">' + detailsHTML(o) + '</td></tr>';
+    let h = '<tr class="ord-row' + (open ? ' sel' : '') + '" data-expand="' + o.id + '"><td><span class="ord-code-txt">' + esc(o.code) + '</span><span class="st st-' + o.status + ' ord-st">' + (STATUS[o.status] || o.status) + '</span></td><td>' + esc(o.customer_name) + '</td><td><span class="ltr">' + esc(o.customer_phone) + '</span></td>' + receiptCell(o) + '</tr>';
+    if (open) h += '<tr class="ord-open"><td colspan="4">' + detailsHTML(o) + '</td></tr>';
     return h;
   }
   function detailsHTML(o) {
-    const chosen = dirty.get(o.id) || o.status;
-    const opts = Object.keys(STATUS).map((k) => '<option value="' + k + '"' + (k === chosen ? ' selected' : '') + '>' + STATUS[k] + '</option>').join('');
+    const chosen = o.status;
     let h = '<div class="ord-details">';
     h += '<div class="ord-details-head"><span class="st st-' + o.status + '">' + STATUS[o.status] + '</span><span class="ord-details-code ltr">' + esc(o.code) + '</span></div>';
+    if (!o.receipt_path && o.receipt_purged_at) h += '<div class="ord-receipt-gone">صورة الإيصال اتشالت بعد 90 يوم</div>';
     h += line('العنوان', esc(o.customer_address));
     h += line('الطلب', esc(itemsText(o)));
     h += '<div class="ord-items">' + (o.items || []).map((i) => '<div class="ord-item"><span>' + esc(i.name) + ' ×' + esc(i.qty) + '</span><span class="ltr">' + esc(i.unit_price * i.qty) + ' ج.م</span></div>').join('') + '</div>';
-    h += line('الإجمالي', '<b>' + esc(o.total) + ' ج.م</b>');
+    if (o.subtotal != null && Number(o.subtotal) !== Number(o.total)) h += line('الإجمالي الفرعي', esc(o.subtotal) + ' ج.م');
+    if (Number(o.discount) > 0) h += line('الخصم' + (o.coupon_code ? ' (' + esc(o.coupon_code) + ')' : ''), '-' + esc(o.discount) + ' ج.م');
+    if (o.shipping != null && Number(o.shipping) > 0) h += line('الشحن', esc(o.shipping) + ' ج.م');
+    h += line('الإجمالي', '<b>' + esc(o.total) + ' ج.م</b>');    h += line('الإجمالي', '<b>' + esc(o.total) + ' ج.م</b>');
     h += line('التاريخ', dayFmt(o.created_at), true);
     h += line('الساعة', clockFmt(o.created_at), true);
-    h += '<div class="ord-details-actions"><select class="ord-select" data-sel="' + o.id + '" aria-label="تغيير الحالة">' + opts + '</select>' +
-      (dirty.has(o.id) ? '<button type="button" class="ord-btn primary ord-save" data-save="' + o.id + '">تأكيد الحفظ</button>' : '') +
-      (o.status === 'cancelled' ? '<button type="button" class="ord-btn" data-resume="' + o.id + '">استكمال الأوردر</button> <button type="button" class="ord-btn danger" data-del="' + o.id + '">حذف نهائي</button>' : '') +
+    h += '<div class="ord-details-actions">' + Object.keys(STATUS).map((k) => '<button type="button" class="ord-btn st-btn' + (chosen === k ? ' primary' : '') + '" data-st-set="' + o.id + '" data-to="' + k + '">' + STATUS[k] + '</button>').join('') +
+      (o.status === 'cancelled' ? '<button type="button" class="ord-btn danger" data-del="' + o.id + '">حذف نهائي</button>' : '') +
       '</div></div>';
     return h;
   }
@@ -4419,6 +4548,21 @@ window.TEVES_DEMO = (function () {
     await A().request('/rest/v1/orders?id=eq.' + o.id, { method: 'PATCH', headers: { 'Content-Type': 'application/json', Prefer: 'return=representation' }, body: JSON.stringify({ status, updated_at: new Date().toISOString() }) })
       .then((r) => r.json()).then((rows) => { if (!rows.length) throw new Error('لم يتم الحفظ'); });
     o.status = status; dirty.delete(o.id);
+  }
+  async function setStatus(o, status) {
+    if (!o || o.status === status) return;
+    const prev = o.status;
+    o.status = status; render(); updateCount();
+    try {
+      await patchStatus(o, status);
+      A().showToast('تم حفظ الحالة');
+      try { stats = await fetchStats(); } catch (e) {}
+      try { newCountAll = await fetchNewCount(); } catch (e) {}
+    } catch (err) {
+      o.status = prev;
+      A().showToast('تعذر الحفظ: ' + err.message);
+    }
+    updateCount(); render();
   }
   function pickStatus() {
     return new Promise((resolve) => {
@@ -4431,7 +4575,13 @@ window.TEVES_DEMO = (function () {
     });
   }
 
-  ordersView.addEventListener('input', (e) => { if (e.target.id === 'ordSearch') { if (dirty.size) { blinkSave(); e.target.value = q; return; } q = e.target.value; render(); } });
+  ordersView.addEventListener('input', (e) => {
+    if (e.target.id !== 'ordSearch') return;
+    if (dirty.size) { blinkSave(); e.target.value = q; return; }
+    q = e.target.value;
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => { load(); }, 450);
+  });
   ordersView.addEventListener('change', (e) => {
     const sel = e.target.closest('[data-sel]'); if (!sel) return;
     const o = orders.find((x) => x.id === sel.dataset.sel);
@@ -4449,9 +4599,11 @@ window.TEVES_DEMO = (function () {
     const t = e.target.closest('button'); if (!t) return;
     // while a status change is unsaved, only its own save button works; everything else blinks it
     if (dirty.size && !t.dataset.save) { blinkSave(); return; }
-    if (t.dataset.range) { rangeF = t.dataset.range; render(); }
-    else if (t.dataset.st) { statusF = t.dataset.st; render(); }
+    if (t.dataset.range) { rangeF = t.dataset.range; expandedId = null; load(); }
+    else if (t.dataset.st) { statusF = t.dataset.st; expandedId = null; load(); }
     else if (t.id === 'ordRetry') load();
+    else if (t.id === 'ordMore') loadMore();
+    else if (t.dataset.stSet) { setStatus(orders.find((x) => x.id === t.dataset.stSet), t.dataset.to); }
     else if (t.dataset.save) {
       const o = orders.find((x) => x.id === t.dataset.save);
       t.disabled = true; t.textContent = 'جارٍ الحفظ…';
@@ -4868,7 +5020,7 @@ window.TEVES_DEMO = (function () {
   const esc = (v) => A().esc(v);
   const MAX_MIN = 5256000; // 3650 days
   const UNITS = { min: 1, hour: 60, day: 1440 };
-  const SELECT = '/rest/v1/coupons?select=code,kind,value,active,expires_at,created_at&order=created_at.desc';
+  const SELECT = '/rest/v1/coupons?select=code,kind,value,active,expires_at,once_per_phone,max_uses,created_at&order=created_at.desc';
 
   const style = document.createElement('style');
   style.textContent = '.cp-wrap{display:grid;gap:18px}' +
@@ -4883,6 +5035,7 @@ window.TEVES_DEMO = (function () {
     '.cp-code{font-weight:800;font-size:16px;color:var(--wine);direction:ltr;letter-spacing:.04em}' +
     '.cp-pct{font-weight:700;color:var(--bean)}' +
     '.cp-st{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;background:#e8f5ea;color:#2f7a3d}.cp-st.off{background:#f1ecee;color:var(--muted)}.cp-st.exp{background:#fdecec;color:#a01c1c}' +
+    '.cp-once{display:flex;align-items:center;gap:8px;grid-column:1/-1;flex-basis:100%;font-size:13.5px;font-weight:700;color:var(--wine);cursor:pointer}.cp-once input{width:20px;height:20px;flex:none;accent-color:var(--wine)}' +
     '.cp-time{flex-basis:100%;font-size:12.5px;color:var(--muted)}' +
     '.cp-acts{display:flex;flex-wrap:wrap;gap:8px;margin-inline-start:auto}' +
     '.cp-edit{flex-basis:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px;border-top:1px solid var(--line);padding-top:10px}' +
@@ -4935,12 +5088,14 @@ window.TEVES_DEMO = (function () {
       (st === 'exp' ? '' : '<button type="button" class="ord-btn" data-act="toggle" data-code="' + esc(c.code) + '"' + (busy ? ' disabled' : '') + '>' + (c.active ? 'إيقاف' : 'تفعيل') + '</button>') +
       '<button type="button" class="ord-btn" data-act="edit" data-code="' + esc(c.code) + '"' + (busy ? ' disabled' : '') + '>تعديل</button>' +
       '<button type="button" class="ord-btn danger" data-act="del" data-code="' + esc(c.code) + '"' + (busy ? ' disabled' : '') + '>حذف</button></div>' +
-      '<div class="cp-time">' + esc(timeLine(c)) + '</div>';
+      '<div class="cp-time">' + esc(timeLine(c)) + ' | ' + (c.once_per_phone === false ? 'بدون حد للاستخدام' : 'مرة واحدة لكل رقم') + ' | ' + (c.max_uses == null ? 'أقصى عدد استخدامات: مفيش حد' : 'أقصى عدد استخدامات: ' + esc(c.max_uses)) + '</div>';
     if (editing === c.code) {
       h += '<div class="cp-edit"><div><label for="cpEKind">نوع الخصم</label>' + kindSelect('cpEKind').replace('value="' + c.kind + '"', 'value="' + c.kind + '" selected') + '</div>' +
         '<div><label for="cpEVal">' + (c.kind === 'fixed' ? 'المبلغ بالجنيه' : 'النسبة %') + '</label><input id="cpEVal" type="text" inputmode="numeric" maxlength="6" value="' + esc(c.value) + '"></div>' +
         '<div><label for="cpEUnit">مدة جديدة من دلوقتي</label>' + unitSelect('cpEUnit', true) + '</div>' +
         '<div><label for="cpENum">الرقم</label><input id="cpENum" type="text" inputmode="numeric" maxlength="7" placeholder="المدة (رقم)" disabled></div>' +
+        '<label class="cp-once"><input type="checkbox" id="cpEOnce"' + (c.once_per_phone === false ? '' : ' checked') + '><span>مرة واحدة لكل رقم</span></label>' +
+        '<div><label for="cpEMax">أقصى عدد استخدامات (فاضي = مفيش حد)</label><input id="cpEMax" type="text" inputmode="numeric" maxlength="5" placeholder="مثال: 20" value="' + (c.max_uses == null ? '' : esc(c.max_uses)) + '"></div>' +
         '<div class="cp-edit-acts"><button type="button" class="ord-btn primary" data-act="save"' + (busy ? ' disabled' : '') + '>حفظ</button><button type="button" class="ord-btn" data-act="cancel">إلغاء</button></div></div>';
     }
     return h + '</div>';
@@ -4961,6 +5116,8 @@ window.TEVES_DEMO = (function () {
         '<div class="cp-form"><input id="cpCode" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" maxlength="20" placeholder="الكود (حروف إنجليزي وأرقام)">' +
         '' + kindSelect('cpKind') + '<input id="cpPct" type="text" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="النسبة % (من 1 إلى 95)">' +
         '<input id="cpNum" type="text" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="المدة (رقم)">' + unitSelect('cpUnit', false) +
+        '<label class="cp-once"><input type="checkbox" id="cpOnce" checked><span>مرة واحدة لكل رقم</span></label>' +
+        '<input id="cpMax" type="text" inputmode="numeric" autocomplete="off" maxlength="5" style="grid-column:1/-1" placeholder="أقصى عدد استخدامات (فاضي = مفيش حد)">' +
         '<button type="button" class="ord-btn primary" id="cpAdd">إضافة الكوبون</button></div>' +
         '<div class="cp-msg" id="cpMsg" role="status"></div><div id="cpList"></div></div>';
     }
@@ -4996,6 +5153,10 @@ window.TEVES_DEMO = (function () {
     const code = digits(document.getElementById('cpCode').value).replace(/\s+/g, '').toUpperCase();
     const kind = document.getElementById('cpKind').value;
     const unit = document.getElementById('cpUnit').value;
+    const once = document.getElementById('cpOnce').checked;
+    const maxRaw = (document.getElementById('cpMax').value || '').replace(/[^0-9]/g, '');
+    const maxUses = maxRaw ? parseInt(maxRaw, 10) : null;
+    if (maxUses !== null && (maxUses < 1 || maxUses > 99999)) { note = '!أقصى عدد استخدامات لازم يكون رقم من 1 لـ 99999'; return setMsg(); }
     document.getElementById('cpCode').value = code;
     if (!/^[A-Z0-9]{3,20}$/.test(code)) { note = '!الكود لازم يكون من 3 إلى 20 حرف إنجليزي أو رقم بدون مسافات'; return setMsg(); }
     const vc = valCheck(kind, document.getElementById('cpPct').value);
@@ -5009,9 +5170,9 @@ window.TEVES_DEMO = (function () {
     if (list.some((c) => c.code === code)) { note = '!الكود ده موجود قبل كده'; return setMsg(); }
     busy = true; note = ''; render();
     try {
-      await rpc('create_coupon', { p_code: code, p_kind: kind, p_value: vc.value, p_minutes: minutes });
+      await rpc('create_coupon', { p_code: code, p_kind: kind, p_value: vc.value, p_minutes: minutes, p_once: once, p_max: maxUses });
       note = 'تم إضافة الكوبون';
-      ['cpCode', 'cpPct', 'cpNum'].forEach((id) => { document.getElementById(id).value = ''; });
+      ['cpCode', 'cpPct', 'cpNum', 'cpMax'].forEach((id) => { document.getElementById(id).value = ''; });
       A().showToast('تم إضافة الكوبون');
     } catch (e) { note = '!' + (e.status === 409 ? 'الكود ده موجود قبل كده' : 'لم يتم الحفظ: ' + e.message); }
     busy = false;
@@ -5034,6 +5195,10 @@ window.TEVES_DEMO = (function () {
     if (busy) return;
     const kind = document.getElementById('cpEKind').value;
     const unit = document.getElementById('cpEUnit').value;
+    const once = document.getElementById('cpEOnce').checked;
+    const eMaxRaw = (document.getElementById('cpEMax').value || '').replace(/[^0-9]/g, '');
+    const eMax = eMaxRaw ? parseInt(eMaxRaw, 10) : null;
+    if (eMax !== null && (eMax < 1 || eMax > 99999)) { note = '!أقصى عدد استخدامات لازم يكون رقم من 1 لـ 99999'; return setMsg(); }
     const vc = valCheck(kind, document.getElementById('cpEVal').value);
     if (vc.error) { note = '!' + vc.error; return setMsg(); }
     let mode = 'keep', minutes = null;
@@ -5045,7 +5210,7 @@ window.TEVES_DEMO = (function () {
     }
     busy = true; note = ''; render();
     try {
-      await rpc('update_coupon', { p_code: code, p_kind: kind, p_value: vc.value, p_expiry_mode: mode, p_minutes: minutes });
+      await rpc('update_coupon', { p_code: code, p_kind: kind, p_value: vc.value, p_expiry_mode: mode, p_minutes: minutes, p_once: once, p_max: eMax });
       note = 'تم تعديل الكوبون'; editing = null;
     } catch (e) { note = '!لم يتم الحفظ: ' + e.message; }
     busy = false;
@@ -5091,31 +5256,53 @@ window.TEVES_DEMO = (function () {
 }());
 </script>
   <script>
-/* Teves dashboard: shipping price tab. Stored in site_settings, key shipping_price ("" = not set, "0" = free). */
+/* Teves dashboard: shipping tab. site_settings keys: shipping_price ("" = not set, "0" = free), free_shipping_min ("" = 1250 default),
+   free_ship_text_before / free_ship_text_after ("" = default wording; {المبلغ} is replaced with the remaining amount). */
 (function () {
   'use strict';
   const A = () => window.TevesAdmin;
   const view = document.getElementById('shippingView');
   if (!view) return;
-  let current = null, loaded = false, loading = false, failed = false, busy = false, note = '';
+  let current = null, freeMin = null, txtBefore = '', txtAfter = '', loaded = false, loading = false, failed = false, busy = false, note = '';
   const esc = (v) => A().esc(v);
   const digits = (v) => String(v == null ? '' : v)
     .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
     .replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06F0));
+  const readStr = (rows, key) => {
+    const row = (rows || []).find((r) => r && r.key === key);
+    if (!row) return '';
+    return String(row.value == null ? '' : row.value).replace(/^"|"$/g, '').trim();
+  };
+  const readNum = (rows, key) => {
+    const raw = readStr(rows, key);
+    return /^\d+(\.\d+)?$/.test(raw) ? Number(raw) : null;
+  };
 
   function stateText() {
     if (current === null) return 'مفيش سعر شحن متحدد. مش بيظهر سطر شحن في العربة خالص.';
     if (current === 0) return 'الشحن مجاني (السعر 0). بيظهر في العربة كـ "مجاني".';
     return 'سعر الشحن الحالي: ' + current + ' جنيه';
   }
+  function freeText() {
+    if (freeMin === null) return 'الشحن المجاني للطلبات من 1250 جنيه (الافتراضي).';
+    return 'الشحن المجاني للطلبات من ' + freeMin + ' جنيه.';
+  }
   function render() {
     if (loading && !loaded) { view.innerHTML = '<div class="ord-empty">جار التحميل...</div>'; return; }
-    if (failed && !loaded) { view.innerHTML = '<div class="ord-error" role="alert"><span>تعذر تحميل سعر الشحن</span><button type="button" class="ord-btn" id="shRetry">إعادة المحاولة</button></div>'; return; }
+    if (failed && !loaded) { view.innerHTML = '<div class="ord-error" role="alert"><span>تعذر تحميل إعدادات الشحن</span><button type="button" class="ord-btn" id="shRetry">إعادة المحاولة</button></div>'; return; }
     const keep = (document.getElementById('shVal') || {}).value;
-    view.innerHTML = '<div class="cp-wrap"><div class="cp-head"><h3>سعر الشحن</h3><p>اكتب سعر الشحن بالجنيه. لو كتبت 0 الشحن يبقى مجاني. لو مسحت السعر مفيش سطر شحن بيظهر في العربة. الطلبات من 1250 جنيه شحنها مجاني تلقائي.</p></div>' +
+    const keepFree = (document.getElementById('shFree') || {}).value;
+    const keepB = (document.getElementById('shTextBefore') || {}).value;
+    const keepA = (document.getElementById('shTextAfter') || {}).value;
+    view.innerHTML = '<div class="cp-wrap"><div class="cp-head"><h3>سعر الشحن</h3><p>اكتب سعر الشحن بالجنيه، وحد الشحن المجاني، وكلام شريط الشحن لو عايز تغيّره. لو كتبت 0 في السعر الشحن يبقى مجاني. لو مسحت السعر مفيش سطر شحن بيظهر في العربة.</p></div>' +
       '<div class="cp-form" style="grid-template-columns:1fr"><div class="cp-state" id="shState">' + esc(stateText()) + '</div>' +
       '<input id="shVal" type="text" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="سعر الشحن بالجنيه" value="' + esc(keep != null ? keep : (current === null ? '' : current)) + '">' +
-      '<div style="display:flex;gap:8px"><button type="button" class="ord-btn primary" id="shSave" style="flex:1"' + (busy ? ' disabled' : '') + '>حفظ سعر الشحن</button>' +
+      '<div class="cp-state" id="shFreeState">' + esc(freeText()) + '</div>' +
+      '<input id="shFree" type="text" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="الشحن المجاني من (جنيه)" value="' + esc(keepFree != null ? keepFree : (freeMin === null ? '' : freeMin)) + '">' +
+      '<input id="shTextBefore" type="text" autocomplete="off" maxlength="90" placeholder="كلام الشريط قبل الشحن المجاني (فاضي = الافتراضي)" value="' + esc(keepB != null ? keepB : txtBefore) + '">' +
+      '<input id="shTextAfter" type="text" autocomplete="off" maxlength="90" placeholder="كلام الشريط لما الشحن يبقى مجاني (فاضي = الافتراضي)" value="' + esc(keepA != null ? keepA : txtAfter) + '">' +
+      '<div class="cp-state" style="font-size:12px">اكتب {المبلغ} في أول خانة عشان يتحول لعدد الجنيهات الباقية.</div>' +
+      '<div style="display:flex;gap:8px"><button type="button" class="ord-btn primary" id="shSave" style="flex:1"' + (busy ? ' disabled' : '') + '>حفظ</button>' +
       '<button type="button" class="ord-btn danger" id="shClear"' + (busy ? ' disabled' : '') + '>مسح السعر</button></div></div>' +
       '<div class="cp-msg' + (note.charAt(0) === '!' ? ' err' : '') + '" id="shMsg" role="status">' + esc(note.replace(/^!/, '')) + '</div></div>';
   }
@@ -5123,35 +5310,47 @@ window.TEVES_DEMO = (function () {
     if (loading || !A()) return;
     loading = true; failed = false; render();
     try {
-      const res = await A().request('/rest/v1/site_settings?select=key,value&key=eq.shipping_price');
+      const res = await A().request('/rest/v1/site_settings?select=key,value&key=in.(shipping_price,free_shipping_min,free_ship_text_before,free_ship_text_after)');
       const rows = await res.json();
-      const raw = rows && rows[0] ? String(rows[0].value == null ? '' : rows[0].value).replace(/^"|"$/g, '').trim() : '';
-      current = /^\d+(\.\d+)?$/.test(raw) ? Number(raw) : null;
+      current = readNum(rows, 'shipping_price');
+      freeMin = readNum(rows, 'free_shipping_min');
+      txtBefore = readStr(rows, 'free_ship_text_before');
+      txtAfter = readStr(rows, 'free_ship_text_after');
       loaded = true;
     } catch (e) { failed = true; }
     loading = false; render();
   }
-  async function write(value, okMsg) {
+  async function write(price, free, before, after, okMsg) {
     if (busy) return;
     busy = true; note = ''; render();
     try {
-      await A().request('/rest/v1/site_settings?on_conflict=key', { method: 'POST', headers: { 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=representation' }, body: JSON.stringify([{ key: 'shipping_price', value: value }]) });
-      current = value === '' ? null : Number(value);
+      await A().request('/rest/v1/site_settings?on_conflict=key', { method: 'POST', headers: { 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=representation' }, body: JSON.stringify([{ key: 'shipping_price', value: price }, { key: 'free_shipping_min', value: free }, { key: 'free_ship_text_before', value: before }, { key: 'free_ship_text_after', value: after }]) });
+      current = price === '' ? null : Number(price);
+      freeMin = free === '' ? null : Number(free);
+      txtBefore = before; txtAfter = after;
       note = okMsg; A().showToast(okMsg);
-      const inp = document.getElementById('shVal'); if (inp) inp.value = current === null ? '' : String(current);
     } catch (e) { note = '!لم يتم الحفظ: ' + e.message; }
     busy = false; render();
   }
+  function saveAll() {
+    const v = digits(document.getElementById('shVal').value).replace(/\s+/g, '');
+    const f = digits(document.getElementById('shFree').value).replace(/\s+/g, '');
+    const b = (document.getElementById('shTextBefore').value || '').trim();
+    const a = (document.getElementById('shTextAfter').value || '').trim();
+    if (v !== '' && (!/^\d{1,6}$/.test(v) || Number(v) > 100000)) { note = '!سعر الشحن لازم يكون رقم صحيح من 0 إلى 100000'; return render(); }
+    if (f !== '' && (!/^\d{1,6}$/.test(f) || Number(f) < 1 || Number(f) > 100000)) { note = '!حد الشحن المجاني لازم يكون رقم من 1 إلى 100000'; return render(); }
+    write(v === '' ? '' : String(Number(v)), f === '' ? '' : String(Number(f)), b, a, 'تم حفظ إعدادات الشحن');
+  }
   view.addEventListener('click', (e) => {
     if (e.target.id === 'shRetry') return load();
-    if (e.target.id === 'shSave') {
-      const v = digits(document.getElementById('shVal').value).replace(/\s+/g, '');
-      if (!/^\d{1,6}$/.test(v) || Number(v) > 100000) { note = '!سعر الشحن لازم يكون رقم صحيح من 0 إلى 100000'; return render(); }
-      write(String(Number(v)), 'تم حفظ سعر الشحن');
-    }
-    if (e.target.id === 'shClear') write('', 'تم مسح سعر الشحن');
+    if (e.target.id === 'shSave') return saveAll();
+    if (e.target.id === 'shClear') return write('', freeMin === null ? '' : String(freeMin), txtBefore, txtAfter, 'تم مسح سعر الشحن');
   });
-  view.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'shVal') { e.preventDefault(); document.getElementById('shSave').click(); } });
+  view.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    const id = e.target && e.target.id;
+    if (id === 'shVal' || id === 'shFree' || id === 'shTextBefore' || id === 'shTextAfter') { e.preventDefault(); saveAll(); }
+  });
   document.addEventListener('teves:view', (e) => { if (e.detail === 'shipping') { if (!loaded) load(); else render(); } });
 }());
 </script>
@@ -5180,7 +5379,7 @@ window.TEVES_DEMO = (function () {
     '.wl-stage{background:rgba(94,0,45,.38);border-radius:var(--radius-md);padding:22px 14px;display:grid;place-items:center}' +
     '.wp-card{position:relative;overflow:hidden;width:min(340px,100%);box-sizing:border-box;text-align:center;padding:32px 20px 22px;border-radius:24px;border:1.5px solid #b89a68;background:linear-gradient(180deg,#fffdf9 0%,#faf6f2 55%,#f3e1df 100%);color:#5e002d;box-shadow:inset 0 0 0 5px #fffdf9,inset 0 0 0 6px rgba(184,154,104,.45)}' +
     '.wp-title{margin:0 0 10px;font-weight:800;font-size:21px;line-height:1.5;color:#5e002d}.wp-title:after{content:"";display:block;width:40px;height:2px;margin:8px auto 0;background:#b89a68;border-radius:2px}' +
-    '.wp-disc{margin:0 0 10px;font-weight:800;font-size:18px;color:#5e002d}' +
+    '.wp-scratch{display:flex;align-items:center;justify-content:center;height:78px;margin:0 auto 18px;max-width:260px;border-radius:14px;font-weight:800;font-size:14px;color:#5e002d;background:repeating-linear-gradient(135deg,rgba(255,255,255,.22) 0 1px,transparent 1px 14px),linear-gradient(135deg,#ead9ae,#b89a68 40%,#dcc590 65%,#a98a58)}' +
     '.wp-body{margin:0 0 14px;font-weight:600;font-size:14.5px;line-height:1.9;white-space:pre-line}' +
     '.wp-code{display:block;margin:0 auto 14px;background:#fff;color:#5e002d;border:2px dashed #b89a68;border-radius:14px;padding:8px 22px 6px}' +
     '.wp-code b{display:block;font-size:21px;letter-spacing:.14em;direction:ltr}.wp-code span{display:block;font-size:11.5px;color:#7d5f6d;font-weight:700}' +
@@ -5211,7 +5410,7 @@ window.TEVES_DEMO = (function () {
   }
   function readForm() {
     const g = (id) => document.getElementById(id);
-    return { enabled: g('wlOn').checked, title: g('wlTitle').value, body: g('wlBody').value, button: g('wlBtn').value, coupon: g('wlCoupon').value,
+    return { enabled: g('wlOn').checked, title: g('wlTitle').value, body: g('wlBody').value, coupon: g('wlCoupon').value === '__new__' ? (draft && draft.coupon ? draft.coupon : '') : g('wlCoupon').value,
       num: g('wlNum').value, unit: g('wlUnit').value, freq: g('wlFreq').value };
   }
   function stateOf(d) {
@@ -5231,9 +5430,8 @@ window.TEVES_DEMO = (function () {
     const c = coupons.find((x) => x.code === d.coupon);
     return '<div class="wp-card">' + (d.title.trim() ? '<h4 class="wp-title">' + esc(fill(d.title, c)) + '</h4>' : '') +
       '<p class="wp-body">' + esc(fill(d.body, c) || 'نص الرسالة هيظهر هنا') + '</p>' +
-      (d.coupon ? '<div class="wp-disc">' + (c ? 'خصم ' + esc(kindText(c)) : 'خصم') + '</div>' +
-      '<div class="wp-code"><b>' + esc(d.coupon) + '</b><span>اضغط لنسخ الكود</span></div>' : '') +
-      (d.button.trim() ? '<div class="wp-cta">' + esc(d.button.trim()) + '</div>' : '') + '</div>';
+      (d.coupon ? '<div class="wp-scratch">اخربش عشان تطلع الكوبون</div>' : '') +
+      '</div>';
   }
   function updatePreview() {
     const d = readForm(); draft = d;
@@ -5246,11 +5444,11 @@ window.TEVES_DEMO = (function () {
     if (loading && !loaded) { view.innerHTML = '<div class="ord-empty">جار التحميل...</div>'; return; }
     if (failed && !loaded) { view.innerHTML = '<div class="ord-error" role="alert"><span>تعذر تحميل الرسالة الترحيبية</span><button type="button" class="ord-btn" id="wlRetry">إعادة المحاولة</button></div>'; return; }
     const d = draft || {
-      enabled: camp ? !!camp.enabled : false, title: camp ? camp.title : '', body: camp ? camp.body : '', button: camp && camp.button_label ? camp.button_label : '',
+      enabled: camp ? !!camp.enabled : false, title: camp ? camp.title : '', body: camp ? camp.body : '',
       coupon: camp && camp.coupon_code ? camp.coupon_code : '', num: splitMinutes(camp && camp.duration_minutes).num, unit: splitMinutes(camp && camp.duration_minutes).unit, freq: camp ? camp.frequency : 'always' };
     draft = d;
     const opts = '<option value="">من غير كوبون</option>' + coupons.map((c) => '<option value="' + esc(c.code) + '"' + (c.code === d.coupon ? ' selected' : '') + '>' + esc(c.code + ' - ' + kindText(c) + ' - ' + cstate(c)) + '</option>').join('') +
-      (d.coupon && !coupons.some((c) => c.code === d.coupon) ? '<option value="' + esc(d.coupon) + '" selected>' + esc(d.coupon + ' - اتحذف') + '</option>' : '');
+      (d.coupon && !coupons.some((c) => c.code === d.coupon) ? '<option value="' + esc(d.coupon) + '" selected>' + esc(d.coupon + ' - اتحذف') + '</option>' : '') + '<option value="__new__">+ عمل كوبون جديد</option>';
     view.innerHTML = '<div class="cp-wrap"><div class="cp-head"><h3>الرسالة الترحيبية</h3><p>رسالة بتظهر للزائر لما يفتح الموقع وفيها كوبون خصم. رسالة واحدة بس في المرة.</p></div>' +
       '<div class="wl-form">' +
       '<label class="wl-sw"><input type="checkbox" id="wlOn"' + (d.enabled ? ' checked' : '') + '><span>الرسالة <span id="wlOnTxt">' + (d.enabled ? 'شغالة' : 'متوقفة') + '</span></span></label>' +
@@ -5258,7 +5456,6 @@ window.TEVES_DEMO = (function () {
       '<div><label class="wl-l" for="wlTitle">العنوان</label><input type="text" id="wlTitle" maxlength="80" placeholder="مثال: أهلًا بيك في Teves" value="' + esc(d.title) + '"></div>' +
       '<div><label class="wl-l" for="wlBody">نص الرسالة</label><textarea id="wlBody" maxlength="400" placeholder="اكتب أي جملة">' + esc(d.body) + '</textarea>' +
       '</div>' +
-      '<div><label class="wl-l" for="wlBtn">كلمة الزرار (اختياري)</label><input type="text" id="wlBtn" maxlength="30" placeholder="مثال: تسوق دلوقتي" value="' + esc(d.button) + '"><div class="wl-hint">الزرار بيقفل الرسالة وينزّل الزائر على المنتجات. لو سيبته فاضي مفيش زرار.</div></div>' +
       '<div><label class="wl-l" for="wlCoupon">الكوبون</label><select id="wlCoupon">' + opts + '</select><div class="wl-hint">اختياري. سيبها "من غير كوبون" لو الرسالة كلام بس. لو اخترت كوبون واتوقف أو انتهى الرسالة مش بتظهر خالص.</div></div>' +
       '<div><label class="wl-l" for="wlNum">المدة (من لحظة الحفظ)</label><div class="wl-two"><input type="text" id="wlNum" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="المدة (رقم)" value="' + esc(d.num) + '"><select id="wlUnit"><option value="min"' + (d.unit === 'min' ? ' selected' : '') + '>دقائق</option><option value="hour"' + (d.unit === 'hour' ? ' selected' : '') + '>ساعات</option><option value="day"' + (d.unit === 'day' ? ' selected' : '') + '>أيام</option></select></div>' +
       '<div class="wl-hint">سيب الرقم فاضي لو عايز الرسالة تفضل لحد ما توقفها. المدة بتبدأ من لحظة ما تضغط حفظ.</div></div>' +
@@ -5298,7 +5495,7 @@ window.TEVES_DEMO = (function () {
     busy = true; note = ''; draft = d; render();
     try {
       await A().request('/rest/v1/rpc/save_welcome', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
-        p_enabled: d.enabled, p_title: d.title, p_body: d.body, p_button: d.button, p_coupon: d.coupon || null, p_minutes: minutes, p_frequency: d.freq }) });
+        p_enabled: d.enabled, p_title: d.title, p_body: d.body, p_button: '', p_coupon: d.coupon || null, p_minutes: minutes, p_frequency: d.freq }) });
       const w = await (await A().request('/rest/v1/welcome_campaign?select=*&id=eq.1')).json();
       camp = w && w[0] ? w[0] : camp; draft = null;
       note = 'تم حفظ الرسالة'; A().showToast('تم حفظ الرسالة');
@@ -5325,9 +5522,354 @@ window.TEVES_DEMO = (function () {
     if (e.target.id === 'wlSave') return save();
   });
   view.addEventListener('input', (e) => { if (/^wl/.test(e.target.id || '')) { if (note) { note = ''; const m = document.getElementById('wlMsg'); if (m) m.textContent = ''; } updatePreview(); } });
-  view.addEventListener('change', (e) => { if (/^wl/.test(e.target.id || '')) updatePreview(); });
-  document.addEventListener('teves:view', (e) => { if (e.detail === 'welcome') { if (!loaded) load(); else { draft = draft; render(); } } });
+  function goNewCoupon() {
+    const tab = document.querySelector('[data-v="coupons"]'); if (!tab) return;
+    tab.click();
+    let tries = 0;
+    const focusForm = () => { const c = document.getElementById('cpCode'); if (c) { try { c.scrollIntoView({ block: 'center' }); c.focus(); } catch (err) { /* ignore */ } } else if (++tries < 10) setTimeout(focusForm, 250); };
+    setTimeout(focusForm, 250);
+  }
+  async function refreshCoupons() {
+    try {
+      const c = await A().request('/rest/v1/coupons?select=code,kind,value,active,expires_at&order=created_at.desc').then((r) => r.json());
+      if (Array.isArray(c)) coupons = c;
+    } catch (err) { /* keep the old list */ }
+    render();
+  }
+  view.addEventListener('change', (e) => {
+    if (e.target.id === 'wlCoupon' && e.target.value === '__new__') { e.target.value = draft && draft.coupon ? draft.coupon : ''; return goNewCoupon(); }
+    if (/^wl/.test(e.target.id || '')) updatePreview();
+  });
+  document.addEventListener('teves:view', (e) => { if (e.detail === 'welcome') { if (!loaded) load(); else refreshCoupons(); } });
 }());
 </script>
+  <script>
+/* Teves dashboard: customers tab. Grouping and totals happen in the database (customers_page / customer_orders), one page at a time. */
+(function () {
+  'use strict';
+  const A = () => window.TevesAdmin;
+  const view = document.getElementById('customersView');
+  if (!view) return;
+  const esc = (v) => A().esc(v);
+  const PAGE = 30;
+  const OPAGE = 20;
+  let rows = [], matched = 0, stats = null;
+  let sort = 'new', q = '', loaded = false, loading = false, failed = false, moreBusy = false;
+  let openKey = null, openOrders = [], openTotal = 0, openPaid = 0, openCanc = 0, openName = '', openPhone = '', openMore = false;
+  let searchTimer = null;
+
+  const style = document.createElement('style');
+  style.textContent =
+    '@media(max-width:640px){#viewTabs{flex-wrap:wrap;gap:2px 4px}#viewTabs .view-tab{flex:none}}' +
+    '.cu-wrap{display:grid;gap:14px}' +
+    '.cu-head h3{margin:0 0 4px;font-size:18px;color:var(--wine)}.cu-head p{margin:0;color:var(--muted);font-size:13px}' +
+    '.cu-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}' +
+    '.cu-sum>div{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius-md);padding:10px 8px;text-align:center;box-shadow:var(--shadow-sm)}' +
+    '.cu-sum b{display:block;font-size:17px;color:var(--wine);line-height:1.3}.cu-sum span{display:block;font-size:11.5px;color:var(--muted);line-height:1.35}' +
+    '.cu-tools{display:grid;gap:8px}' +
+    '.cu-search input{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:var(--radius-sm);padding:10px 12px;font:inherit;background:#fff;outline-color:var(--wine)}' +
+    '.cu-pills{display:flex;gap:6px;flex-wrap:wrap}' +
+    '.cu-list{display:grid;gap:10px}' +
+    '.cu-card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius-md);padding:12px 14px;box-shadow:var(--shadow-sm);display:grid;gap:6px;cursor:pointer}' +
+    '.cu-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}' +
+    '.cu-name{font-weight:800;color:var(--wine);font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+    '.cu-phone{font-size:12.5px;color:var(--muted);direction:ltr;flex:none}' +
+    '.cu-meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--muted)}' +
+    '.cu-meta b{color:var(--wine);font-weight:800}' +
+    '.cu-addr{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+    '.cu-badge{font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 8px;background:#f1ecee;color:var(--muted);white-space:nowrap}' +
+    '.cu-badge.canc{background:#fdecec;color:#a01c1c}' +
+    '.cu-badge.paid{background:#e8f5ea;color:#2f7a3d}' +
+    '.cu-empty,.cu-err{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius-md);padding:18px;text-align:center;color:var(--muted);font-size:13.5px;display:grid;gap:10px;justify-items:center}' +
+    '.cu-back{justify-self:start}' +
+    '.cu-cust{display:grid;gap:4px}' +
+    '.cu-ord{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius-md);padding:12px 14px;box-shadow:var(--shadow-sm);display:grid;gap:8px}' +
+    '.cu-ord-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}' +
+    '.cu-ord-code{font-weight:800;color:var(--wine);direction:ltr;font-size:14.5px}' +
+    '.cu-items{display:grid;gap:4px;border-top:1px solid var(--line);padding-top:8px}' +
+    '.cu-item{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--wine)}' +
+    '.cu-item span:last-child{color:var(--muted);direction:ltr;flex:none}' +
+    '.cu-line{display:flex;justify-content:space-between;gap:10px;font-size:13px}' +
+    '.cu-line>span:first-child{color:var(--muted)}.cu-line>span:last-child{color:var(--wine);font-weight:700;direction:ltr}' +
+    '.cu-line.tot>span:last-child{font-size:15px}' +
+    '.cu-more{display:grid;justify-items:center}' +
+    '.cu-open{justify-self:start}';
+  document.head.appendChild(style);
+
+  const money = (n) => (Math.round((Number(n) || 0) * 100) / 100).toLocaleString('en-US');
+  const dayFmt = (iso) => { const d = new Date(iso); if (isNaN(d)) return ''; return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const STATUS_TXT = { new: 'جديد', completed: 'مكتمل', cancelled: 'ملغي' };
+  const rpc = (name, body) => A().request('/rest/v1/rpc/' + name, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then((r) => r.json());
+
+  function summaryHTML() {
+    const s = stats || {};
+    return '<div class="cu-sum"><div><b>' + (s.total_customers || 0) + '</b><span>عميل</span></div>' +
+      '<div><b>' + (s.repeat_customers || 0) + '</b><span>طلبوا أكتر من مرة</span></div>' +
+      '<div><b>' + money(s.avg_order || 0) + '</b><span>متوسط قيمة الطلب</span></div></div>';
+  }
+  function cardHTML(c) {
+    let h = '<div class="cu-card" data-key="' + esc(c.key) + '">';
+    h += '<div class="cu-top"><span class="cu-name">' + esc(c.name || 'بدون اسم') + '</span><span class="cu-phone">' + esc(c.phone || '') + '</span></div>';
+    h += '<div class="cu-meta"><span><b>' + c.orders_count + '</b> طلب' + (c.cancelled_count ? ' <span class="cu-badge canc">' + c.cancelled_count + ' ملغي</span>' : '') + '</span>' +
+      '<span>المدفوع: <b>' + money(c.paid_total) + ' ج.م</b></span></div>';
+    h += '<div class="cu-meta"><span>أول طلب: ' + dayFmt(c.first_at) + '</span><span>آخر طلب: ' + dayFmt(c.last_at) + '</span></div>';
+    if (c.address) h += '<div class="cu-addr">' + esc(c.address) + '</div>';
+    return h + '</div>';
+  }
+  function listHTML() {
+    if (!rows.length) return '<div class="cu-empty">' + (q.trim() ? 'مفيش عميل بالاسم أو الرقم ده.' : 'لسه مفيش عملاء. أول ما ييجي طلب هيظهر هنا.') + '</div>';
+    return rows.map(cardHTML).join('');
+  }
+  function moreHTML() {
+    const left = matched - rows.length;
+    return left > 0 ? '<div class="cu-more"><button type="button" class="ord-btn" id="cuMore">تحميل المزيد (' + left + ')</button></div>' : '';
+  }
+  function fill() {
+    const sum = document.getElementById('cuSum'); if (sum) sum.innerHTML = summaryHTML();
+    const list = document.getElementById('cuList'); if (list) list.innerHTML = listHTML();
+    const more = document.getElementById('cuMoreBox'); if (more) more.innerHTML = moreHTML();
+  }
+  function paint() {
+    let h = '<div class="cu-wrap">';
+    h += '<div class="cu-head"><h3>العملاء</h3><p>كل عميل بطلباته، محسوب من الطلبات اللي عندك. مفيش حاجة بتتخزن هنا.</p></div>';
+    if (failed) h += '<div class="cu-err"><span>تعذر تحميل العملاء</span><button type="button" class="ord-btn" id="cuRetry">إعادة المحاولة</button></div>';
+    else if (loading && !loaded) h += '<div class="cu-empty">جارٍ التحميل…</div>';
+    else {
+      h += '<div id="cuSum">' + summaryHTML() + '</div>';
+      h += '<div class="cu-tools"><div class="cu-search"><input id="cuSearch" type="text" inputmode="search" autocomplete="off" placeholder="ابحث بالاسم أو رقم الموبايل" value="' + esc(q) + '"></div>';
+      h += '<div class="cu-pills"><button type="button" class="pill' + (sort === 'new' ? ' on' : '') + '" data-sort="new">الأحدث</button>' +
+        '<button type="button" class="pill' + (sort === 'count' ? ' on' : '') + '" data-sort="count">الأكثر طلبات</button>' +
+        '<button type="button" class="pill' + (sort === 'total' ? ' on' : '') + '" data-sort="total">الأعلى مبلغ</button></div></div>';
+      h += '<div class="cu-list" id="cuList">' + listHTML() + '</div><div id="cuMoreBox">' + moreHTML() + '</div>';
+    }
+    view.innerHTML = h + '</div>';
+  }
+  function line(label, value, cls) {
+    return '<div class="cu-line' + (cls ? ' ' + cls : '') + '"><span>' + label + '</span><span>' + value + '</span></div>';
+  }
+  function orderHTML(o) {
+    const items = o.items || [];
+    let h = '<div class="cu-ord"><div class="cu-ord-head"><span class="cu-ord-code">' + esc(o.code) + '</span>' +
+      '<span>' + (o.status === 'cancelled' ? '<span class="cu-badge canc">ملغي</span>' : '<span class="cu-badge paid">' + esc(STATUS_TXT[o.status] || o.status) + '</span>') + '</span></div>';
+    h += '<div class="cu-line"><span>التاريخ</span><span>' + dayFmt(o.created_at) + '</span></div>';
+    h += '<div class="cu-items">' + (items.length ? items.map((i) => '<div class="cu-item"><span>' + esc(i.name) + ' ×' + esc(i.qty) + '</span><span>' + money(i.unit_price * i.qty) + ' ج.م</span></div>').join('') : '<div class="cu-item"><span>بدون أصناف</span><span></span></div>') + '</div>';
+    if (o.subtotal != null && Number(o.subtotal) !== Number(o.total)) h += line('الإجمالي الفرعي', money(o.subtotal) + ' ج.م');
+    if (Number(o.discount) > 0) h += line('الخصم' + (o.coupon_code ? ' (' + esc(o.coupon_code) + ')' : ''), '-' + money(o.discount) + ' ج.م');
+    if (o.shipping != null && Number(o.shipping) > 0) h += line('الشحن', money(o.shipping) + ' ج.م');
+    h += line('الإجمالي النهائي', money(o.total) + ' ج.م', 'tot');
+    h += '<button type="button" class="ord-btn cu-open" data-open="' + esc(o.code) + '">افتح الطلب في الطلبات</button>';
+    return h + '</div>';
+  }
+  function detailMoreHTML() {
+    const left = openTotal - openOrders.length;
+    return left > 0 ? '<div class="cu-more"><button type="button" class="ord-btn" id="cuMoreOrders">تحميل المزيد من الطلبات (' + left + ')</button></div>' : '';
+  }
+  function paintDetail() {
+    let h = '<div class="cu-wrap"><button type="button" class="ord-btn cu-back" id="cuBack">رجوع للعملاء</button>';
+    h += '<div class="cu-head cu-cust"><h3>' + esc(openName || 'بدون اسم') + '</h3><p class="cu-phone">' + esc(openPhone || '') + '</p>' +
+      '<p>' + openTotal + ' طلب' + (openCanc ? '، منهم ' + openCanc + ' ملغي' : '') + ' · المدفوع ' + money(openPaid) + ' ج.م</p></div>';
+    h += openOrders.map(orderHTML).join('');
+    h += detailMoreHTML();
+    view.innerHTML = h + '</div>';
+  }
+  async function load() {
+    if (loading) return;
+    loading = true; failed = false;
+    if (!loaded) paint();
+    try {
+      const j = await rpc('customers_page', { p_search: q.trim() || null, p_sort: sort, p_limit: PAGE, p_offset: 0 });
+      if (!j || !Array.isArray(j.rows)) throw new Error('bad');
+      rows = j.rows; matched = j.matched || rows.length; stats = j; loaded = true;
+    } catch (e) { failed = true; }
+    loading = false;
+    if (openKey) paintDetail(); else paint();
+  }
+  async function loadMore() {
+    if (moreBusy || !loaded) return;
+    moreBusy = true;
+    const b = document.getElementById('cuMore');
+    if (b) { b.disabled = true; b.textContent = 'جارٍ التحميل…'; }
+    try {
+      const j = await rpc('customers_page', { p_search: q.trim() || null, p_sort: sort, p_limit: PAGE, p_offset: rows.length });
+      if (j && Array.isArray(j.rows)) { const seen = new Set(rows.map((r) => r.key)); j.rows.forEach((r) => { if (!seen.has(r.key)) { rows.push(r); seen.add(r.key); } }); matched = j.matched || matched; }
+    } catch (e) { A().showToast('تعذر تحميل المزيد'); }
+    moreBusy = false; fill();
+  }
+  async function openCustomer(key) {
+    const c = rows.find((r) => r.key === key);
+    openKey = key; openName = c ? c.name : ''; openPhone = c ? c.phone : '';
+    openOrders = []; openTotal = 0; openPaid = 0; openCanc = 0;
+    view.innerHTML = '<div class="cu-wrap"><div class="cu-empty">جارٍ التحميل…</div></div>';
+    try {
+      const j = await rpc('customer_orders', { p_key: key, p_limit: OPAGE, p_offset: 0 });
+      openOrders = (j && j.rows) || []; openTotal = (j && j.total) || 0; openPaid = (j && j.paid) || 0; openCanc = (j && j.cancelled) || 0;
+    } catch (e) { A().showToast('تعذر تحميل طلبات العميل'); }
+    paintDetail();
+  }
+  async function openMoreOrders() {
+    if (moreBusy || !openKey) return;
+    moreBusy = true;
+    const b = document.getElementById('cuMoreOrders');
+    if (b) { b.disabled = true; b.textContent = 'جارٍ التحميل…'; }
+    try {
+      const j = await rpc('customer_orders', { p_key: openKey, p_limit: OPAGE, p_offset: openOrders.length });
+      if (j && Array.isArray(j.rows)) { const seen = new Set(openOrders.map((o) => o.code)); j.rows.forEach((o) => { if (!seen.has(o.code)) { openOrders.push(o); seen.add(o.code); } }); openTotal = j.total || openTotal; }
+    } catch (e) { A().showToast('تعذر تحميل المزيد'); }
+    moreBusy = false; paintDetail();
+  }
+  function openInOrders(code) {
+    const tab = document.querySelector('#viewTabs [data-v="orders"]');
+    if (tab) tab.click();
+    const inp = document.getElementById('ordSearch');
+    if (inp) { inp.value = code; inp.dispatchEvent(new Event('input', { bubbles: true })); }
+  }
+  view.addEventListener('input', (e) => {
+    if (e.target.id !== 'cuSearch') return;
+    q = e.target.value;
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => { load(); }, 450);
+  });
+  view.addEventListener('click', (e) => {
+    const pill = e.target.closest('[data-sort]');
+    if (pill) {
+      sort = pill.dataset.sort;
+      view.querySelectorAll('[data-sort]').forEach((b) => b.classList.toggle('on', b.dataset.sort === sort));
+      load(); return;
+    }
+    if (e.target.closest('#cuBack')) { openKey = null; paint(); return; }
+    if (e.target.closest('#cuRetry')) { load(); return; }
+    if (e.target.closest('#cuMore')) { loadMore(); return; }
+    if (e.target.closest('#cuMoreOrders')) { openMoreOrders(); return; }
+    const op = e.target.closest('[data-open]');
+    if (op) { openInOrders(op.dataset.open); return; }
+    const card = e.target.closest('.cu-card');
+    if (card) { openCustomer(card.dataset.key); }
+  });
+  document.addEventListener('teves:view', (e) => {
+    if (e.detail !== 'customers') return;
+    if (!loaded || failed) { load(); return; }
+    if (openKey) paintDetail(); else paint();
+  });
+})();
+  </script>
+  <script>
+/* Teves dashboard: InstaPay receipt thumbnail on each order, full-size on tap, and the quiet 90-day purge. */
+(function () {
+  'use strict';
+  const A = () => window.TevesAdmin;
+  const BUCKET = 'receipts';
+  const CACHE_MS = 50 * 60 * 1000;
+  const signed = new Map(); // path -> { url, at }
+  let purging = false;
+
+  const style = document.createElement('style');
+  style.textContent =
+    '.ord-st{font-size:10px;padding:2px 8px;margin-top:3px;display:inline-block}' +
+    '.ord-rcpt{width:56px;text-align:center}' +
+    '.ord-rcpt-days{display:block;font-size:9px;line-height:1.15;color:var(--muted);margin-top:2px;white-space:normal}' +
+    '.ord-rcpt img{width:42px;height:42px;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:zoom-in;display:block;margin:0 auto}' +
+    '.ord-rcpt img.pending{opacity:.45}' +
+    '.ord-rcpt-none{font-size:10px;line-height:1.15;color:var(--muted);display:inline-block}' +
+    '.ord-receipt-gone{font-size:12.5px;color:var(--muted);margin:0 0 10px}' +
+    '#tvReceiptView{position:fixed;inset:0;z-index:9999;background:rgba(20,10,16,.88);display:flex;align-items:center;justify-content:center;padding:16px}' +
+    '#tvReceiptView img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;background:#fff}' +
+    '#tvReceiptView button{position:absolute;top:14px;inset-inline-end:14px;width:40px;height:40px;border-radius:999px;border:0;background:rgba(255,255,255,.92);color:#5e002d;font-size:22px;line-height:1;cursor:pointer}';
+  document.head.appendChild(style);
+
+  async function signPath(path) {
+    const hit = signed.get(path);
+    if (hit && Date.now() - hit.at < CACHE_MS) return hit.url;
+    const res = await A().request('/storage/v1/object/sign/' + BUCKET + '/' + encodeURIComponent(path), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ expiresIn: 3600 })
+    });
+    const j = await res.json();
+    if (!j || !j.signedURL) return null;
+    let origin = '';
+    try { origin = new URL(res.url).origin; } catch (e) { origin = ''; }
+    const url = origin + '/storage/v1' + j.signedURL;
+    signed.set(path, { url, at: Date.now() });
+    return url;
+  }
+
+  function fill(view) {
+    const imgs = view.querySelectorAll('img[data-receipt]');
+    imgs.forEach((img) => {
+      if (img.dataset.done) return;
+      const path = img.dataset.receipt;
+      const hit = signed.get(path);
+      if (hit && Date.now() - hit.at < CACHE_MS) { img.src = hit.url; img.dataset.done = '1'; return; }
+      img.dataset.done = '1';
+      img.classList.add('pending');
+      signPath(path).then((url) => {
+        img.classList.remove('pending');
+        if (url) img.src = url; else img.dataset.failed = '1';
+      }).catch(() => { img.classList.remove('pending'); img.dataset.failed = '1'; });
+    });
+  }
+
+  function watch() {
+    const view = document.getElementById('ordersView');
+    if (!view) return;
+    fill(view);
+    new MutationObserver(() => fill(view)).observe(view, { childList: true, subtree: true });
+  }
+  if (document.getElementById('ordersView')) watch();
+  else document.addEventListener('DOMContentLoaded', watch);
+
+  document.addEventListener('click', (e) => {
+    const img = e.target.closest && e.target.closest('img[data-receipt]');
+    if (!img) return;
+    e.preventDefault(); e.stopPropagation();
+    if (!img.src) return;
+    const box = document.createElement('div');
+    box.id = 'tvReceiptView';
+    box.innerHTML = '<button type="button" aria-label="إغلاق">×</button><img alt="إيصال إنستاباي">';
+    box.querySelector('img').src = img.src;
+    box.addEventListener('click', (ev) => { ev.stopPropagation(); box.remove(); });
+    document.body.appendChild(box);
+  }, true);
+
+  async function purge() {
+    if (purging) return;
+    purging = true;
+    try {
+      const cutoff = new Date(Date.now() - 90 * 86400000).toISOString();
+      const res = await A().request('/rest/v1/orders?select=id,receipt_path&receipt_path=not.is.null&created_at=lt.' + encodeURIComponent(cutoff) + '&limit=50');
+      const rows = await res.json();
+      if (!Array.isArray(rows) || !rows.length) { purging = false; return; }
+      const paths = rows.map((r) => r.receipt_path).filter(Boolean);
+      if (paths.length) {
+        try {
+          await A().request('/storage/v1/object/' + BUCKET, {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ prefixes: paths })
+          });
+        } catch (e) { /* storage delete is best effort */ }
+        paths.forEach((p) => signed.delete(p));
+      }
+      const ids = rows.map((r) => r.id).join(',');
+      await A().request('/rest/v1/orders?id=in.(' + ids + ')', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify({ receipt_path: null, receipt_purged_at: new Date().toISOString() })
+      });
+    } catch (e) { /* silent: it runs again next time the tab opens */ }
+    purging = false;
+  }
+
+  document.addEventListener('teves:view', (e) => {
+    if (e.detail !== 'orders') return;
+    fill(document.getElementById('ordersView') || document);
+    let done = false;
+    try { done = sessionStorage.getItem('teves_receipt_purge') === new Date().toDateString(); } catch (err) {}
+    if (done) return;
+    purge();
+    try { sessionStorage.setItem('teves_receipt_purge', new Date().toDateString()); } catch (err) {}
+  });
+})();
+  </script>
 </body>
 </html>
