@@ -1257,13 +1257,32 @@
 .tvw-title{margin:0 0 12px;font:800 25px/1.5 "Playfair Display",Cairo,system-ui,sans-serif;color:#5e002d}
 .tvw-title:after{content:"";display:block;width:46px;height:2px;margin:10px auto 0;background:#b89a68;border-radius:2px}
 .tvw-body{margin:0 0 16px;font:600 15.5px/1.95 Cairo,system-ui,sans-serif;color:#5e002d;white-space:pre-line}
-.tvw-disc{margin:0 0 12px;font:800 20px/1.5 Cairo,system-ui,sans-serif;color:#5e002d}
-.tvw-code{display:block;margin:0 auto 18px;cursor:pointer;background:#fff;color:#5e002d;border:2px dashed #b89a68;border-radius:16px;padding:10px 26px 8px;font-family:Cairo,system-ui,sans-serif;animation:tvGlowGold 3.2s ease-in-out infinite}
-.tvw-code b{display:block;font:800 24px/1.4 Cairo,system-ui,sans-serif;letter-spacing:.14em;direction:ltr}
+
+.tvw-scratch{position:relative;width:100%;max-width:280px;height:88px;margin:0 auto 34px}
+.tvw-code{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;box-sizing:border-box;margin:0;cursor:pointer;background:#fff;color:#5e002d;border:2px dashed #b89a68;border-radius:16px;padding:0 14px;font-family:Cairo,system-ui,sans-serif}
+.tvw-done .tvw-code{animation:tvGlowGold 3.2s ease-in-out infinite}
+.tvw-wait .tvw-code{pointer-events:none;cursor:default}
+.tvw-cv{position:absolute;inset:0;width:100%;height:100%;border-radius:16px;touch-action:none;cursor:grab;opacity:1;transition:opacity .4s ease;-webkit-tap-highlight-color:transparent}
+.tvw-cv.gone{opacity:0;pointer-events:none}
+.tvw-hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 14px;text-align:center;pointer-events:none;font:800 15px/1.5 Cairo,system-ui,sans-serif;color:#5e002d;text-shadow:0 1px 0 rgba(255,255,255,.55);transition:opacity .3s ease;animation:tvHint 2.2s ease-in-out infinite}
+.tvw-hint.off{opacity:0;animation:none}
+@keyframes tvHint{0%,100%{opacity:1}50%{opacity:.55}}
+.tvw-reveal{position:absolute;left:50%;top:calc(100% + 5px);transform:translateX(-50%);margin:0;border:1px solid #b89a68;background:#fffdf9;color:#5e002d;border-radius:999px;padding:3px 16px;font:700 13px/1.6 Cairo,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.tvw-hint,.tvw-done .tvw-code{animation:none!important}.tvw-cv{transition:none}}
+.tvw-code b{display:block;font:800 26px/1.3 Cairo,system-ui,sans-serif;letter-spacing:.14em;direction:ltr;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .tvw-code span{display:block;font:700 12px/1.6 Cairo,system-ui,sans-serif;color:#7d5f6d}
 .tvw-cta{display:block;width:100%;border:0;cursor:pointer;border-radius:999px;padding:13px 18px;background:#9c776e;color:#fff;font:700 16px Cairo,system-ui,sans-serif}
 .tvw-close{position:absolute;top:12px;left:12px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(184,154,104,.7);background:#fffdf9;color:#5e002d;font:400 22px/1 Arial,sans-serif;cursor:pointer;display:grid;place-items:center;z-index:2}
 @media(prefers-reduced-motion:reduce){.coupon-box,.saving-box,.saving-box:after,.saving-ico,.ship-row,.free-shipping-box:after,.free-shipping-text strong,.page-shipping-badge,.tvw-card,.tvw-card:before,.tvw-code{animation:none!important}.tvw-overlay{transition:none}.free-shipping-text strong{-webkit-text-fill-color:currentColor;background:none}}
+</style>
+<style id="tv-ship-shine">
+@keyframes tvShipSweep{0%{transform:translateX(-130%) skewX(-12deg)}45%{transform:translateX(130%) skewX(-12deg)}100%{transform:translateX(130%) skewX(-12deg)}}
+@keyframes tvShipGlow{0%,100%{text-shadow:0 0 0 rgba(255,255,255,0)}50%{text-shadow:0 0 10px rgba(255,255,255,.85)}}
+.free-shipping-text{position:relative;overflow:hidden;animation:tvShipGlow 2.4s ease-in-out infinite}
+.free-shipping-text::after{content:"";position:absolute;top:-40%;bottom:-40%;left:0;width:42%;pointer-events:none;background:linear-gradient(100deg,rgba(255,246,222,0) 0%,rgba(255,246,222,.85) 38%,#fff 50%,rgba(255,246,222,.85) 62%,rgba(255,246,222,0) 100%);transform:translateX(-130%) skewX(-12deg);animation:tvShipSweep 2.4s ease-in-out infinite;filter:blur(.3px);opacity:.98}
+.free-shipping-text strong{position:relative;z-index:1}
+.page-shipping-badge{animation:tvShipGlow 2.8s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.free-shipping-text,.free-shipping-text::after,.page-shipping-badge{animation:none!important}.free-shipping-text::after{opacity:0}}
 </style>
 </head>
 <body>
@@ -1394,6 +1413,16 @@
   </div>
 </div>
 
+<style>
+.receipt-req{color:#b3261e;font-weight:700}
+.receipt-box{display:grid;gap:6px;margin:0 0 4px}
+.receipt-pick{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;padding:11px 14px;border:1px dashed rgba(94,0,45,.35);border-radius:10px;background:#fffdf9;color:#5e002d;font:inherit;font-weight:700;cursor:pointer}
+.receipt-pick.ready{border-style:solid;border-color:rgba(47,122,61,.45);color:#2f7a3d;background:#f4faf5}
+.receipt-pick:disabled{opacity:.6;cursor:default}
+.receipt-box.receipt-error .receipt-pick{border-color:#b3261e;background:#fdecec}
+.receipt-msg{font-size:12.5px;color:#7d5f6d}
+.receipt-msg.err{color:#b3261e}
+</style>
 <aside class="cart-drawer" id="cartDrawer" aria-label="عربة التسوق">
   <div class="cart-head"><h2>عربة التسوق</h2><button class="icon-close" type="button" onclick="toggleCart(false)" aria-label="إغلاق">×</button></div>
   <div class="free-shipping-box" id="freeShippingBox" aria-live="polite"><div class="free-shipping-text" id="freeShippingText">متبقي لك <strong>1250 جنيه</strong> على الشحن المجاني</div><div class="free-shipping-track" role="progressbar" aria-label="التقدم نحو الشحن المجاني" aria-valuemin="0" aria-valuemax="1250" aria-valuenow="0" id="freeShippingProgress"><div class="free-shipping-fill" id="freeShippingFill"></div></div></div>
@@ -1415,14 +1444,20 @@
       <ol>
          <li>حوّل قيمة الطلب عبر InstaPay إلى الرقم الموضح أعلاه.</li>
         <li>تأكد من أن صورة إيصال التحويل موجودة وواضحة معك.</li>
-        <li>يجب إرفاق صورة التحويل مع رسالة الطلب على WhatsApp.</li>
-        <li>تأكد من وجود الصورة قبل الدخول إلى «إتمام الطلب عبر WhatsApp».</li>
+        <li>ارفع صورة إيصال التحويل في الخانة أسفل الخطوات.</li>
+        <li>تأكد أن الصورة واضحة وتظهر فيها قيمة التحويل.</li>
         <li>فعّل خانة الإقرار أدناه ثم أرسل الطلب.</li>
-        <li>بدون إرسال صورة التحويل مع رسالة الطلب، يُعتبر الطلب لاغيًا.</li>
+        <li>بدون رفع صورة الإيصال، لن يتم تأكيد الطلب.</li>
         <li>إتمام الطلب يتم فقط عبر زر WhatsApp الموجود أسفل هذه التعليمات.</li>
       </ol>
     </div>
-    <div class="trust-check" id="paymentAcknowledgement"><label><input id="cashOnDelivery" type="checkbox"> <span id="paymentConfirmationText">أؤكد أنني قرأت التعليمات، وأن صورة التحويل معي وسأرسلها مع رسالة الطلب على WhatsApp</span></label></div>
+    <label for="receiptInput">صورة إيصال إنستاباي <span class="receipt-req">*</span></label>
+    <div class="receipt-box" id="receiptBox">
+      <input id="receiptInput" type="file" accept="image/*" hidden>
+      <button type="button" class="receipt-pick" id="receiptPick"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span id="receiptPickLabel">ارفع صورة الإيصال</span></button>
+      <div class="receipt-msg" id="receiptMsg" role="status" hidden></div>
+    </div>
+    <div class="trust-check" id="paymentAcknowledgement"><label><input id="cashOnDelivery" type="checkbox"> <span id="paymentConfirmationText">أؤكد أنني قرأت التعليمات، وأن صورة الإيصال التي رفعتها هي صورة تحويل إنستاباي الحقيقي</span></label></div>
     <div class="form-error" id="cartFormError" role="alert" hidden></div>
     <button class="btn btn-primary order-confirm-btn" id="checkoutButton" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span id="checkoutLabel">تأكيد الطلب</span></button>
     <div id="orderError" class="error-bar" role="alert" hidden><span>تعذر تأكيد الطلب، حاول مرة أخرى</span><button type="button" class="btn btn-outline" id="orderRetry">إعادة المحاولة</button></div>
@@ -1639,11 +1674,12 @@
     document.getElementById('cartSubtotal').textContent = `${total} جنيه`;
     document.getElementById('cartTotal').textContent = `${total} جنيه`;
     if (window.teves_afterTotals) window.teves_afterTotals(total);
-    const threshold = 1250;
+    const threshold = (Number(window.teves_free_over) > 0 ? Number(window.teves_free_over) : 1250);
     const remaining = Math.max(0, threshold - total);
     const pct = Math.min(100, Math.round((total / threshold) * 100));
     const fillWidth = total === 0 ? '18px' : `${Math.max(8, pct)}%`;
     const isFree = remaining === 0;
+    const custom = isFree ? (window.teves_free_text_after || '') : (window.teves_free_text_before || '');
     const msg = isFree
       ? 'مبروك! حصلتِ على <strong>الشحن المجاني</strong> 🎉'
       : `متبقي لك <strong>${remaining} جنيه</strong> على الشحن المجاني`;
@@ -1658,11 +1694,12 @@
       if (!box || !txt || !fill || !bar) return;
       fill.style.width = isFree ? '100%' : fillWidth;
       bar.setAttribute('aria-valuenow', String(Math.min(total, threshold)));
+      bar.setAttribute('aria-valuemax', String(threshold));
       box.classList.toggle('is-free', isFree);
-      txt.innerHTML = msg;
+      if (custom) { txt.textContent = isFree ? custom : custom.split('{المبلغ}').join(String(remaining)); } else { txt.innerHTML = msg; }
     });
     const badge = document.getElementById('pageFreeShippingBadge');
-    if (badge) badge.textContent = isFree ? 'شحن مجاني مفعّل ✓' : 'شحن مجاني عند 1250 ج';
+    if (badge) badge.textContent = isFree ? 'شحن مجاني مفعّل ✓' : 'شحن مجاني عند ' + threshold + ' ج';
   }
   let cartSavedY = 0;
   function toggleCart(show) {
@@ -2275,7 +2312,11 @@ try {
       if (!r.ok) return;
       const d = await r.json();
       ship = (d && d.price != null && Number(d.price) >= 0) ? { price: Number(d.price), freeOver: Number(d.free_over) || 1250 } : null;
+      if (d && Number(d.free_over) > 0) { window.teves_free_over = Number(d.free_over); }
+      window.teves_free_text_before = (d && typeof d.text_before === 'string') ? d.text_before : '';
+      window.teves_free_text_after = (d && typeof d.text_after === 'string') ? d.text_after : '';
       renderCoupon();
+      try { if (typeof updateProgressBars === 'function') updateProgressBars(getCartSubtotal()); } catch (e) {}
     } catch (e) { /* keep the previous value, never block the cart */ }
   }
   fetchShipping();
@@ -2438,6 +2479,107 @@ try {
   const cod = $('cashOnDelivery');
   if (cod) cod.addEventListener('change', () => { if (cod.checked) formError(null); });
 
+  // ---------- InstaPay receipt photo (required) ----------
+  let receiptBlob = null, receiptBusy = false;
+  const KB = (bytes) => Math.round((bytes || 0) / 1024) + ' كيلوبايت';
+
+  function receiptMsg(text, isErr) {
+    const box = $('receiptMsg');
+    if (!box) return;
+    box.textContent = text || '';
+    box.hidden = !text;
+    box.classList.toggle('err', !!isErr);
+  }
+  function setReceiptLabel(text, ready) {
+    const l = $('receiptPickLabel');
+    if (l) l.textContent = text;
+    const b = $('receiptPick');
+    if (b) b.classList.toggle('ready', !!ready);
+  }
+  function resetReceipt() {
+    receiptBlob = null; receiptBusy = false;
+    const inp = $('receiptInput'); if (inp) inp.value = '';
+    setReceiptLabel('ارفع صورة الإيصال', false);
+    receiptMsg('', false);
+    const box = $('receiptBox'); if (box) box.classList.remove('receipt-error');
+  }
+  // 1400px long edge, JPEG 0.7. Only if the result is still above 200 KB, step the quality down.
+  function compressReceipt(file) {
+    return new Promise((resolve, reject) => {
+      // data: URL, not blob: the site's CSP allows data: images only
+      const fr = new FileReader();
+      fr.onerror = () => reject(new Error('read failed'));
+      fr.onload = () => {
+      const img = new Image();
+      img.onload = async () => {
+        try {
+          const w0 = img.naturalWidth, h0 = img.naturalHeight;
+          if (!w0 || !h0) return reject(new Error('bad image'));
+          const MAX = 1400;
+          const k = Math.min(1, MAX / Math.max(w0, h0));
+          const cw = Math.max(1, Math.round(w0 * k)), ch = Math.max(1, Math.round(h0 * k));
+          const cv = document.createElement('canvas');
+          cv.width = cw; cv.height = ch;
+          const ctx = cv.getContext('2d');
+          if (!ctx) return reject(new Error('no canvas'));
+          ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cw, ch);
+          ctx.drawImage(img, 0, 0, cw, ch);
+          const enc = (q) => new Promise((r) => cv.toBlob((b) => r(b), 'image/jpeg', q));
+          const TARGET = 102400; // 100 KB
+          let q = 0.85;
+          let blob = await enc(q);
+          while (blob && blob.size > TARGET && q > 0.4) { q = Math.round((q - 0.05) * 100) / 100; blob = await enc(q); }
+          if (!blob) return reject(new Error('encode failed'));
+          resolve(blob);
+        } catch (e) { reject(e); }
+      };
+      img.onerror = () => reject(new Error('bad image'));
+      img.src = String(fr.result);
+      };
+      fr.readAsDataURL(file);
+    });
+  }
+  async function uploadReceipt(blob, requestId) {
+    const path = requestId + '.jpg';
+    const r = await fetch(BASE + '/storage/v1/object/receipts/' + encodeURIComponent(path), {
+      method: 'POST',
+      headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'image/jpeg', 'x-upsert': 'false' },
+      body: blob
+    });
+    if (r.ok) return path;
+    if (r.status === 409) return path;
+    const t = await r.text().catch(() => '');
+    if (/duplicate/i.test(t)) return path;
+    throw new Error('upload ' + r.status);
+  }
+  const receiptPick = $('receiptPick');
+  const receiptInput = $('receiptInput');
+  if (receiptPick && receiptInput) {
+    receiptPick.addEventListener('click', () => { if (!receiptBusy) receiptInput.click(); });
+    receiptInput.addEventListener('change', async () => {
+      const f = receiptInput.files && receiptInput.files[0];
+      if (!f) return;
+      if (!/^image\//.test(f.type || '')) { receiptMsg('الملف لازم يكون صورة.', true); return; }
+      receiptBusy = true;
+      const box = $('receiptBox'); if (box) box.classList.remove('receipt-error');
+      receiptPick.disabled = true;
+      setReceiptLabel('جارٍ تجهيز الصورة…', false);
+      receiptMsg('', false);
+      try {
+        receiptBlob = await compressReceipt(f);
+        setReceiptLabel('الصورة جاهزة ✓ اضغط لتغييرها', true);
+        receiptMsg(KB(receiptBlob.size) + ' — صورة إيصال إنستاباي', false);
+        formError(null);
+      } catch (e) {
+        receiptBlob = null;
+        setReceiptLabel('ارفع صورة الإيصال', false);
+        receiptMsg('تعذر تجهيز الصورة، جرّب صورة أخرى.', true);
+      }
+      receiptBusy = false;
+      receiptPick.disabled = false;
+    });
+  }
+
   async function confirmOrder() {
     if (sending) return;
     const cart = window.teves_getCart ? window.teves_getCart() : [];
@@ -2451,6 +2593,11 @@ try {
     if (!address) missing.push(['customerAddress', 'العنوان']);
     if (missing.length) {
       return formError('من فضلك اكتب: ' + missing.map((m) => m[1]).join('، '), missing.map((m) => m[0]));
+    }
+    if (!receiptBlob) {
+      const rb = $('receiptBox');
+      if (rb) { rb.classList.add('receipt-error'); try { rb.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (err) {} }
+      return formError('لازم ترفع صورة إيصال التحويل قبل تأكيد الطلب.');
     }
     if (!$('cashOnDelivery').checked) {
       const a = $('paymentAcknowledgement');
@@ -2471,6 +2618,11 @@ try {
     setSending(true);
     try {
       let data;
+      let receiptPath = null;
+      if (!DEMO) {
+        try { receiptPath = await uploadReceipt(receiptBlob, pending.requestId); }
+        catch (err) { const e2 = new Error('receipt upload'); e2.receipt = true; throw e2; }
+      }
       if (DEMO) {
         await new Promise((r) => setTimeout(r, 400)); // simulate the network round-trip
         data = demoCreateOrder(items, phone);
@@ -2478,9 +2630,9 @@ try {
         const r = await fetch(BASE + '/rest/v1/rpc/create_order', {
           method: 'POST',
           headers: { apikey: KEY, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ p_items: items, p_name: name, p_phone: phone, p_address: address, p_instapay: true, p_request_id: pending.requestId, p_coupon: couponCode() })
+          body: JSON.stringify({ p_items: items, p_name: name, p_phone: phone, p_address: address, p_instapay: true, p_request_id: pending.requestId, p_coupon: couponCode(), p_receipt: receiptPath })
         });
-        if (!r.ok) { const t = await r.text().catch(() => ''); const e = new Error('status ' + r.status); e.limited = /rate_limited/.test(t); e.coupon = /bad coupon/.test(t); throw e; }
+        if (!r.ok) { const t = await r.text().catch(() => ''); const e = new Error('status ' + r.status); e.limited = /rate_limited/.test(t); e.coupon = /bad coupon/.test(t); e.receipt = /receipt_required/.test(t); throw e; }
         data = await r.json();
         if (!data || !data.code) throw new Error('bad reply');
       }
@@ -2502,6 +2654,7 @@ try {
         ['customerName', 'customerPhone', 'customerAddress'].forEach((id) => { const el = $(id); if (el) el.value = ''; });
         const cod2 = $('cashOnDelivery'); if (cod2) cod2.checked = false;
         removeCoupon();
+        resetReceipt();
         toggleCart(false);
         toast('تم تأكيد طلبك بنجاح، جارٍ فتح واتساب بالكود');
       }
@@ -2509,7 +2662,10 @@ try {
       if (waWin && !waWin.closed) { try { waWin.close(); } catch (err) {} }
       if (e.coupon) {
         removeCoupon(true);
-        formError('كود الخصم لم يعد صالحًا وتم إلغاؤه. راجع الإجمالي ثم أكد الطلب مرة أخرى');
+        formError('كود الخصم غير صالح وتم إلغاؤه من الطلب. راجع الإجمالي ثم أكد الطلب مرة أخرى');
+      } else if (e.receipt) {
+        $('orderError').querySelector('span').textContent = 'لازم ترفع صورة إيصال التحويل قبل تأكيد الطلب.';
+        $('orderError').hidden = false;
       } else {
         $('orderError').querySelector('span').textContent = e.limited ? 'طلبات كثيرة في وقت قصير، حاول بعد قليل' : 'تعذر تأكيد الطلب، حاول مرة أخرى';
         $('orderError').hidden = false;
@@ -2964,18 +3120,84 @@ document.querySelectorAll('a.hero-cta[href="#bestSellers"]').forEach(function(a)
       card.appendChild(close);
       if (d.title) { const h = el('h2', 'tvw-title', d.title); card.appendChild(h); card.setAttribute('aria-label', d.title); }
       card.appendChild(el('p', 'tvw-body', d.body));
-      let code = null;
+      let code = null, wrap = null, revealed = true;
       if (d.code) {
-        if (d.discount) card.appendChild(el('p', 'tvw-disc', 'خصم ' + d.discount));
+        revealed = false;
+        wrap = el('div', 'tvw-scratch tvw-wait');
         code = el('button', 'tvw-code'); code.type = 'button';
         code.appendChild(el('b', '', d.code)); code.appendChild(el('span', '', 'اضغط لنسخ الكود'));
-        card.appendChild(code);
+        wrap.appendChild(code);
+        card.appendChild(wrap);
       }
-      let cta = null;
-      if (d.button) { cta = el('button', 'tvw-cta', d.button); cta.type = 'button'; card.appendChild(cta); }
       ov.appendChild(card); document.body.appendChild(ov);
+      if (wrap) initScratch(wrap);
       requestAnimationFrame(() => ov.classList.add('on'));
       if (d.frequency === 'once') set('localStorage', SEEN, v);
+      function initScratch(w) {
+        let cv = null, hint = null, fb = null, fbTimer = 0;
+        function reveal() {
+          if (revealed) return; revealed = true;
+          if (fbTimer) clearTimeout(fbTimer);
+          if (cv) { cv.classList.add('gone'); const c0 = cv; setTimeout(() => { if (c0.parentNode) c0.parentNode.removeChild(c0); }, 450); }
+          if (hint && hint.parentNode) hint.parentNode.removeChild(hint);
+          if (fb && fb.parentNode) fb.parentNode.removeChild(fb);
+          w.classList.remove('tvw-wait'); w.classList.add('tvw-done');
+        }
+        function fallback() {
+          if (fb || revealed) return;
+          fb = el('button', 'tvw-reveal', 'اكشف الكود'); fb.type = 'button';
+          fb.addEventListener('click', reveal);
+          w.appendChild(fb);
+        }
+        try {
+          const W = w.offsetWidth, H = w.offsetHeight;
+          if (!W || !H || !window.PointerEvent) { fallback(); return; }
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          cv = document.createElement('canvas'); cv.className = 'tvw-cv';
+          cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+          const ctx = cv.getContext('2d');
+          if (!ctx) { cv = null; fallback(); return; }
+          ctx.scale(dpr, dpr);
+          const g = ctx.createLinearGradient(0, 0, W, H);
+          g.addColorStop(0, '#ead9ae'); g.addColorStop(0.35, '#b89a68'); g.addColorStop(0.65, '#dcc590'); g.addColorStop(1, '#a98a58');
+          ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+          for (let i = 0; i < 140; i++) {
+            ctx.fillStyle = i % 2 ? 'rgba(255,255,255,.22)' : 'rgba(94,0,45,.07)';
+            ctx.fillRect(Math.random() * W, Math.random() * H, 1 + Math.random() * 2, 1 + Math.random() * 2);
+          }
+          ctx.strokeStyle = 'rgba(255,255,255,.28)'; ctx.lineWidth = 1;
+          for (let x = -H; x < W; x += 16) { ctx.beginPath(); ctx.moveTo(x, H); ctx.lineTo(x + H, 0); ctx.stroke(); }
+          hint = el('div', 'tvw-hint', 'اخربش عشان تطلع الكوبون');
+          w.appendChild(cv); w.appendChild(hint);
+          ctx.globalCompositeOperation = 'destination-out';
+          ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = 30;
+          let drawing = false, last = null, timer = 0;
+          const pos = (e) => { const r = cv.getBoundingClientRect(); const k = r.width ? W / r.width : 1; return { x: (e.clientX - r.left) * k, y: (e.clientY - r.top) * k }; };
+          function line(a, b) { ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+          function check() {
+            timer = 0;
+            try {
+              const px = ctx.getImageData(0, 0, cv.width, cv.height).data;
+              let clear = 0, total = 0;
+              for (let i = 3; i < px.length; i += 16) { total++; if (px[i] < 128) clear++; }
+              if (total && clear / total >= 0.45) reveal();
+            } catch (err) { reveal(); }
+          }
+          cv.addEventListener('pointerdown', (e) => {
+            drawing = true; try { cv.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+            last = pos(e); line(last, last); hint.classList.add('off'); e.preventDefault();
+          });
+          cv.addEventListener('pointermove', (e) => {
+            if (!drawing) return;
+            const p = pos(e); line(last, p); last = p;
+            if (!timer) timer = setTimeout(check, 160);
+            e.preventDefault();
+          });
+          const up = () => { if (!drawing) return; drawing = false; if (timer) clearTimeout(timer); check(); };
+          cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+          fbTimer = setTimeout(fallback, 5000);
+        } catch (err) { cv = null; fallback(); }
+      }
       let done = false;
       function dismiss(go) {
         if (done) return; done = true;
@@ -2989,8 +3211,8 @@ document.querySelectorAll('a.hero-cta[href="#bestSellers"]').forEach(function(a)
       document.addEventListener('keydown', onKey);
       close.addEventListener('click', () => dismiss(false));
       ov.addEventListener('click', (e) => { if (e.target === ov) dismiss(false); });
-      if (cta) cta.addEventListener('click', () => dismiss(true));
       if (code) code.addEventListener('click', () => {
+        if (!revealed) return;
         const done2 = () => { const s = code.querySelector('span'); if (s) s.textContent = 'تم نسخ الكود'; if (window.teves_toast) window.teves_toast('تم نسخ الكود'); };
         try {
           if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(d.code).then(done2, () => {});
