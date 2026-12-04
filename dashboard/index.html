@@ -4281,7 +4281,7 @@ window.TEVES_DEMO = (function () {
   // ---------- shell ----------
   const tabs = document.createElement('div');
   tabs.className = 'view-tabs'; tabs.id = 'viewTabs'; tabs.hidden = true;
-  tabs.innerHTML = '<button type="button" class="view-tab on" data-v="products">المنتجات</button><button type="button" class="view-tab" data-v="orders">الطلبات <span class="new-count" id="newCount" hidden>0</span></button><button type="button" class="view-tab" data-v="siterev">آراء العملاء</button><button type="button" class="view-tab" data-v="coupons">الكوبونات</button><button type="button" class="view-tab" data-v="shipping">الشحن</button><button type="button" class="view-tab" data-v="welcome">الترحيب</button>';
+  tabs.innerHTML = '<button type="button" class="view-tab on" data-v="products">المنتجات</button><button type="button" class="view-tab" data-v="orders">الطلبات <span class="new-count" id="newCount" hidden>0</span></button><button type="button" class="view-tab" data-v="siterev">آراء العملاء</button><button type="button" class="view-tab" data-v="coupons">الكوبونات</button><button type="button" class="view-tab" data-v="shipping">الشحن</button><button type="button" class="view-tab" data-v="welcome">الرسالة الترحيبية</button>';
   const ordersView = document.createElement('section');
   ordersView.id = 'ordersView'; ordersView.hidden = true;
   const siteRevView = document.createElement('section');
@@ -5172,35 +5172,47 @@ window.TEVES_DEMO = (function () {
     '.wl-form input[type=text],.wl-form textarea,.wl-form select,.wl-form input[type=datetime-local]{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:var(--radius-sm);padding:10px 12px;font:inherit;background:#fff;outline-color:var(--wine)}' +
     '.wl-form textarea{min-height:110px;resize:vertical}' +
     '.wl-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.wl-two>div,.wl-form>div{min-width:0}.wl-form input[type=datetime-local]{min-width:0;max-width:100%;-webkit-appearance:none;appearance:none;min-height:44px}.cp-wrap,.wl-form{min-width:0;max-width:100%}' +
-    '.wl-ins{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}' +
-    '.wl-hint{font-size:12px;color:var(--muted);margin-top:4px}' +
+        '.wl-hint{font-size:12px;color:var(--muted);margin-top:4px}' +
     '.wl-sw{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--wine);cursor:pointer}' +
     '.wl-sw input{width:20px;height:20px;accent-color:var(--wine)}' +
     '.wl-state{font-size:13px;font-weight:700;padding:9px 12px;border-radius:var(--radius-sm);background:#f1ecee;color:var(--muted)}.wl-state.on{background:#e8f5ea;color:#2f7a3d}' +
     '.wl-prev-h{font-size:13px;font-weight:700;color:var(--wine);margin:4px 0 0}' +
-    '.wl-stage{background:rgba(44,0,22,.55);border-radius:var(--radius-md);padding:22px 14px;display:grid;place-items:center}' +
-    '.wp-card{position:relative;overflow:hidden;width:min(340px,100%);box-sizing:border-box;text-align:center;padding:30px 20px 22px;border-radius:24px;border:1.5px solid #b89a68;background:linear-gradient(160deg,#5e002d 0%,#7b1141 55%,#5e002d 100%);color:#faf6f2}' +
-    '.wp-orn{display:block;font-size:24px;color:#d8bf8a;margin:0 0 8px}' +
-    '.wp-title{margin:0 0 8px;font-weight:800;font-size:21px;line-height:1.5;color:#f3dfb4}' +
+    '.wl-stage{background:rgba(94,0,45,.38);border-radius:var(--radius-md);padding:22px 14px;display:grid;place-items:center}' +
+    '.wp-card{position:relative;overflow:hidden;width:min(340px,100%);box-sizing:border-box;text-align:center;padding:32px 20px 22px;border-radius:24px;border:1.5px solid #b89a68;background:linear-gradient(180deg,#fffdf9 0%,#faf6f2 55%,#f3e1df 100%);color:#5e002d;box-shadow:inset 0 0 0 5px #fffdf9,inset 0 0 0 6px rgba(184,154,104,.45)}' +
+    '.wp-title{margin:0 0 10px;font-weight:800;font-size:21px;line-height:1.5;color:#5e002d}.wp-title:after{content:"";display:block;width:40px;height:2px;margin:8px auto 0;background:#b89a68;border-radius:2px}' +
+    '.wp-disc{margin:0 0 10px;font-weight:800;font-size:18px;color:#5e002d}' +
     '.wp-body{margin:0 0 14px;font-weight:600;font-size:14.5px;line-height:1.9;white-space:pre-line}' +
-    '.wp-code{display:block;margin:0 auto 14px;background:#fff4dc;color:#5e002d;border:2px dashed #b89a68;border-radius:14px;padding:8px 22px 6px}' +
+    '.wp-code{display:block;margin:0 auto 14px;background:#fff;color:#5e002d;border:2px dashed #b89a68;border-radius:14px;padding:8px 22px 6px}' +
     '.wp-code b{display:block;font-size:21px;letter-spacing:.14em;direction:ltr}.wp-code span{display:block;font-size:11.5px;color:#7d5f6d;font-weight:700}' +
-    '.wp-cta{display:block;border-radius:999px;padding:11px 16px;background:linear-gradient(90deg,#b89a68,#dcc590);color:#3d0020;font-weight:800;font-size:15px}' +
+    '.wp-cta{display:block;border-radius:999px;padding:11px 16px;background:#9c776e;color:#fff;font-weight:700;font-size:15px}' +
     '.view-tabs{overflow-x:auto;scrollbar-width:none}.view-tabs::-webkit-scrollbar{display:none}.view-tab{flex:none}';
   document.head.appendChild(style);
 
   const kindText = (c) => (c.kind === 'fixed' ? c.value + ' جنيه' : c.value + '%');
   const cstate = (c) => (c.expires_at && Date.parse(c.expires_at) <= Date.now()) ? 'منتهي' : (c.active ? 'شغال' : 'متوقف');
   const pad = (n) => String(n).padStart(2, '0');
-  const toLocal = (iso) => { if (!iso) return ''; const d = new Date(iso); if (isNaN(d)) return ''; return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes()); };
-  const toIso = (v) => { if (!v) return null; const d = new Date(v); return isNaN(d) ? null : d.toISOString(); };
+  const UNITS = { min: 1, hour: 60, day: 1440 };
+  const MAX_MIN = 5256000;
+  const digits = (v) => String(v == null ? '' : v).replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660)).replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06F0));
+  function splitMinutes(m) {
+    if (!m) return { num: '', unit: 'day' };
+    if (m % 1440 === 0) return { num: String(m / 1440), unit: 'day' };
+    if (m % 60 === 0) return { num: String(m / 60), unit: 'hour' };
+    return { num: String(m), unit: 'min' };
+  }
+  function left(ms) {
+    const m = Math.max(1, Math.ceil(ms / 60000));
+    if (m >= 1440) return Math.floor(m / 1440) + ' يوم';
+    if (m >= 60) return Math.floor(m / 60) + ' ساعة';
+    return m + ' دقيقة';
+  }
   function fill(text, c) {
     return String(text || '').split('{الكود}').join(c ? c.code : '{الكود}').split('{الخصم}').join(c ? kindText(c) : '{الخصم}');
   }
   function readForm() {
     const g = (id) => document.getElementById(id);
     return { enabled: g('wlOn').checked, title: g('wlTitle').value, body: g('wlBody').value, button: g('wlBtn').value, coupon: g('wlCoupon').value,
-      starts: g('wlStart').value, ends: g('wlEnd').value, freq: g('wlFreq').value };
+      num: g('wlNum').value, unit: g('wlUnit').value, freq: g('wlFreq').value };
   }
   function stateOf(d) {
     if (!d.enabled) return ['مش ظاهرة: الرسالة متوقفة', false];
@@ -5208,15 +5220,18 @@ window.TEVES_DEMO = (function () {
     if (!c) return ['مش ظاهرة: اختار كوبون', false];
     if (!c.active) return ['مش ظاهرة: الكوبون متوقف', false];
     if (c.expires_at && Date.parse(c.expires_at) <= Date.now()) return ['مش ظاهرة: الكوبون منتهي', false];
-    const s = toIso(d.starts), e = toIso(d.ends);
-    if (s && Date.parse(s) > Date.now()) return ['مش ظاهرة لسه: ما وصلش وقت البداية', false];
-    if (e && Date.parse(e) <= Date.now()) return ['مش ظاهرة: وقت النهاية عدّى', false];
+    if (camp && camp.ends_at) {
+      const t = Date.parse(camp.ends_at);
+      if (t <= Date.now()) return ['مش ظاهرة: المدة خلصت. احفظ تاني عشان تبدأ مدة جديدة', false];
+      return ['ظاهرة دلوقتي للزوار. باقي ' + left(t - Date.now()), true];
+    }
     return ['ظاهرة دلوقتي للزوار', true];
   }
   function previewHTML(d) {
     const c = coupons.find((x) => x.code === d.coupon);
-    return '<div class="wp-card"><span class="wp-orn">✦</span>' + (d.title.trim() ? '<h4 class="wp-title">' + esc(fill(d.title, c)) + '</h4>' : '') +
+    return '<div class="wp-card">' + (d.title.trim() ? '<h4 class="wp-title">' + esc(fill(d.title, c)) + '</h4>' : '') +
       '<p class="wp-body">' + esc(fill(d.body, c) || 'نص الرسالة هيظهر هنا') + '</p>' +
+      '<div class="wp-disc">' + (c ? 'خصم ' + esc(kindText(c)) : 'خصم') + '</div>' +
       '<div class="wp-code"><b>' + esc(c ? c.code : 'CODE') + '</b><span>اضغط لنسخ الكود</span></div>' +
       (d.button.trim() ? '<div class="wp-cta">' + esc(d.button.trim()) + '</div>' : '') + '</div>';
   }
@@ -5229,29 +5244,28 @@ window.TEVES_DEMO = (function () {
 
   function render() {
     if (loading && !loaded) { view.innerHTML = '<div class="ord-empty">جار التحميل...</div>'; return; }
-    if (failed && !loaded) { view.innerHTML = '<div class="ord-error" role="alert"><span>تعذر تحميل رسالة الترحيب</span><button type="button" class="ord-btn" id="wlRetry">إعادة المحاولة</button></div>'; return; }
+    if (failed && !loaded) { view.innerHTML = '<div class="ord-error" role="alert"><span>تعذر تحميل الرسالة الترحيبية</span><button type="button" class="ord-btn" id="wlRetry">إعادة المحاولة</button></div>'; return; }
     const d = draft || {
       enabled: camp ? !!camp.enabled : false, title: camp ? camp.title : '', body: camp ? camp.body : '', button: camp && camp.button_label ? camp.button_label : '',
-      coupon: camp && camp.coupon_code ? camp.coupon_code : '', starts: camp ? toLocal(camp.starts_at) : '', ends: camp ? toLocal(camp.ends_at) : '', freq: camp ? camp.frequency : 'always' };
+      coupon: camp && camp.coupon_code ? camp.coupon_code : '', num: splitMinutes(camp && camp.duration_minutes).num, unit: splitMinutes(camp && camp.duration_minutes).unit, freq: camp ? camp.frequency : 'always' };
     draft = d;
     const opts = '<option value="">اختار الكوبون</option>' + coupons.map((c) => '<option value="' + esc(c.code) + '"' + (c.code === d.coupon ? ' selected' : '') + '>' + esc(c.code + ' - ' + kindText(c) + ' - ' + cstate(c)) + '</option>').join('') +
       (d.coupon && !coupons.some((c) => c.code === d.coupon) ? '<option value="' + esc(d.coupon) + '" selected>' + esc(d.coupon + ' - اتحذف') + '</option>' : '');
-    view.innerHTML = '<div class="cp-wrap"><div class="cp-head"><h3>رسالة الترحيب</h3><p>رسالة بتظهر للزائر لما يفتح الموقع وفيها كوبون خصم. رسالة واحدة بس في المرة.</p></div>' +
+    view.innerHTML = '<div class="cp-wrap"><div class="cp-head"><h3>الرسالة الترحيبية</h3><p>رسالة بتظهر للزائر لما يفتح الموقع وفيها كوبون خصم. رسالة واحدة بس في المرة.</p></div>' +
       '<div class="wl-form">' +
       '<label class="wl-sw"><input type="checkbox" id="wlOn"' + (d.enabled ? ' checked' : '') + '><span>الرسالة <span id="wlOnTxt">' + (d.enabled ? 'شغالة' : 'متوقفة') + '</span></span></label>' +
       '<div class="wl-state" id="wlState"></div>' +
       '<div><label class="wl-l" for="wlTitle">العنوان</label><input type="text" id="wlTitle" maxlength="80" placeholder="مثال: أهلًا بيك في Teves" value="' + esc(d.title) + '"></div>' +
-      '<div><label class="wl-l" for="wlBody">نص الرسالة</label><textarea id="wlBody" maxlength="400" placeholder="اكتب أي جملة. اكتب {الكود} و{الخصم} وهيتبدلوا بكود وخصم الكوبون اللي تختاره">' + esc(d.body) + '</textarea>' +
-      '<div class="wl-ins"><button type="button" class="ord-btn" id="wlInsCode">إدراج {الكود}</button><button type="button" class="ord-btn" id="wlInsDisc">إدراج {الخصم}</button></div></div>' +
+      '<div><label class="wl-l" for="wlBody">نص الرسالة</label><textarea id="wlBody" maxlength="400" placeholder="اكتب أي جملة">' + esc(d.body) + '</textarea>' +
+      '</div>' +
       '<div><label class="wl-l" for="wlBtn">كلمة الزرار (اختياري)</label><input type="text" id="wlBtn" maxlength="30" placeholder="مثال: تسوق دلوقتي" value="' + esc(d.button) + '"><div class="wl-hint">الزرار بيقفل الرسالة وينزّل الزائر على المنتجات. لو سيبته فاضي مفيش زرار.</div></div>' +
       '<div><label class="wl-l" for="wlCoupon">الكوبون</label><select id="wlCoupon">' + opts + '</select><div class="wl-hint">لو الكوبون اتوقف أو انتهى الرسالة مش بتظهر خالص.</div></div>' +
-      '<div class="wl-two"><div><label class="wl-l" for="wlStart">تبدأ من</label><input type="datetime-local" id="wlStart" value="' + esc(d.starts) + '"></div>' +
-      '<div><label class="wl-l" for="wlEnd">تنتهي في</label><input type="datetime-local" id="wlEnd" value="' + esc(d.ends) + '"></div></div>' +
-      '<div class="wl-hint" style="margin-top:-6px">سيب التاريخ فاضي لو مش عايز تحدد بداية أو نهاية.</div>' +
+      '<div><label class="wl-l" for="wlNum">المدة (من لحظة الحفظ)</label><div class="wl-two"><input type="text" id="wlNum" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="المدة (رقم)" value="' + esc(d.num) + '"><select id="wlUnit"><option value="min"' + (d.unit === 'min' ? ' selected' : '') + '>دقائق</option><option value="hour"' + (d.unit === 'hour' ? ' selected' : '') + '>ساعات</option><option value="day"' + (d.unit === 'day' ? ' selected' : '') + '>أيام</option></select></div>' +
+      '<div class="wl-hint">سيب الرقم فاضي لو عايز الرسالة تفضل لحد ما توقفها. المدة بتبدأ من لحظة ما تضغط حفظ.</div></div>' +
       '<div><label class="wl-l" for="wlFreq">بتظهر</label><select id="wlFreq"><option value="once"' + (d.freq === 'once' ? ' selected' : '') + '>مرة واحدة لكل زائر</option><option value="always"' + (d.freq === 'always' ? ' selected' : '') + '>في كل زيارة</option></select></div>' +
       '<div class="wl-prev-h">معاينة (زي ما هتظهر في الموقع)</div><div class="wl-stage" id="wlPrev"></div>' +
       '<button type="button" class="ord-btn primary" id="wlSave"' + (busy ? ' disabled' : '') + '>حفظ الرسالة</button>' +
-      '<div class="wl-hint">كل مرة تحفظ فيها، الزوار اللي شافوا الرسالة قبل كده هيشوفوها تاني (في وضع مرة واحدة لكل زائر).</div>' +
+      '<div class="wl-hint">كل مرة تحفظ فيها، المدة بتبدأ من جديد، والزوار اللي شافوا الرسالة قبل كده هيشوفوها تاني (في وضع مرة واحدة لكل زائر).</div>' +
       '<div class="cp-msg' + (note.charAt(0) === '!' ? ' err' : '') + '" id="wlMsg" role="status">' + esc(note.replace(/^!/, '')) + '</div></div></div>';
     updatePreview();
   }
@@ -5274,12 +5288,17 @@ window.TEVES_DEMO = (function () {
     const d = readForm();
     if (d.enabled && !d.body.trim()) { note = '!اكتب نص الرسالة'; return render(); }
     if (d.enabled && !d.coupon) { note = '!اختار الكوبون'; return render(); }
-    const s = toIso(d.starts), e = toIso(d.ends);
-    if (s && e && Date.parse(e) <= Date.parse(s)) { note = '!وقت النهاية لازم يكون بعد وقت البداية'; return render(); }
+    let minutes = null;
+    const n = digits(d.num).trim();
+    if (n !== '') {
+      if (!/^\d{1,7}$/.test(n) || Number(n) < 1) { note = '!المدة لازم تكون رقم صحيح أكبر من صفر'; return render(); }
+      minutes = Number(n) * UNITS[d.unit];
+      if (minutes > MAX_MIN) { note = '!أقصى مدة 3650 يوم'; return render(); }
+    }
     busy = true; note = ''; draft = d; render();
     try {
       await A().request('/rest/v1/rpc/save_welcome', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
-        p_enabled: d.enabled, p_title: d.title, p_body: d.body, p_button: d.button, p_coupon: d.coupon || null, p_starts: s, p_ends: e, p_frequency: d.freq }) });
+        p_enabled: d.enabled, p_title: d.title, p_body: d.body, p_button: d.button, p_coupon: d.coupon || null, p_minutes: minutes, p_frequency: d.freq }) });
       const w = await (await A().request('/rest/v1/welcome_campaign?select=*&id=eq.1')).json();
       camp = w && w[0] ? w[0] : camp; draft = null;
       note = 'تم حفظ الرسالة'; A().showToast('تم حفظ الرسالة');
@@ -5287,18 +5306,9 @@ window.TEVES_DEMO = (function () {
     busy = false; render();
   }
 
-  function insertAtCursor(text) {
-    const t = document.getElementById('wlBody'); if (!t) return;
-    const a = t.selectionStart == null ? t.value.length : t.selectionStart, b = t.selectionEnd == null ? a : t.selectionEnd;
-    t.value = t.value.slice(0, a) + text + t.value.slice(b);
-    t.focus(); const pos = a + text.length; try { t.setSelectionRange(pos, pos); } catch (e) { /* ignore */ }
-    updatePreview();
-  }
   view.addEventListener('click', (e) => {
     if (e.target.id === 'wlRetry') return load();
     if (e.target.id === 'wlSave') return save();
-    if (e.target.id === 'wlInsCode') return insertAtCursor('{الكود}');
-    if (e.target.id === 'wlInsDisc') return insertAtCursor('{الخصم}');
   });
   view.addEventListener('input', (e) => { if (/^wl/.test(e.target.id || '')) { if (note) { note = ''; const m = document.getElementById('wlMsg'); if (m) m.textContent = ''; } updatePreview(); } });
   view.addEventListener('change', (e) => { if (/^wl/.test(e.target.id || '')) updatePreview(); });
