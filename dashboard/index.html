@@ -1818,37 +1818,30 @@ button.view-tab{border-radius:0}
 }
 /* جدول الطلبات: حالة الطلب في سطر تحت الكود */
 .ord-code-txt{display:block;text-align:right;line-height:1.4}
-/* جدول المنتجات على الموبايل: كارت لكل منتج، والأزرار في سطر لوحدها تحت البيانات */
+/* جدول المنتجات على الموبايل: نفس الجدول بصفوفه، بس أعرض وأوسع مسافات عشان الأزرار تبقى بعيد عن بعضها */
 @media(max-width:700px){
-  .table-wrapper{background:transparent;border:0;box-shadow:none;border-radius:0;overflow:visible}
-  .table-wrapper table{display:block;width:100%;min-width:0}
-  .table-wrapper thead{display:none}
-  .table-wrapper tbody{display:block}
-  .table-wrapper tr{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:14px;margin:0 0 12px;background:#fff;border:1px solid var(--line);border-radius:14px}
-  .table-wrapper tr:hover{background:#fdfbf9}
-  .table-wrapper tr.selected-row{background:var(--wine-light)}
-  .table-wrapper tr.is-hidden-row{background:#faf7f4}
-  .table-wrapper tr.is-hidden-row td{opacity:.72}
-  .table-wrapper td{display:block;padding:0;border:0;height:auto;background:transparent!important}
-  .table-wrapper td:nth-child(3){order:0;flex:1 1 100%}
-  .table-wrapper td:nth-child(4),
-  .table-wrapper td:nth-child(5),
-  .table-wrapper td:nth-child(6),
-  .table-wrapper td:nth-child(7),
-  .table-wrapper td:nth-child(8){order:1;flex:0 0 auto}
-  .table-wrapper td:nth-child(1),
-  .table-wrapper td:nth-child(2){order:2;flex:0 0 auto}
+  .table-wrapper table{min-width:1064px}
+  .table-wrapper th{padding:14px 16px;font-size:12px}
+  .table-wrapper td{padding:14px 16px;font-size:13px;height:auto}
+  .table-wrapper thead th:nth-child(1){width:40px!important}
+  .table-wrapper thead th:nth-child(2){width:44px!important}
+  .table-wrapper thead th:nth-child(3){width:auto!important;min-width:220px!important}
+  .table-wrapper thead th:nth-child(4){width:110px!important}
+  .table-wrapper thead th:nth-child(5){width:110px!important}
+  .table-wrapper thead th:nth-child(6){width:100px!important}
+  .table-wrapper thead th:nth-child(7){width:120px!important}
+  .table-wrapper thead th:nth-child(8){width:110px!important}
+  .table-wrapper thead th:nth-child(9){width:210px!important}
   .table-wrapper td:nth-child(2) input[type=checkbox]{width:20px;height:20px}
-  .table-wrapper td:nth-child(9){order:3;flex:1 1 100%;margin-top:4px;padding-top:12px;border-top:1px dashed var(--line)}
-  .table-wrapper td:nth-child(9) .table-actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:stretch}
-  .table-wrapper td:nth-child(9) .table-actions button{flex:1 1 0;min-height:46px;font-size:14.5px;border-radius:12px;font-weight:700}
-  .table-wrapper td:nth-child(8) .reviews-btn{min-height:38px;padding:0 16px!important;font-size:12.5px!important}
-  .table-wrapper td:nth-child(5){font-size:15px}
-  .table-prod-info{gap:10px}
-  .table-thumb{width:56px;height:56px;border-radius:12px}
+  .table-prod-info{gap:12px}
+  .table-thumb{width:48px;height:48px;border-radius:10px}
   .prod-name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal}
-  .prod-desc{font-size:12px;margin-top:6px}
-  .vis-cell .switch-wrap{gap:6px}
+  .prod-desc{font-size:12px;margin-top:4px}
+  .table-wrapper .table-actions{display:flex;gap:14px;flex-wrap:nowrap;justify-content:flex-end}
+  .table-wrapper .table-actions button{min-height:40px;padding:0 18px;font-size:13px;border-radius:10px;white-space:nowrap}
+  .table-wrapper .reviews-btn{min-height:40px;padding:0 18px!important;font-size:12.5px!important;border-radius:10px}
+  .vis-cell .switch-wrap{gap:8px}
+  .vis-cell .vis-label{font-size:12.5px}
 }
 /* جدول الطلبات على الموبايل: كارت لكل طلب بدل صف الجدول، والتفاصيل تحت الطلب */
 @media(max-width:700px){
