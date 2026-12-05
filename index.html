@@ -531,7 +531,7 @@
 /* product card matching the customer app (ProductCard.java in the app source) */
 .app-card{background:#faf6f2;border:1px solid #e4d8c2;border-radius:18px;overflow:hidden}
 .app-card .product-img{height:auto;aspect-ratio:17/11}
-.app-disc{position:absolute;bottom:10px;inset-inline-start:10px;background:#5e002d;color:#fff;font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:20px;z-index:2;line-height:1.6}
+.app-disc{display:inline-flex;align-items:center;flex:0 0 auto;background:#5e002d;color:#fff;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:20px;line-height:1.6;white-space:nowrap}
 .app-card-body{padding:12px;display:flex;flex-direction:column;gap:4px}
 .app-card .app-name{margin:0;color:#5e002d;font-size:14px;font-weight:700;line-height:1.45;min-height:2.9em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-align:start}
 .app-card .app-price-row{display:flex;align-items:center;gap:8px}
@@ -725,7 +725,7 @@
 /* product card matching the customer app (ProductCard.java in the app source) */
 .app-card{background:#faf6f2;border:1px solid #e4d8c2;border-radius:18px;overflow:hidden}
 .app-card .product-img{height:auto;aspect-ratio:17/11}
-.app-disc{position:absolute;bottom:10px;inset-inline-start:10px;background:#5e002d;color:#fff;font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:20px;z-index:2;line-height:1.6}
+.app-disc{display:inline-flex;align-items:center;flex:0 0 auto;background:#5e002d;color:#fff;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:20px;line-height:1.6;white-space:nowrap}
 .app-card-body{padding:12px;display:flex;flex-direction:column;gap:4px}
 .app-card .app-name{margin:0;color:#5e002d;font-size:14px;font-weight:700;line-height:1.45;min-height:2.9em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-align:start}
 .app-card .app-price-row{display:flex;align-items:center;gap:8px}
@@ -1058,7 +1058,7 @@
 @media(prefers-reduced-motion:reduce){.tv-track{animation:none;transform:none;justify-content:center;width:100%}.tv-track .tv-dup{display:none}.tv-item{overflow:hidden;text-overflow:ellipsis}.tv-item:after{display:none}}
 
 /* Empty cart: go to products button (owner request 3:53) */
-.empty-cart-btn{display:block;margin:6px auto 22px;border:0;border-radius:999px;background:#9c776e;color:#faf6f2;font:600 15px Cairo,system-ui,sans-serif;padding:12px 30px;cursor:pointer;box-shadow:0 12px 26px rgba(94,0,45,.22)}
+.empty-cart-btn{display:block;margin:6px auto 22px;border:0;border-radius:999px;background:#9c776e;color:#faf6f2;font:600 15px Cairo,system-ui,sans-serif;padding:12px 30px;cursor:pointer;box-shadow:0 12px 26px rgba(94,0,45,.22);animation:tvBtnBreathe 3.6s ease-in-out infinite}
 
 /* Ribbon version of the ticker: two crossing bands, full bleed (owner request 3:57) */
 .tv-ticker{left:0;right:0;top:70px;height:62px;background:none;border:0;border-radius:0;box-shadow:none;overflow:visible}
@@ -1187,7 +1187,7 @@
 .page-shipping-bar .free-shipping-track{flex:1 1 100%;max-width:none;order:3;height:12px;margin-top:2px}
 .page-shipping-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:#5e002d;color:#faf6f2;font-size:12px;font-weight:700;white-space:nowrap}
 .page-shipping-bar.is-free .page-shipping-badge{background:#1b7a43}
-@media(max-width:720px){.page-shipping-bar{top:56px;padding:9px 0}.page-shipping-inner{gap:8px}.page-shipping-bar .free-shipping-text{font-size:12.5px;flex:1 1 100%;text-align:center}.page-shipping-bar .free-shipping-track{flex:1 1 100%;max-width:none;height:10px}.page-shipping-badge{display:none}}
+@media(max-width:720px){.page-shipping-bar{top:56px;padding:9px 0}.page-shipping-inner{gap:8px}.page-shipping-bar .free-shipping-text{font-size:12.5px;flex:1 1 100%;text-align:center;animation:tvBarNudge 3.4s ease-in-out infinite}.page-shipping-bar .free-shipping-track{flex:1 1 100%;max-width:none;height:10px}.page-shipping-badge{display:none}}
 @media(max-width:480px){.free-shipping-box{padding:12px 18px}.free-shipping-text{font-size:13px}}
 
 @keyframes tvSpeedStripes{from{background-position:0 0,0 0}to{background-position:22.6px 0,0 0}}
@@ -1225,7 +1225,6 @@
 .coupon-msg.ok{color:#1b7a43}
 .saving-box{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:12px 14px;background:#e6f7ec;border:2px solid #1b7a43;border-radius:16px;color:#14693a;position:relative;overflow:hidden;animation:tvPop .45s cubic-bezier(.2,.8,.2,1) both}
 .saving-box[hidden]{display:none!important}
-.saving-box:after{content:"";position:absolute;top:0;bottom:0;left:0;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.7),transparent);transform:translateX(-130%);animation:tvSheen 4.2s ease-in-out 1s infinite;pointer-events:none}
 .saving-ico{flex:none;width:30px;height:30px;border-radius:50%;background:#1b7a43;color:#fff;display:grid;place-items:center;font-size:17px;font-weight:800;animation:tvGlowGreen 2.8s ease-in-out infinite}
 .saving-lines{display:grid;gap:2px}
 .saving-line{font:800 19px/1.5 Cairo,system-ui,sans-serif;color:#14693a}
@@ -1237,6 +1236,9 @@
    Only opacity / transform / shadow / colour: nothing here changes the layout. */
 @keyframes tvPop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
 @keyframes tvSheen{0%{transform:translateX(-130%)}45%,100%{transform:translateX(330%)}}
+@keyframes tvBtnBreathe{0%,100%{transform:scale(1);box-shadow:0 12px 26px rgba(94,0,45,.22)}50%{transform:scale(1.04);box-shadow:0 16px 32px rgba(94,0,45,.32)}}
+@keyframes tvBarNudge{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+@keyframes tvBadgePulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(184,154,104,0)}50%{transform:scale(1.045);box-shadow:0 0 0 6px rgba(184,154,104,.22)}}
 @keyframes tvGlowGold{0%,100%{box-shadow:0 0 0 0 rgba(184,154,104,0)}50%{box-shadow:0 0 0 5px rgba(184,154,104,.28)}}
 @keyframes tvGlowGreen{0%,100%{box-shadow:0 0 0 0 rgba(27,122,67,0)}50%{box-shadow:0 0 0 6px rgba(27,122,67,.25)}}
 @keyframes tvFlash{from{background:rgba(184,154,104,.35)}to{background:rgba(184,154,104,0)}}
@@ -1245,15 +1247,14 @@
 .coupon-box:focus-within{animation:none;box-shadow:0 0 0 3px rgba(184,154,104,.4)}
 .free-shipping-box{position:relative;overflow:hidden}
 .free-shipping-box:after{content:"";position:absolute;top:0;bottom:0;left:0;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.6),transparent);transform:translateX(-130%);animation:tvSheen 4.6s ease-in-out infinite;pointer-events:none}
-.free-shipping-text strong{background:linear-gradient(90deg,#5e002d 0%,#b89a68 45%,#5e002d 90%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:tvTextShine 3.4s linear infinite}
+.free-shipping-box .free-shipping-text,.free-shipping-box .free-shipping-track{position:relative;z-index:2}
 .free-shipping-box.is-free .free-shipping-text strong,.page-shipping-bar.is-free .free-shipping-text strong{background:none;-webkit-text-fill-color:currentColor;animation:none}
-.page-shipping-badge{animation:tvGlowGold 3.2s ease-in-out infinite}
+.page-shipping-badge{animation:tvBadgePulse 3.4s ease-in-out infinite}
 .page-shipping-bar.is-free .page-shipping-badge{animation:none}
 /* welcome message */
 .tvw-overlay{position:fixed;inset:0;z-index:5000;display:grid;place-items:center;padding:20px;background:rgba(94,0,45,.38);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);opacity:0;transition:opacity .3s ease}
 .tvw-overlay.on{opacity:1}
 .tvw-card{position:relative;overflow:hidden;width:min(390px,100%);max-height:92vh;overflow-y:auto;box-sizing:border-box;text-align:center;padding:44px 26px 28px;border-radius:26px;border:1.5px solid #b89a68;background:linear-gradient(180deg,#fffdf9 0%,#faf6f2 55%,#f3e1df 100%);color:#5e002d;box-shadow:0 24px 60px rgba(94,0,45,.22),inset 0 0 0 5px #fffdf9,inset 0 0 0 6px rgba(184,154,104,.45);animation:tvPop .55s cubic-bezier(.2,.8,.2,1) both;font-family:Cairo,system-ui,sans-serif}
-.tvw-card:before{content:"";position:absolute;top:0;bottom:0;left:0;width:35%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.7),transparent);transform:translateX(-130%);animation:tvSheen 5s ease-in-out 1.2s infinite;pointer-events:none}
 .tvw-card:focus{outline:none}
 .tvw-title{margin:0 0 12px;font:800 25px/1.5 "Playfair Display",Cairo,system-ui,sans-serif;color:#5e002d}
 .tvw-title:after{content:"";display:block;width:46px;height:2px;margin:10px auto 0;background:#b89a68;border-radius:2px}
@@ -1275,13 +1276,12 @@
 .tvw-code span{display:block;font:700 12px/1.6 Cairo,system-ui,sans-serif;color:#7d5f6d}
 .tvw-cta{display:block;width:100%;border:0;cursor:pointer;border-radius:999px;padding:13px 18px;background:#9c776e;color:#fff;font:700 16px Cairo,system-ui,sans-serif}
 .tvw-close{position:absolute;top:12px;left:12px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(184,154,104,.7);background:#fffdf9;color:#5e002d;font:400 22px/1 Arial,sans-serif;cursor:pointer;display:grid;place-items:center;z-index:2}
-@media(prefers-reduced-motion:reduce){.coupon-box,.saving-box,.saving-box:after,.saving-ico,.ship-row,.free-shipping-box:after,.free-shipping-text strong,.page-shipping-badge,.tvw-card,.tvw-card:before,.tvw-code{animation:none!important}.tvw-overlay{transition:none}.free-shipping-text strong{-webkit-text-fill-color:currentColor;background:none}}
+@media(prefers-reduced-motion:reduce){.coupon-box,.saving-box,.saving-box:after,.saving-ico,.ship-row,.free-shipping-box:after,.free-shipping-text strong,.page-shipping-badge,.page-shipping-bar .free-shipping-text,.empty-cart-btn,.tvw-card,.tvw-card:before,.tvw-code{animation:none!important}.tvw-overlay{transition:none}.free-shipping-text strong{-webkit-text-fill-color:currentColor;background:none}}
 </style>
 
 <style id="tv-ship-shine">
 @keyframes tvShipSweep{0%{transform:translateX(-130%) skewX(-12deg)}45%{transform:translateX(130%) skewX(-12deg)}100%{transform:translateX(130%) skewX(-12deg)}}
 .free-shipping-text{position:relative;overflow:hidden}
-.free-shipping-text::after{content:"";position:absolute;top:-40%;bottom:-40%;left:0;width:42%;pointer-events:none;background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.7) 38%,#ffffff 50%,rgba(255,255,255,.7) 62%,rgba(255,255,255,0) 100%);transform:translateX(-130%) skewX(-12deg);animation:tvShipSweep 2.4s ease-in-out infinite}
 .free-shipping-text strong{position:relative;z-index:1}
 @media (prefers-reduced-motion:reduce){.free-shipping-text::after{animation:none!important;opacity:0}}
 </style>
@@ -1417,7 +1417,11 @@
 <style>
 .receipt-req{color:#b3261e;font-weight:700}
 .receipt-box{display:grid;gap:6px;margin:0 0 4px}
-.receipt-pick{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;padding:11px 14px;border:1px dashed rgba(94,0,45,.35);border-radius:10px;background:#fffdf9;color:#5e002d;font:inherit;font-weight:700;cursor:pointer}
+.receipt-pick{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;width:100%;max-width:230px;aspect-ratio:1/1;margin:0 auto;box-sizing:border-box;padding:16px 14px;border:2px dashed rgba(94,0,45,.30);border-radius:22px;background:#fffdf9;color:#5e002d;font:inherit;font-weight:700;cursor:pointer;text-align:center;transition:border-color .2s,background .2s}
+.receipt-pick:hover,.receipt-pick:focus-visible{border-color:rgba(94,0,45,.55);background:#fff}
+.receipt-logo{display:block;line-height:0}
+.receipt-logo svg{width:118px;height:auto;display:block}
+.receipt-up{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:#7d5f6d;line-height:1.3}
 .receipt-pick.ready{border-style:solid;border-color:rgba(47,122,61,.45);color:#2f7a3d;background:#f4faf5}
 .receipt-pick:disabled{opacity:.6;cursor:default}
 .receipt-box.receipt-error .receipt-pick{border-color:#b3261e;background:#fdecec}
@@ -1455,7 +1459,7 @@
     <label for="receiptInput">صورة إيصال إنستاباي <span class="receipt-req">*</span></label>
     <div class="receipt-box" id="receiptBox">
       <input id="receiptInput" type="file" accept="image/*" hidden>
-      <button type="button" class="receipt-pick" id="receiptPick"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span id="receiptPickLabel">ارفع صورة الإيصال</span></button>
+      <button type="button" class="receipt-pick" id="receiptPick"><span class="receipt-logo" aria-hidden="true"><svg viewBox="0 0 132 44" role="img" aria-label="InstaPay" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="ipGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7b3fb5"/><stop offset="1" stop-color="#3b1e6e"/></linearGradient></defs><rect x="0" y="0" width="132" height="44" rx="12" fill="url(#ipGrad)"/><text x="66" y="29" text-anchor="middle" font-family="Cairo,system-ui,sans-serif" font-size="19" font-weight="800" fill="#ffffff">instaPay</text></svg></span><span class="receipt-up"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span id="receiptPickLabel">ارفع صورة الإيصال</span></span></button>
       <div class="receipt-msg" id="receiptMsg" role="status" hidden></div>
     </div>
     <div class="trust-check" id="paymentAcknowledgement"><label><input id="cashOnDelivery" type="checkbox"> <span id="paymentConfirmationText">أؤكد أنني قرأت التعليمات، وأن صورة الإيصال التي رفعتها هي صورة تحويل إنستاباي الحقيقي</span></label></div>
@@ -2030,7 +2034,7 @@ try {
     const pct = hasDisc ? Math.round(((p.originalPrice - p.price) / p.originalPrice) * 100) : 0;
     const priceTxt = noPrice ? '\u0627\u0644\u0633\u0639\u0631 \u064a\u064f\u0636\u0627\u0641 \u0644\u0627\u062d\u0642\u064b\u0627' : fmtNum(p.price) + ' \u062c.\u0645';
     const oldTxt = hasDisc ? fmtNum(p.originalPrice) + ' \u062c.\u0645' : '';
-    return `<article class="product app-card reveal" data-category="${escapeValue(p.categoryKey)}" onclick="openProduct('${escapeValue(id)}')"><div class="product-img ${escapeValue(p.image)}"${p.imageUrl ? ` style="background-image:url('${escapeValue(p.imageUrl)}')"` : ''}>${best ? '<span class="badge-best" aria-label="الأكثر مبيعاً"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 2.2l2.9 6.5 7.1.7-5.3 4.8 1.5 7L12 17.3 5.8 21.2l1.5-7L2 9.4l7.1-.7z" fill="#b89a68" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round"/></svg></span>' : ''}${hasDisc ? `<span class="app-disc">\u062e\u0635\u0645 ${pct}%</span>` : ''}</div><div class="app-card-body"><h3 class="app-name">${escapeValue(p.name)}</h3><div class="app-price-row"><div class="app-prices"><span class="app-price">${escapeValue(priceTxt)}</span><s class="app-old">${escapeValue(oldTxt)}</s></div><button class="app-add" type="button" aria-label="\u0625\u0636\u0627\u0641\u0629 \u0625\u0644\u0649 \u0639\u0631\u0628\u0629 \u0627\u0644\u062a\u0633\u0648\u0642" onclick="event.stopPropagation(); addToCart('${escapeValue(id)}'); if (window.teves_toast) teves_toast('\u0623\u064f\u0636\u064a\u0641\u062a \u0625\u0644\u0649 \u0639\u0631\u0628\u0629 \u0627\u0644\u062a\u0633\u0648\u0642', {label:'\u0627\u0636\u063a\u0637\u064a \u0644\u0639\u0631\u0636 \u0627\u0644\u0633\u0644\u0629', fn:function(){ if (window.toggleCart) window.toggleCart(true); }});">${ADD_SVG}</button></div></div></article>`;
+    return `<article class="product app-card reveal" data-category="${escapeValue(p.categoryKey)}" onclick="openProduct('${escapeValue(id)}')"><div class="product-img ${escapeValue(p.image)}"${p.imageUrl ? ` style="background-image:url('${escapeValue(p.imageUrl)}')"` : ''}>${best ? '<span class="badge-best" aria-label="الأكثر مبيعاً"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 2.2l2.9 6.5 7.1.7-5.3 4.8 1.5 7L12 17.3 5.8 21.2l1.5-7L2 9.4l7.1-.7z" fill="#b89a68" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round"/></svg></span>' : ''}</div><div class="app-card-body"><h3 class="app-name">${escapeValue(p.name)}</h3><div class="app-price-row"><div class="app-prices"><span class="app-price">${escapeValue(priceTxt)}</span><s class="app-old">${escapeValue(oldTxt)}</s></div>${hasDisc ? `<span class="app-disc">\u062e\u0635\u0645 ${pct}%</span>` : ''}<button class="app-add" type="button" aria-label="\u0625\u0636\u0627\u0641\u0629 \u0625\u0644\u0649 \u0639\u0631\u0628\u0629 \u0627\u0644\u062a\u0633\u0648\u0642" onclick="event.stopPropagation(); addToCart('${escapeValue(id)}'); if (window.teves_toast) teves_toast('\u0623\u064f\u0636\u064a\u0641\u062a \u0625\u0644\u0649 \u0639\u0631\u0628\u0629 \u0627\u0644\u062a\u0633\u0648\u0642', {label:'\u0627\u0636\u063a\u0637\u064a \u0644\u0639\u0631\u0636 \u0627\u0644\u0633\u0644\u0629', fn:function(){ if (window.toggleCart) window.toggleCart(true); }});">${ADD_SVG}</button></div></div></article>`;
   }
 
   function renderBest(entries) {
@@ -3243,6 +3247,7 @@ document.querySelectorAll('a.hero-cta[href="#bestSellers"]').forEach(function(a)
           hint = el('div', 'tvw-hint', 'خربش واحصل على كوبون خصم');
           w.appendChild(cv); w.appendChild(hint);
           ctx.globalCompositeOperation = 'destination-out';
+          ctx.strokeStyle = '#000'; /* لازم لون معتم: في وضع المسح بيتحسب شفافية اللون بس */
           let drawing = false, last = null, timer = 0, raf = 0, queue = [];
           const pos = (e) => { const r = cv.getBoundingClientRect(); const k = r.width ? W / r.width : 1; return { x: (e.clientX - r.left) * k, y: (e.clientY - r.top) * k }; };
           ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -3269,20 +3274,20 @@ document.querySelectorAll('a.hero-cta[href="#bestSellers"]').forEach(function(a)
             if (len < 1) {
               for (let i = 0; i < 3; i++) {
                 const ang = Math.random() * 6.2832, l = rnd(2, 6);
-                scratchLine(a.x, a.y, a.x + Math.cos(ang) * l, a.y + Math.sin(ang) * l, rnd(0.7, 1.3), rnd(-1.5, 1.5), rnd(0.5, 0.85));
+                scratchLine(a.x, a.y, a.x + Math.cos(ang) * l, a.y + Math.sin(ang) * l, rnd(1.8, 3.0), rnd(-1.5, 1.5), rnd(0.5, 0.85));
               }
               return;
             }
-            const n = 4 + Math.round(Math.random() * 3);
+            const n = 6 + Math.round(Math.random() * 3);
             for (let i = 0; i < n; i++) {
-              scratchLine(a.x, a.y, b.x, b.y, rnd(1.0, 2.3), rnd(-5, 5), rnd(0.7, 1));
+              scratchLine(a.x, a.y, b.x, b.y, rnd(2.4, 4.4), rnd(-6, 6), rnd(0.8, 1));
             }
             if (Math.random() < 0.45) {
               const t = Math.random();
               const cx = a.x + dx * t, cy = a.y + dy * t;
               const ang = Math.atan2(dy, dx) + rnd(-0.75, 0.75);
               const l = rnd(3, 10);
-              scratchLine(cx, cy, cx + Math.cos(ang) * l, cy + Math.sin(ang) * l, rnd(0.6, 1.2), rnd(-2, 2), rnd(0.4, 0.8));
+              scratchLine(cx, cy, cx + Math.cos(ang) * l, cy + Math.sin(ang) * l, rnd(1.6, 2.8), rnd(-2, 2), rnd(0.4, 0.8));
             }
           }
           function loop() {
@@ -3304,7 +3309,7 @@ document.querySelectorAll('a.hero-cta[href="#bestSellers"]').forEach(function(a)
               const px = ctx.getImageData(0, 0, cv.width, cv.height).data;
               let clear = 0, total = 0;
               for (let i = 3; i < px.length; i += 16) { total++; if (px[i] < 128) clear++; }
-              if (total && clear / total >= 0.32) reveal();
+              if (total && clear / total >= 0.42) reveal();
             } catch (err) { reveal(); }
           }
           cv.addEventListener('pointerdown', (e) => {
