@@ -1848,6 +1848,7 @@
         goBtn.textContent = 'اضف منتجات للعربة';
         holder.appendChild(goBtn);
       updateProgressBars(0);
+      try { if (window.teves_syncCouponLock) window.teves_syncCouponLock(); } catch (e) {}
       return;
     }
     cart.forEach(line => {
@@ -1890,6 +1891,7 @@
     goBtn.textContent = 'ضيفي منتجات كمان';
     holder.appendChild(goBtn);
     updateProgressBars(getCartSubtotal());
+    try { if (window.teves_syncCouponLock) window.teves_syncCouponLock(); } catch (e) {}
   }
   function updatePaymentInstruction() {
     const isInstapay = document.getElementById('paymentMethod')?.value === 'instapay';
@@ -2468,7 +2470,7 @@ try {
     const dr = $('cartDrawer');
     if (!dr || !window.MutationObserver) return;
     let was = false;
-    new MutationObserver(() => { const now = dr.classList.contains('open'); if (now && !was) fetchShipping(); was = now; }).observe(dr, { attributes: true, attributeFilter: ['class'] });
+    new MutationObserver(() => { const now = dr.classList.contains('open'); if (now && !was) { fetchShipping(); try { if (window.teves_syncCouponLock) window.teves_syncCouponLock(); } catch (e) {} } was = now; }).observe(dr, { attributes: true, attributeFilter: ['class'] });
   })();
   function renderSavings(entries) {
     const box = $('savingBox'), lines = $('savingLines');
@@ -2506,6 +2508,7 @@ try {
     $('cartTotal').textContent = (sub > 0 ? sub - d + charged : 0) + ' جنيه';
     if (couponInput) couponInput.disabled = !!coupon;
     if (couponBtn) { couponBtn.textContent = coupon ? 'إزالة' : 'تطبيق'; couponBtn.classList.toggle('remove', !!coupon); }
+    syncCouponLock();
   }
   window.teves_afterTotals = (subtotal) => { lastSub = Number(subtotal) || 0; renderCoupon(); };
   function removeCoupon(silent) {
@@ -2516,21 +2519,41 @@ try {
   }
   async function applyCoupon() {
     if (couponBusy || coupon) return;
+    const lockReason = couponLockedNow();
+    if (lockReason) return couponSay(couponLockText(lockReason));
     const code = couponNorm(couponInput.value);
     couponInput.value = code;
     if (!code) return couponSay('اكتب كود الخصم أولًا');
     if (DEMO) return couponSay('الكود غير صحيح أو غير مفعّل');
     couponBusy = true; couponBtn.disabled = true; couponSay('');
     try {
-      const r = await fetch(BASE + '/rest/v1/rpc/check_coupon', {
+      // الكوبون بيتحجز على رقم الموبايل في نفس لحظة التطبيق (claim_coupon)
+      let r = await fetch(BASE + '/rest/v1/rpc/claim_coupon', {
         method: 'POST',
         headers: { apikey: KEY, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ p_code: code })
+        body: JSON.stringify({ p_code: code, p_phone: couponFieldValue('customerPhone'), p_session: COUPON_SID })
       });
-      if (!r.ok) throw new Error('status ' + r.status);
-      const info = await r.json();
+      let info = null;
+      if (r.status === 404) {
+        // دالة الحجز لسه مش متعملة في قاعدة البيانات: نكمل بالفحص القديم لحد ما تتشغل
+        r = await fetch(BASE + '/rest/v1/rpc/check_coupon', {
+          method: 'POST',
+          headers: { apikey: KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ p_code: code })
+        });
+        if (!r.ok) throw new Error('status ' + r.status);
+        const legacy = await r.json();
+        info = (legacy && legacy.kind) ? { ok: true, kind: legacy.kind, value: legacy.value } : null;
+      } else if (!r.ok) {
+        throw new Error('status ' + r.status);
+      } else {
+        info = await r.json();
+      }
+      const reason = info && info.reason;
       const kind = info && info.kind, val = info && Number(info.value);
-      if (!info || (kind !== 'percent' && kind !== 'fixed') || !(val >= 1)) { couponSay('الكود غير صحيح أو غير مفعّل'); }
+      if (reason === 'used') { couponSay(COUPON_USED_MSG); }
+      else if (reason === 'phone') { couponSay(COUPON_LOCK_DATA); }
+      else if (!(info && info.ok === true && (kind === 'percent' || kind === 'fixed') && val >= 1)) { couponSay('الكود غير صحيح أو غير مفعّل'); }
       else { coupon = { code: code, kind: kind, value: val }; couponSay('تم تطبيق كود الخصم: ' + (kind === 'fixed' ? val + ' جنيه' : val + '%'), true); renderCoupon(); }
     } catch (e) {
       couponSay('تعذر التحقق من الكود، حاول مرة أخرى');
@@ -2543,6 +2566,56 @@ try {
     couponInput.addEventListener('input', () => couponSay(''));
     couponInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); applyCoupon(); } });
   }
+
+  // ---------- coupon lock: no products in the cart, or delivery data still missing ----------
+  const COUPON_LOCK_EMPTY = 'ضيفي منتجات للعربة أولا';
+  const COUPON_LOCK_DATA = 'كمّلي بياناتك أولا وبعدها استخدمي كود الخصم';
+  const COUPON_USED_MSG = 'لقد استخدمت هذا الكوبون من قبل';
+  // رقم الزيارة: ثابت في نفس التاب حتى بعد إعادة تحميل الصفحة، عشان إزالة الكوبون وإعادة تطبيقه يشتغلوا
+  const COUPON_SID = (function () {
+    try {
+      let s = sessionStorage.getItem('teves_sid');
+      if (!s) { s = 'S' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); sessionStorage.setItem('teves_sid', s); }
+      return s;
+    } catch (e) { return 'M' + Math.random().toString(36).slice(2, 12); }
+  })();
+  function couponFieldValue(id) { const el = $(id); return el ? String(el.value || '').trim() : ''; }
+  function couponLockedNow() {
+    const lines = window.teves_getCart ? window.teves_getCart() : [];
+    if (!lines || !lines.length) return 'empty';
+    if (!couponFieldValue('customerName') || !couponFieldValue('customerPhone') || !couponFieldValue('customerAddress')) return 'data';
+    return null;
+  }
+  function couponLockText(reason) { return reason === 'empty' ? COUPON_LOCK_EMPTY : COUPON_LOCK_DATA; }
+  function syncCouponLock() {
+    if (!couponInput) return;
+    const reason = coupon ? null : couponLockedNow();
+    const locked = !!reason;
+    if (couponInput.readOnly !== locked) couponInput.readOnly = locked;
+    couponInput.setAttribute('aria-readonly', locked ? 'true' : 'false');
+    if (couponBtn) couponBtn.setAttribute('aria-disabled', locked ? 'true' : 'false');
+    if (couponMsg && !couponMsg.hidden) {
+      const shown = couponMsg.textContent;
+      if ((shown === COUPON_LOCK_EMPTY || shown === COUPON_LOCK_DATA) && shown !== (reason ? couponLockText(reason) : '')) couponSay('');
+    }
+  }
+  function couponShowLock() {
+    if (coupon) return false;
+    const reason = couponLockedNow();
+    if (!reason) return false;
+    couponSay(couponLockText(reason));
+    return true;
+  }
+  window.teves_syncCouponLock = syncCouponLock;
+  if (couponInput) {
+    ['focus', 'click'].forEach((ev) => couponInput.addEventListener(ev, () => { couponShowLock(); }));
+    couponInput.addEventListener('input', () => { const r = couponLockedNow(); if (r) { couponInput.value = ''; couponSay(couponLockText(r)); } });
+  }
+  ['customerName', 'customerPhone', 'customerAddress'].forEach((id) => {
+    const el = $(id);
+    if (el) { el.addEventListener('input', () => syncCouponLock()); el.addEventListener('change', () => syncCouponLock()); }
+  });
+  syncCouponLock();
 
   function fingerprint(items, name, phone, address) {
     return JSON.stringify([items, name, phone, address, couponCode()]);
