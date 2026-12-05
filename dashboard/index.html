@@ -1756,6 +1756,13 @@ dialog::backdrop{background:rgba(94,0,45,.38);-webkit-backdrop-filter:blur(4px);
 button.view-tab{border-radius:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .table-wrapper table{table-layout:fixed;width:100%;min-width:880px}
+/* جدول المنتجات: كل سطر لوحده، والنص الطويل يتقص بنقط بدل ما يدخل في العمود اللي جنبه */
+.table-wrapper td{overflow:hidden}
+.table-prod-info{min-width:0;max-width:100%}
+.table-prod-txt{min-width:0;flex:1 1 auto}
+.prod-name{font-weight:700;color:var(--bean);line-height:1.4;word-break:break-word}
+.prod-desc{margin-top:4px;font-size:12px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag-one{display:inline-block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
 .vis-cell{text-align:center}
 .vis-cell .switch-wrap{justify-content:center;width:100%}
 .vis-cell .vis-label{display:inline-block;min-width:34px;text-align:start}
@@ -1811,6 +1818,50 @@ button.view-tab{border-radius:0}
 }
 /* جدول الطلبات: حالة الطلب في سطر تحت الكود */
 .ord-code-txt{display:block;text-align:right;line-height:1.4}
+/* جدول المنتجات على الموبايل: أعمدة ضيقة، والوصف سطر تحت الاسم، ومفيش نص داخل في نص */
+@media(max-width:700px){
+  .table-wrapper table{min-width:650px}
+  .table-wrapper th{padding:10px 8px;font-size:11.5px}
+  .table-wrapper td{padding:10px 8px;font-size:12.5px}
+  .table-wrapper thead th:nth-child(1){width:26px!important}
+  .table-wrapper thead th:nth-child(2){width:28px!important}
+  .table-wrapper thead th:nth-child(3){width:auto!important;min-width:0!important}
+  .table-wrapper thead th:nth-child(4){width:82px!important}
+  .table-wrapper thead th:nth-child(5){width:84px!important}
+  .table-wrapper thead th:nth-child(6){width:66px!important}
+  .table-wrapper thead th:nth-child(7){width:64px!important}
+  .table-wrapper thead th:nth-child(8){width:54px!important}
+  .table-wrapper thead th:nth-child(9){width:78px!important}
+  .table-prod-info{gap:8px}
+  .table-thumb{width:34px;height:34px;border-radius:8px;font-size:10px}
+  .prod-name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;min-height:2.8em}
+  .prod-desc{font-size:11.5px}
+  .vis-cell .switch-wrap{gap:4px}
+}
+/* جدول الطلبات على الموبايل: كارت لكل طلب بدل صف الجدول، والتفاصيل تحت الطلب */
+@media(max-width:700px){
+  .ord-table{display:block;background:transparent;box-shadow:none;border-radius:0}
+  .ord-table thead{display:none}
+  .ord-table tbody{display:block}
+  .ord-table tr.ord-row{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"code rcpt" "name rcpt" "phone rcpt";gap:4px 12px;align-items:start;padding:12px;margin:0 0 10px;background:#fff;border:1px solid var(--line);border-radius:14px}
+  .ord-table tr.ord-row td{display:block;padding:0;border:0;height:auto}
+  .ord-table tr.ord-row td:nth-child(1){grid-area:code}
+  .ord-table tr.ord-row td:nth-child(2){grid-area:name}
+  .ord-table tr.ord-row td:nth-child(3){grid-area:phone}
+  .ord-table tr.ord-row td.ord-rcpt{grid-area:rcpt;width:auto;text-align:center}
+  .ord-table td.ord-rcpt img{width:56px;height:56px}
+  .ord-table tr.ord-row td:nth-child(2),.ord-table tr.ord-row td:nth-child(3){font-size:13.5px;line-height:1.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ord-table tr.ord-row td:nth-child(2)::before{content:"اسم العميل: ";color:var(--muted);font-weight:700;font-size:12px}
+  .ord-table tr.ord-row td:nth-child(3)::before{content:"الهاتف: ";color:var(--muted);font-weight:700;font-size:12px}
+  .ord-table tr.ord-row .ord-st{display:block;width:max-content;margin-top:6px;font-size:11.5px;padding:3px 10px}
+  .ord-table tr.ord-row.sel{border-radius:14px 14px 0 0;border-bottom-color:transparent;margin-bottom:0}
+  .ord-table tr.ord-open{display:block;margin:0 0 10px}
+  .ord-table tr.ord-open>td{display:block;padding:0;border:0;height:auto;background:transparent}
+  .ord-open .ord-detail-wrap{display:block;padding:0 12px 12px;background:#fff;border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px}
+  .ord-open .ord-details{padding:12px;margin-top:2px}
+  .ord-open .ord-detail-rcpt{width:100%;max-width:none;margin-top:12px}
+  .ord-open .ord-detail-rcpt img{max-height:360px}
+}
 </style>
 </head>
 <body>
@@ -2965,11 +3016,11 @@ window.TEVES_DEMO = (function () {
               <td><input type="checkbox" class="row-check" ${isSel ? 'checked' : ''}></td>
               <td><div class="table-prod-info">
                 <div class="table-thumb">${thumbHtml(p)}</div>
-                <div>
-                  <div style="font-weight:700; color:var(--bean);">${esc(p.name)}</div>
-                  <div class="muted" style="font-size:12px; max-width:220px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(p.description || '—')}</div>
+                <div class="table-prod-txt">
+                  <div class="prod-name">${esc(p.name)}</div>
+                  <div class="prod-desc muted">${esc(p.description || '—')}</div>
                 </div></div></td>
-              <td><span class="tag">${esc(getCategoryName(p.category))}</span></td>
+              <td><span class="tag tag-one">${esc(getCategoryName(p.category))}</span></td>
               <td>
                 <span class="price" style="font-size:15px;">${esc(fmtMoney(p.price))}</span>
                 ${disc ? `<div class="old-price">${esc(fmtMoney(p.original_price))}</div>` : ''}
