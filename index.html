@@ -1180,7 +1180,7 @@
 .page-shipping-bar{position:sticky;top:68px;z-index:40;padding:10px 0;background:rgba(255,253,249,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid rgba(184,154,104,.32);border-bottom:1px solid rgba(184,154,104,.45);box-shadow:0 8px 24px rgba(94,0,45,.08)}
 .page-shipping-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;cursor:pointer}
 .page-shipping-bar .free-shipping-text{margin:0;text-align:start;font-size:14px;flex:1 1 240px}
-.page-shipping-bar .free-shipping-track{flex:1 1 260px;max-width:460px;height:12px}
+.page-shipping-bar .free-shipping-track{flex:1 1 100%;max-width:none;order:3;height:12px;margin-top:2px}
 .page-shipping-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:#5e002d;color:#faf6f2;font-size:12px;font-weight:700;white-space:nowrap}
 .page-shipping-bar.is-free .page-shipping-badge{background:#1b7a43}
 @media(max-width:720px){.page-shipping-bar{top:56px;padding:9px 0}.page-shipping-inner{gap:8px}.page-shipping-bar .free-shipping-text{font-size:12.5px;flex:1 1 100%;text-align:center}.page-shipping-bar .free-shipping-track{flex:1 1 100%;max-width:none;height:10px}.page-shipping-badge{display:none}}
@@ -1191,11 +1191,8 @@
 @keyframes tvTrackShimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
 
 @keyframes tevesBtnNudge{
-  0%,72%,100%{transform:translateY(0) scale(1) rotate(0deg);box-shadow:0 6px 16px rgba(94,0,45,.16)}
-  77%{transform:translateY(-2px) scale(1.03) rotate(-1.2deg);box-shadow:0 10px 24px rgba(184,154,104,.45)}
-  82%{transform:translateY(-2px) scale(1.03) rotate(1.2deg);box-shadow:0 10px 24px rgba(184,154,104,.45)}
-  87%{transform:translateY(-1px) scale(1.02) rotate(-.7deg)}
-  92%{transform:translateY(0) scale(1.01) rotate(.5deg)}
+  0%,100%{transform:translateY(0) scale(1);box-shadow:0 5px 14px rgba(94,0,45,.18)}
+  50%{transform:translateY(-2px) scale(1.015);box-shadow:0 11px 24px rgba(94,0,45,.26)}
 }
 @keyframes tevesIconNudge{
   0%,74%,100%{transform:scale(1) rotate(0deg)}
@@ -1204,8 +1201,8 @@
   89%{transform:scale(1.07) rotate(-4deg)}
   94%{transform:scale(1) rotate(0deg)}
 }
-.modal-add-btn{animation:tevesBtnNudge 3.6s ease-in-out infinite}
-.order-confirm-btn:not(:disabled){animation:tevesBtnNudge 3.6s ease-in-out infinite}
+.modal-add-btn{animation:tevesBtnNudge 2.8s ease-in-out infinite}
+.order-confirm-btn:not(:disabled){animation:tevesBtnNudge 2.8s ease-in-out infinite}
 .app-add{animation:tevesIconNudge 3.8s ease-in-out infinite}
 .modal-add-btn:hover,.order-confirm-btn:hover,.app-add:hover{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.free-shipping-fill,.free-shipping-fill:after,.free-shipping-track:before{transition:none;animation:none!important}.modal-add-btn,.order-confirm-btn,.app-add{animation:none!important}}
@@ -1259,6 +1256,7 @@
 .tvw-body{margin:0 0 16px;font:600 15.5px/1.95 Cairo,system-ui,sans-serif;color:#5e002d;white-space:pre-line}
 
 .tvw-scratch{position:relative;width:100%;max-width:280px;height:88px;margin:0 auto 34px}
+.tvw-card.no-body .tvw-scratch{margin-top:12px}
 .tvw-code{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;box-sizing:border-box;margin:0;cursor:pointer;background:#fff;color:#5e002d;border:2px dashed #b89a68;border-radius:16px;padding:0 14px;font-family:Cairo,system-ui,sans-serif}
 .tvw-done .tvw-code{animation:tvGlowGold 3.2s ease-in-out infinite}
 .tvw-wait .tvw-code{pointer-events:none;cursor:default}
@@ -1275,14 +1273,13 @@
 .tvw-close{position:absolute;top:12px;left:12px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(184,154,104,.7);background:#fffdf9;color:#5e002d;font:400 22px/1 Arial,sans-serif;cursor:pointer;display:grid;place-items:center;z-index:2}
 @media(prefers-reduced-motion:reduce){.coupon-box,.saving-box,.saving-box:after,.saving-ico,.ship-row,.free-shipping-box:after,.free-shipping-text strong,.page-shipping-badge,.tvw-card,.tvw-card:before,.tvw-code{animation:none!important}.tvw-overlay{transition:none}.free-shipping-text strong{-webkit-text-fill-color:currentColor;background:none}}
 </style>
+
 <style id="tv-ship-shine">
 @keyframes tvShipSweep{0%{transform:translateX(-130%) skewX(-12deg)}45%{transform:translateX(130%) skewX(-12deg)}100%{transform:translateX(130%) skewX(-12deg)}}
-@keyframes tvShipGlow{0%,100%{text-shadow:0 0 0 rgba(255,255,255,0)}50%{text-shadow:0 0 10px rgba(255,255,255,.85)}}
-.free-shipping-text{position:relative;overflow:hidden;animation:tvShipGlow 2.4s ease-in-out infinite}
-.free-shipping-text::after{content:"";position:absolute;top:-40%;bottom:-40%;left:0;width:42%;pointer-events:none;background:linear-gradient(100deg,rgba(255,246,222,0) 0%,rgba(255,246,222,.85) 38%,#fff 50%,rgba(255,246,222,.85) 62%,rgba(255,246,222,0) 100%);transform:translateX(-130%) skewX(-12deg);animation:tvShipSweep 2.4s ease-in-out infinite;filter:blur(.3px);opacity:.98}
+.free-shipping-text{position:relative;overflow:hidden}
+.free-shipping-text::after{content:"";position:absolute;top:-40%;bottom:-40%;left:0;width:42%;pointer-events:none;background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.7) 38%,#ffffff 50%,rgba(255,255,255,.7) 62%,rgba(255,255,255,0) 100%);transform:translateX(-130%) skewX(-12deg);animation:tvShipSweep 2.4s ease-in-out infinite}
 .free-shipping-text strong{position:relative;z-index:1}
-.page-shipping-badge{animation:tvShipGlow 2.8s ease-in-out infinite}
-@media (prefers-reduced-motion:reduce){.free-shipping-text,.free-shipping-text::after,.page-shipping-badge{animation:none!important}.free-shipping-text::after{opacity:0}}
+@media (prefers-reduced-motion:reduce){.free-shipping-text::after{animation:none!important;opacity:0}}
 </style>
 </head>
 <body>
@@ -2136,7 +2133,12 @@ try {
     if (wa) c.whatsapp = wa;
     if (insta) c.instapay = insta;
     if ((wa || insta) && window.teves_setContacts) window.teves_setContacts(c);
-    if (s.ticker_enabled !== undefined || s.ticker_text !== undefined) { window.TEVES_TICKER = { enabled: s.ticker_enabled, text: s.ticker_text }; if (window.teves_setTicker) window.teves_setTicker(window.TEVES_TICKER); }
+    if (s.ticker_enabled !== undefined || s.ticker_text !== undefined || s.ticker_lines !== undefined) {
+      var tvLines;
+      if (typeof s.ticker_lines === 'string' && s.ticker_lines.trim()) { try { var tp = JSON.parse(s.ticker_lines); if (Array.isArray(tp)) tvLines = tp; } catch (e) { tvLines = undefined; } }
+      window.TEVES_TICKER = { enabled: s.ticker_enabled, text: s.ticker_text, lines: tvLines };
+      if (window.teves_setTicker) window.teves_setTicker(window.TEVES_TICKER);
+    }
     const links = { facebook_group_url: s.facebook_group_url, facebook_page_url: s.facebook_page_url, tiktok_url: s.tiktok_url };
     Object.keys(links).forEach((k) => {
       const v = links[k];
@@ -2882,19 +2884,29 @@ document.querySelectorAll('a.hero-cta[href="#bestSellers"]').forEach(function(a)
   var el = document.getElementById('tvTicker');
   if (!el) return;
   var tracks = el.querySelectorAll('.tv-track');
-  var state = { enabled: cfg.enabled !== false && cfg.enabled !== 'false', text: (typeof cfg.text === 'string' && cfg.text.trim()) ? cfg.text.trim() : DEFAULT_TEXT };
+  function one(t) { return String(t == null ? '' : t).replace(/\s+/g, ' ').trim().slice(0, 160); }
+  function normLines(lines, text) {
+    var out = [];
+    if (Array.isArray(lines)) lines.forEach(function (t) { var v = one(t); if (v) out.push(v); });
+    if (!out.length) { var t2 = one(text); if (t2) out.push(t2); }
+    return out;
+  }
+  var state = { enabled: cfg.enabled !== false && cfg.enabled !== 'false', explicit: cfg.lines !== undefined, lines: normLines(cfg.lines, cfg.text) };
+  if (!state.lines.length && !state.explicit) state.lines = [DEFAULT_TEXT];
   function item(text) { var s = document.createElement('span'); s.className = 'tv-item'; s.textContent = text; return s; }
   function build() {
-    if (!state.enabled) { el.hidden = true; return; }
-    var text = state.text;
+    if (!state.enabled || !state.lines.length) { el.hidden = true; return; }
+    var lines = state.lines;
     tracks.forEach(function (track) {
       track.replaceChildren();
-      var probe = item(text); track.appendChild(probe);
+      var probe = document.createElement('div'); probe.style.display = 'flex';
+      lines.forEach(function (t) { probe.appendChild(item(t)); });
+      track.appendChild(probe);
       var w = probe.getBoundingClientRect().width || 200;
       var bw = track.parentNode.clientWidth || el.clientWidth || 360;
       var n = Math.max(2, Math.ceil(bw / w) + 1);
       track.replaceChildren();
-      for (var h = 0; h < 2; h++) { var half = document.createElement('div'); half.style.display = 'flex'; if (h) half.className = 'tv-dup'; for (var i = 0; i < n; i++) half.appendChild(item(text)); track.appendChild(half); }
+      for (var h = 0; h < 2; h++) { var half = document.createElement('div'); half.style.display = 'flex'; if (h) half.className = 'tv-dup'; for (var i = 0; i < n; i++) { for (var j = 0; j < lines.length; j++) half.appendChild(item(lines[j])); } track.appendChild(half); }
       track.style.setProperty('--tv-dur', Math.max(8, (w * n) / 45) + 's');
     });
     el.hidden = false;
@@ -2902,7 +2914,8 @@ document.querySelectorAll('a.hero-cta[href="#bestSellers"]').forEach(function(a)
   window.teves_setTicker = function (c) {
     c = c || {};
     if (c.enabled !== undefined && c.enabled !== null) state.enabled = !(c.enabled === false || /^(false|0|off|no)$/i.test(String(c.enabled).trim()));
-    if (typeof c.text === 'string') { var t = c.text.replace(/\s+/g, ' ').trim().slice(0, 160); state.text = t || DEFAULT_TEXT; }
+    if (c.lines !== undefined) { state.explicit = true; state.lines = normLines(c.lines, null); }
+    else if (typeof c.text === 'string') { var t = one(c.text); state.lines = [t || DEFAULT_TEXT]; }
     build();
   };
   build();
@@ -3105,7 +3118,7 @@ document.querySelectorAll('a.hero-cta[href="#bestSellers"]').forEach(function(a)
         if (!r.ok) return;
         d = await r.json();
       } finally { if (t) clearTimeout(t); }
-      if (!d || !d.body) return;
+      if (!d || (!d.body && !d.code)) return;
       const v = String(d.version);
       if (get('sessionStorage', CLOSED) === v) return;
       if (d.frequency === 'once' && get('localStorage', SEEN) === v) return;
@@ -3119,7 +3132,8 @@ document.querySelectorAll('a.hero-cta[href="#bestSellers"]').forEach(function(a)
       const close = el('button', 'tvw-close', '×'); close.type = 'button'; close.setAttribute('aria-label', 'إغلاق');
       card.appendChild(close);
       if (d.title) { const h = el('h2', 'tvw-title', d.title); card.appendChild(h); card.setAttribute('aria-label', d.title); }
-      card.appendChild(el('p', 'tvw-body', d.body));
+      if (d.body && String(d.body).trim()) { card.appendChild(el('p', 'tvw-body', d.body)); }
+      else { card.classList.add('no-body'); }
       let code = null, wrap = null, revealed = true;
       if (d.code) {
         revealed = false;
@@ -3161,19 +3175,55 @@ document.querySelectorAll('a.hero-cta[href="#bestSellers"]').forEach(function(a)
           const g = ctx.createLinearGradient(0, 0, W, H);
           g.addColorStop(0, '#ead9ae'); g.addColorStop(0.35, '#b89a68'); g.addColorStop(0.65, '#dcc590'); g.addColorStop(1, '#a98a58');
           ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-          for (let i = 0; i < 140; i++) {
-            ctx.fillStyle = i % 2 ? 'rgba(255,255,255,.22)' : 'rgba(94,0,45,.07)';
-            ctx.fillRect(Math.random() * W, Math.random() * H, 1 + Math.random() * 2, 1 + Math.random() * 2);
+          const specks = Math.min(900, Math.round((W * H) / 26));
+          for (let i = 0; i < specks; i++) {
+            const a = Math.random();
+            ctx.fillStyle = a > 0.72 ? 'rgba(255,255,255,' + (0.10 + Math.random() * 0.34).toFixed(2) + ')'
+              : a > 0.40 ? 'rgba(94,0,45,' + (0.05 + Math.random() * 0.12).toFixed(2) + ')'
+                : 'rgba(255,247,224,' + (0.06 + Math.random() * 0.22).toFixed(2) + ')';
+            const sz = 0.6 + Math.random() * 1.7;
+            ctx.fillRect(Math.random() * W, Math.random() * H, sz, sz);
           }
-          ctx.strokeStyle = 'rgba(255,255,255,.28)'; ctx.lineWidth = 1;
-          for (let x = -H; x < W; x += 16) { ctx.beginPath(); ctx.moveTo(x, H); ctx.lineTo(x + H, 0); ctx.stroke(); }
-          hint = el('div', 'tvw-hint', 'اخربش عشان تطلع الكوبون');
+          ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 1;
+          for (let x = -H; x < W; x += 14) { ctx.beginPath(); ctx.moveTo(x, H); ctx.lineTo(x + H, 0); ctx.stroke(); }
+          ctx.strokeStyle = 'rgba(94,0,45,.10)';
+          for (let x = -H; x < W; x += 14) { ctx.beginPath(); ctx.moveTo(x + 1, H); ctx.lineTo(x + H + 1, 0); ctx.stroke(); }
+          const eg = ctx.createLinearGradient(0, 0, 0, H);
+          eg.addColorStop(0, 'rgba(255,255,255,.28)'); eg.addColorStop(0.5, 'rgba(255,255,255,0)'); eg.addColorStop(1, 'rgba(94,0,45,.15)');
+          ctx.fillStyle = eg; ctx.fillRect(0, 0, W, H);
+          hint = el('div', 'tvw-hint', 'خربش واحصل على كوبون خصم');
           w.appendChild(cv); w.appendChild(hint);
           ctx.globalCompositeOperation = 'destination-out';
-          ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = 30;
-          let drawing = false, last = null, timer = 0;
+          let drawing = false, last = null, timer = 0, raf = 0, queue = [];
           const pos = (e) => { const r = cv.getBoundingClientRect(); const k = r.width ? W / r.width : 1; return { x: (e.clientX - r.left) * k, y: (e.clientY - r.top) * k }; };
-          function line(a, b) { ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+          function dab(x, y) {
+            ctx.globalAlpha = 0.55 + Math.random() * 0.45;
+            ctx.beginPath(); ctx.arc(x, y, 5 + Math.random() * 8, 0, 6.2832); ctx.fill();
+          }
+          function scratchTo(a, b) {
+            const dist = Math.sqrt((b.x - a.x) * (b.x - a.x) + (b.y - a.y) * (b.y - a.y));
+            const steps = Math.min(18, Math.max(1, Math.round(dist / 4)));
+            for (let i = 1; i <= steps; i++) {
+              const t = i / steps, x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t;
+              for (let k = 0; k < 7; k++) {
+                const ang = Math.random() * 6.2832, rad = Math.random() * 7;
+                dab(x + Math.cos(ang) * rad, y + Math.sin(ang) * rad * 0.9);
+              }
+            }
+          }
+          function loop() {
+            raf = 0;
+            if (!queue.length) return;
+            const pts = queue; queue = [];
+            for (let i = 0; i < pts.length; i++) {
+              const pt = pts[i];
+              if (last) scratchTo(last, pt); else scratchTo(pt, pt);
+              last = pt;
+            }
+            if (!timer) timer = setTimeout(check, 180);
+            if (queue.length && !raf) raf = requestAnimationFrame(loop);
+          }
+          function push(p) { if (queue.length < 60) queue.push(p); if (!raf) raf = requestAnimationFrame(loop); }
           function check() {
             timer = 0;
             try {
@@ -3185,15 +3235,20 @@ document.querySelectorAll('a.hero-cta[href="#bestSellers"]').forEach(function(a)
           }
           cv.addEventListener('pointerdown', (e) => {
             drawing = true; try { cv.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
-            last = pos(e); line(last, last); hint.classList.add('off'); e.preventDefault();
+            last = null; push(pos(e)); hint.classList.add('off'); e.preventDefault();
           });
           cv.addEventListener('pointermove', (e) => {
             if (!drawing) return;
-            const p = pos(e); line(last, p); last = p;
-            if (!timer) timer = setTimeout(check, 160);
+            push(pos(e));
             e.preventDefault();
           });
-          const up = () => { if (!drawing) return; drawing = false; if (timer) clearTimeout(timer); check(); };
+          const up = (e) => {
+            if (!drawing) return;
+            drawing = false;
+            try { if (e && e.clientX != null) push(pos(e)); } catch (err) { /* ignore */ }
+            if (timer) clearTimeout(timer);
+            setTimeout(check, 60);
+          };
           cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
           fbTimer = setTimeout(fallback, 5000);
         } catch (err) { cv = null; fallback(); }
