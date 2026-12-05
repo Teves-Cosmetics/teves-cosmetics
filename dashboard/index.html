@@ -4521,7 +4521,7 @@ window.TEVES_DEMO = (function () {
   function rowHTML(o) {
     const open = expandedId === o.id;
     let h = '<tr class="ord-row' + (open ? ' sel' : '') + '" data-expand="' + o.id + '"><td><span class="ord-code-txt">' + esc(o.code) + '</span><span class="st st-' + o.status + ' ord-st">' + (STATUS[o.status] || o.status) + '</span></td><td>' + esc(o.customer_name) + '</td><td><span class="ltr">' + esc(o.customer_phone) + '</span></td>' + receiptCell(o) + '</tr>';
-    if (open) h += '<tr class="ord-open"><td colspan="4">' + detailsHTML(o) + '</td></tr>';
+    if (open) h += '<tr class="ord-open"><td colspan="4"><div class="ord-detail-wrap"><div class="ord-detail-main">' + detailsHTML(o) + '</div><div class="ord-detail-rcpt">' + (o.receipt_path ? '<img data-receipt="' + esc(o.receipt_path) + '" alt="إيصال إنستاباي">' + (receiptDaysLeft(o.created_at) === null ? '' : '<span class="ord-rcpt-days">باقي ' + receiptDaysLeft(o.created_at) + ' يوم</span>') : '<span class="ord-rcpt-none">مفيش إيصال</span>') + '</div></div></td></tr>';
     return h;
   }
   function detailsHTML(o) {
@@ -4535,7 +4535,7 @@ window.TEVES_DEMO = (function () {
     if (o.subtotal != null && Number(o.subtotal) !== Number(o.total)) h += line('الإجمالي الفرعي', esc(o.subtotal) + ' ج.م');
     if (Number(o.discount) > 0) h += line('الخصم' + (o.coupon_code ? ' (' + esc(o.coupon_code) + ')' : ''), '-' + esc(o.discount) + ' ج.م');
     if (o.shipping != null && Number(o.shipping) > 0) h += line('الشحن', esc(o.shipping) + ' ج.م');
-    h += line('الإجمالي', '<b>' + esc(o.total) + ' ج.م</b>');    h += line('الإجمالي', '<b>' + esc(o.total) + ' ج.م</b>');
+    h += line('الإجمالي', '<b>' + esc(o.total) + ' ج.م</b>');
     h += line('التاريخ', dayFmt(o.created_at), true);
     h += line('الساعة', clockFmt(o.created_at), true);
     h += '<div class="ord-details-actions">' + Object.keys(STATUS).map((k) => '<button type="button" class="ord-btn st-btn' + (chosen === k ? ' primary' : '') + '" data-st-set="' + o.id + '" data-to="' + k + '">' + STATUS[k] + '</button>').join('') +
@@ -5088,14 +5088,14 @@ window.TEVES_DEMO = (function () {
       (st === 'exp' ? '' : '<button type="button" class="ord-btn" data-act="toggle" data-code="' + esc(c.code) + '"' + (busy ? ' disabled' : '') + '>' + (c.active ? 'إيقاف' : 'تفعيل') + '</button>') +
       '<button type="button" class="ord-btn" data-act="edit" data-code="' + esc(c.code) + '"' + (busy ? ' disabled' : '') + '>تعديل</button>' +
       '<button type="button" class="ord-btn danger" data-act="del" data-code="' + esc(c.code) + '"' + (busy ? ' disabled' : '') + '>حذف</button></div>' +
-      '<div class="cp-time">' + esc(timeLine(c)) + ' | ' + (c.once_per_phone === false ? 'بدون حد للاستخدام' : 'مرة واحدة لكل رقم') + ' | ' + (c.max_uses == null ? 'أقصى عدد استخدامات: مفيش حد' : 'أقصى عدد استخدامات: ' + esc(c.max_uses)) + '</div>';
+      '<div class="cp-time">' + esc(timeLine(c)) + ' | ' + (c.once_per_phone === false ? 'بدون حد للاستخدام' : 'مرة واحدة لكل رقم') + ' | ' + (c.max_uses == null ? 'أقصى عدد استخدامات: لا نهائي' : 'أقصى عدد استخدامات: ' + esc(c.max_uses)) + '</div>';
     if (editing === c.code) {
       h += '<div class="cp-edit"><div><label for="cpEKind">نوع الخصم</label>' + kindSelect('cpEKind').replace('value="' + c.kind + '"', 'value="' + c.kind + '" selected') + '</div>' +
         '<div><label for="cpEVal">' + (c.kind === 'fixed' ? 'المبلغ بالجنيه' : 'النسبة %') + '</label><input id="cpEVal" type="text" inputmode="numeric" maxlength="6" value="' + esc(c.value) + '"></div>' +
         '<div><label for="cpEUnit">مدة جديدة من دلوقتي</label>' + unitSelect('cpEUnit', true) + '</div>' +
         '<div><label for="cpENum">الرقم</label><input id="cpENum" type="text" inputmode="numeric" maxlength="7" placeholder="المدة (رقم)" disabled></div>' +
         '<label class="cp-once"><input type="checkbox" id="cpEOnce"' + (c.once_per_phone === false ? '' : ' checked') + '><span>مرة واحدة لكل رقم</span></label>' +
-        '<div><label for="cpEMax">أقصى عدد استخدامات (فاضي = مفيش حد)</label><input id="cpEMax" type="text" inputmode="numeric" maxlength="5" placeholder="مثال: 20" value="' + (c.max_uses == null ? '' : esc(c.max_uses)) + '"></div>' +
+        '<div><label for="cpEMax">أقصى عدد استخدامات (فاضي = لا نهائي)</label><input id="cpEMax" type="text" inputmode="numeric" maxlength="5" placeholder="مثال: 20" value="' + (c.max_uses == null ? '' : esc(c.max_uses)) + '"></div>' +
         '<div class="cp-edit-acts"><button type="button" class="ord-btn primary" data-act="save"' + (busy ? ' disabled' : '') + '>حفظ</button><button type="button" class="ord-btn" data-act="cancel">إلغاء</button></div></div>';
     }
     return h + '</div>';
@@ -5117,7 +5117,7 @@ window.TEVES_DEMO = (function () {
         '' + kindSelect('cpKind') + '<input id="cpPct" type="text" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="النسبة % (من 1 إلى 95)">' +
         '<input id="cpNum" type="text" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="المدة (رقم)">' + unitSelect('cpUnit', false) +
         '<label class="cp-once"><input type="checkbox" id="cpOnce" checked><span>مرة واحدة لكل رقم</span></label>' +
-        '<input id="cpMax" type="text" inputmode="numeric" autocomplete="off" maxlength="5" style="grid-column:1/-1" placeholder="أقصى عدد استخدامات (فاضي = مفيش حد)">' +
+        '<input id="cpMax" type="text" inputmode="numeric" autocomplete="off" maxlength="5" style="grid-column:1/-1" placeholder="أقصى عدد استخدامات (فاضي = لا نهائي)">' +
         '<button type="button" class="ord-btn primary" id="cpAdd">إضافة الكوبون</button></div>' +
         '<div class="cp-msg" id="cpMsg" role="status"></div><div id="cpList"></div></div>';
     }
@@ -5295,12 +5295,15 @@ window.TEVES_DEMO = (function () {
     const keepB = (document.getElementById('shTextBefore') || {}).value;
     const keepA = (document.getElementById('shTextAfter') || {}).value;
     view.innerHTML = '<div class="cp-wrap"><div class="cp-head"><h3>سعر الشحن</h3><p>اكتب سعر الشحن بالجنيه، وحد الشحن المجاني، وكلام شريط الشحن لو عايز تغيّره. لو كتبت 0 في السعر الشحن يبقى مجاني. لو مسحت السعر مفيش سطر شحن بيظهر في العربة.</p></div>' +
-      '<div class="cp-form" style="grid-template-columns:1fr"><div class="cp-state" id="shState">' + esc(stateText()) + '</div>' +
+      '<div class="cp-form" style="grid-template-columns:1fr"><div class="cp-state" style="font-size:12px">لو مفيش سعر شحن متحدد، مفيش شحن خالص والعميل مش بيدفع حاجة على الشحن.</div>' +
+      '<div class="cp-state" id="shState">' + esc(stateText()) + '</div>' +
       '<input id="shVal" type="text" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="سعر الشحن بالجنيه" value="' + esc(keep != null ? keep : (current === null ? '' : current)) + '">' +
       '<div class="cp-state" id="shFreeState">' + esc(freeText()) + '</div>' +
-      '<input id="shFree" type="text" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="الشحن المجاني من (جنيه)" value="' + esc(keepFree != null ? keepFree : (freeMin === null ? '' : freeMin)) + '">' +
-      '<input id="shTextBefore" type="text" autocomplete="off" maxlength="90" placeholder="كلام الشريط قبل الشحن المجاني (فاضي = الافتراضي)" value="' + esc(keepB != null ? keepB : txtBefore) + '">' +
-      '<input id="shTextAfter" type="text" autocomplete="off" maxlength="90" placeholder="كلام الشريط لما الشحن يبقى مجاني (فاضي = الافتراضي)" value="' + esc(keepA != null ? keepA : txtAfter) + '">' +
+      '<input id="shFree" type="text" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="حدد القيمة اللي عندها الشحن المجاني (جنيه)" value="' + esc(keepFree != null ? keepFree : (freeMin === null ? '' : freeMin)) + '">' +
+      '<div class="cp-state" style="font-size:12px">لو سيبتها فاضية: متبقي لك [المبلغ] جنيه على الشحن المجاني</div>' +
+      '<input id="shTextBefore" type="text" autocomplete="off" maxlength="90" placeholder="كلام الشريط قبل الشحن المجاني" value="' + esc(keepB != null ? keepB : txtBefore) + '">' +
+      '<div class="cp-state" style="font-size:12px">لو سيبتها فاضية: مبروك! حصلتِ على الشحن المجاني 🎉</div>' +
+      '<input id="shTextAfter" type="text" autocomplete="off" maxlength="90" placeholder="كلام الشريط لما الشحن يبقى مجاني" value="' + esc(keepA != null ? keepA : txtAfter) + '">' +
       '<div class="cp-state" style="font-size:12px">اكتب {المبلغ} في أول خانة عشان يتحول لعدد الجنيهات الباقية.</div>' +
       '<div style="display:flex;gap:8px"><button type="button" class="ord-btn primary" id="shSave" style="flex:1"' + (busy ? ' disabled' : '') + '>حفظ</button>' +
       '<button type="button" class="ord-btn danger" id="shClear"' + (busy ? ' disabled' : '') + '>مسح السعر</button></div></div>' +
@@ -5604,8 +5607,7 @@ window.TEVES_DEMO = (function () {
   function summaryHTML() {
     const s = stats || {};
     return '<div class="cu-sum"><div><b>' + (s.total_customers || 0) + '</b><span>عميل</span></div>' +
-      '<div><b>' + (s.repeat_customers || 0) + '</b><span>طلبوا أكتر من مرة</span></div>' +
-      '<div><b>' + money(s.avg_order || 0) + '</b><span>متوسط قيمة الطلب</span></div></div>';
+      '<div><b>' + (s.repeat_customers || 0) + '</b><span>طلبوا أكتر من مرة</span></div></div>';
   }
   function cardHTML(c) {
     let h = '<div class="cu-card" data-key="' + esc(c.key) + '">';
@@ -5672,17 +5674,19 @@ window.TEVES_DEMO = (function () {
     h += detailMoreHTML();
     view.innerHTML = h + '</div>';
   }
+  let reloadQueued = false;
   async function load() {
-    if (loading) return;
+    if (loading) { reloadQueued = true; return; }
     loading = true; failed = false;
     if (!loaded) paint();
     try {
       const j = await rpc('customers_page', { p_search: q.trim() || null, p_sort: sort, p_limit: PAGE, p_offset: 0 });
       if (!j || !Array.isArray(j.rows)) throw new Error('bad');
       rows = j.rows; matched = j.matched || rows.length; stats = j; loaded = true;
-    } catch (e) { failed = true; }
+    } catch (e) { failed = true; if (loaded && A().showToast) A().showToast('تعذر تحديث القائمة، حاول تاني'); }
     loading = false;
     if (openKey) paintDetail(); else paint();
+    if (reloadQueued) { reloadQueued = false; load(); }
   }
   async function loadMore() {
     if (moreBusy || !loaded) return;
@@ -5770,10 +5774,16 @@ window.TEVES_DEMO = (function () {
     '.ord-rcpt img{width:42px;height:42px;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:zoom-in;display:block;margin:0 auto}' +
     '.ord-rcpt img.pending{opacity:.45}' +
     '.ord-rcpt-none{font-size:10px;line-height:1.15;color:var(--muted);display:inline-block}' +
+    '.ord-detail-wrap{display:flex;gap:14px;align-items:flex-start}' +
+    '.ord-detail-main{flex:1;min-width:0}' +
+    '.ord-detail-rcpt{flex:none;width:128px;text-align:center}' +
+    '.ord-detail-rcpt img{width:128px;height:128px;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:zoom-in;display:block;margin:0 auto}' +
     '.ord-receipt-gone{font-size:12.5px;color:var(--muted);margin:0 0 10px}' +
     '#tvReceiptView{position:fixed;inset:0;z-index:9999;background:rgba(20,10,16,.88);display:flex;align-items:center;justify-content:center;padding:16px}' +
     '#tvReceiptView img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;background:#fff}' +
-    '#tvReceiptView button{position:absolute;top:14px;inset-inline-end:14px;width:40px;height:40px;border-radius:999px;border:0;background:rgba(255,255,255,.92);color:#5e002d;font-size:22px;line-height:1;cursor:pointer}';
+    '#tvReceiptView button{position:absolute;top:14px;inset-inline-end:14px;width:40px;height:40px;border-radius:999px;border:0;background:rgba(255,255,255,.92);color:#5e002d;font-size:22px;line-height:1;cursor:pointer}' +
+    '#tvReceiptView #tvReceiptSave{top:auto;bottom:18px;inset-inline-end:auto;width:auto;height:auto;padding:10px 22px;border-radius:999px;font:700 14px Cairo,system-ui,sans-serif;background:#fff;color:#5e002d}' +
+    '.ord-detail-rcpt .tv-dl{display:block;margin:8px auto 0;border:1px solid var(--line);background:#fff;color:var(--wine);border-radius:999px;padding:6px 10px;font:700 11.5px Cairo,system-ui,sans-serif;cursor:pointer}';
   document.head.appendChild(style);
 
   async function signPath(path) {
@@ -5793,7 +5803,19 @@ window.TEVES_DEMO = (function () {
     return url;
   }
 
+  function addSaveButtons(view) {
+    view.querySelectorAll('.ord-detail-rcpt').forEach((cell) => {
+      if (cell.querySelector('.tv-dl')) return;
+      const img = cell.querySelector('img[data-receipt]');
+      if (!img) return;
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'tv-dl'; b.textContent = 'حفظ الصورة';
+      b.dataset.path = img.dataset.receipt || '';
+      cell.appendChild(b);
+    });
+  }
   function fill(view) {
+    addSaveButtons(view);
     const imgs = view.querySelectorAll('img[data-receipt]');
     imgs.forEach((img) => {
       if (img.dataset.done) return;
@@ -5818,15 +5840,37 @@ window.TEVES_DEMO = (function () {
   if (document.getElementById('ordersView')) watch();
   else document.addEventListener('DOMContentLoaded', watch);
 
+  async function saveReceipt(path) {
+    try {
+      const url = await signPath(path);
+      if (!url) throw new Error('nosign');
+      const r = await fetch(url);
+      if (!r.ok) throw new Error('fetch');
+      const blob = await r.blob();
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = (String(path).split('/').pop() || 'receipt.jpg');
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 5000);
+    } catch (err) { if (A().showToast) A().showToast('تعذر تحميل الصورة'); }
+  }
   document.addEventListener('click', (e) => {
+    const dl = e.target.closest && e.target.closest('.tv-dl, #tvReceiptSave');
+    if (dl) {
+      e.preventDefault(); e.stopPropagation();
+      if (dl.dataset.path) saveReceipt(dl.dataset.path);
+      return;
+    }
     const img = e.target.closest && e.target.closest('img[data-receipt]');
     if (!img) return;
     e.preventDefault(); e.stopPropagation();
     if (!img.src) return;
     const box = document.createElement('div');
     box.id = 'tvReceiptView';
-    box.innerHTML = '<button type="button" aria-label="إغلاق">×</button><img alt="إيصال إنستاباي">';
+    box.innerHTML = '<button type="button" aria-label="إغلاق">×</button><img alt="إيصال إنستاباي"><button type="button" id="tvReceiptSave">حفظ الصورة</button>';
     box.querySelector('img').src = img.src;
+    box.querySelector('#tvReceiptSave').dataset.path = img.dataset.receipt || '';
     box.addEventListener('click', (ev) => { ev.stopPropagation(); box.remove(); });
     document.body.appendChild(box);
   }, true);
