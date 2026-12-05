@@ -3029,6 +3029,8 @@ window.TEVES_DEMO = (function () {
   async function toggleProductVisibility(productId, isVisible) {
     const prod = products.find((p) => String(p.id) === String(productId));
     if (!prod) return;
+    const okVisOne = await customConfirm(isVisible ? 'إظهار المنتج' : 'إخفاء المنتج', (isVisible ? 'هيظهر "' : 'هيختفي "') + prod.name + '" في الموقع. تقدر ترجعها في أي وقت.', isVisible ? 'إظهار' : 'إخفاء');
+    if (!okVisOne) { renderProducts(); return; }
     try {
       await dbPatch('products', `id=eq.${encodeURIComponent(productId)}`, { active: isVisible });
       prod.active = isVisible;
@@ -3092,6 +3094,8 @@ window.TEVES_DEMO = (function () {
     return runBulk(btn, async () => {
       const sel = selectedProducts();
       if (!sel.length) return;
+      const okVis = await customConfirm(visible ? 'إظهار المنتجات' : 'إخفاء المنتجات', (visible ? 'هيظهر ' : 'هيختفي ') + sel.length + ' منتج في الموقع. تقدر ترجعها في أي وقت.', visible ? 'إظهار' : 'إخفاء');
+      if (!okVis) return;
       await dbPatch('products', inFilter(sel.map((p) => p.id)), { active: visible });
       sel.forEach((p) => { p.active = visible; });
       showToast(visible ? `تم إظهار (${sel.length}) منتج` : `تم إخفاء (${sel.length}) منتج`);
@@ -4340,7 +4344,7 @@ window.TEVES_DEMO = (function () {
   // ---------- shell ----------
   const tabs = document.createElement('div');
   tabs.className = 'view-tabs'; tabs.id = 'viewTabs'; tabs.hidden = true;
-  tabs.innerHTML = '<button type="button" class="view-tab on" data-v="products">المنتجات</button><button type="button" class="view-tab" data-v="orders">الطلبات <span class="new-count" id="newCount" hidden>0</span></button><button type="button" class="view-tab" data-v="customers">العملاء</button><button type="button" class="view-tab" data-v="siterev">آراء العملاء</button><button type="button" class="view-tab" data-v="coupons">الكوبونات</button><button type="button" class="view-tab" data-v="shipping">الشحن</button><button type="button" class="view-tab" data-v="welcome">الرسالة الترحيبية</button>';
+  tabs.innerHTML = '<button type="button" class="view-tab on" data-v="products">المنتجات</button><button type="button" class="view-tab" data-v="orders">الطلبات <span class="new-count" id="newCount" hidden>0</span></button><button type="button" class="view-tab" data-v="customers">العملاء</button><button type="button" class="view-tab" data-v="coupons">الكوبونات</button><button type="button" class="view-tab" data-v="shipping">الشحن</button><button type="button" class="view-tab" data-v="welcome">الإعلانات والرسالة</button><button type="button" class="view-tab" data-v="stats">الاحصائيات</button><button type="button" class="view-tab" data-v="siterev">آراء العملاء</button>';
   const ordersView = document.createElement('section');
   ordersView.id = 'ordersView'; ordersView.hidden = true;
   const siteRevView = document.createElement('section');
@@ -4353,8 +4357,10 @@ window.TEVES_DEMO = (function () {
   welcomeView.id = 'welcomeView'; welcomeView.hidden = true;
   const customersView = document.createElement('section');
   customersView.id = 'customersView'; customersView.hidden = true;
+  const statsView = document.createElement('section');
+  statsView.id = 'statsView'; statsView.hidden = true;
   tabs.style.alignItems = 'center'; /* alert-sound toggle removed from the screen: the new-order sound is always on */
-  panel.prepend(tabs); panel.appendChild(ordersView); panel.appendChild(siteRevView); panel.appendChild(couponsView); panel.appendChild(shippingView); panel.appendChild(welcomeView); panel.appendChild(customersView);
+  panel.prepend(tabs); panel.appendChild(ordersView); panel.appendChild(siteRevView); panel.appendChild(couponsView); panel.appendChild(shippingView); panel.appendChild(welcomeView); panel.appendChild(customersView); panel.appendChild(statsView);
 
   function blinkSave() {
     document.querySelectorAll('.ord-save').forEach((b) => { b.classList.remove('blink'); void b.offsetWidth; b.classList.add('blink'); });
@@ -4371,6 +4377,7 @@ window.TEVES_DEMO = (function () {
       else if (c === shippingView) c.hidden = v !== 'shipping';
       else if (c === welcomeView) c.hidden = v !== 'welcome';
       else if (c === customersView) c.hidden = v !== 'customers';
+      else if (c === statsView) c.hidden = v !== 'stats';
       else if (v !== 'products') { if (c.dataset.wasHidden === undefined) c.dataset.wasHidden = c.hidden ? '1' : ''; c.hidden = true; }
       else if (c.dataset.wasHidden !== undefined) { c.hidden = c.dataset.wasHidden === '1'; delete c.dataset.wasHidden; }
     });
@@ -4606,6 +4613,8 @@ window.TEVES_DEMO = (function () {
     else if (t.dataset.stSet) { setStatus(orders.find((x) => x.id === t.dataset.stSet), t.dataset.to); }
     else if (t.dataset.save) {
       const o = orders.find((x) => x.id === t.dataset.save);
+      const okSt = await A().customConfirm('تغيير حالة الطلب', 'حالة الطلب ' + o.code + ' هتتحول لـ «' + (STATUS_TXT[dirty.get(o.id)] || dirty.get(o.id)) + '».', 'تغيير الحالة');
+      if (!okSt) { dirty.delete(o.id); render(); return; }
       t.disabled = true; t.textContent = 'جارٍ الحفظ…';
       try { await patchStatus(o, dirty.get(o.id)); A().showToast('تم حفظ الحالة'); } catch (err) { A().showToast('تعذر الحفظ: ' + err.message); }
       updateCount(); render();
@@ -4722,23 +4731,24 @@ window.TEVES_DEMO = (function () {
 
 </script>
   <script>
-/* Teves dashboard: Black Friday ticker control (show/hide + text).
-   Stores two rows in the existing site_settings table: ticker_enabled ("true"/"false") and ticker_text.
-   Plain text only. Empty text = the site's default wording. */
+/* Teves dashboard: announcement ticker control (show/hide + any number of lines).
+   Stores site_settings rows: ticker_enabled ("true"/"false"), ticker_lines (JSON array of lines) and
+   ticker_text (the same lines joined, so an older cached site build still shows something sensible).
+   Plain text only. No lines = the ticker does not show on the site. */
 (function () {
   'use strict';
   const A = () => window.TevesAdmin;
   const panel = document.getElementById('dashboardPanel');
   const stats = panel && panel.querySelector('.stats-grid');
   if (!panel || !stats) return;
-  const MAX = 120;
+  const MAX = 120, MAXLINES = 8;
   const DEFAULT_TEXT = 'عروض وخصومات الجمعة البيضاء من Teves';
 
   const style = document.createElement('style');
   style.textContent = '.tk-card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius-md);box-shadow:var(--shadow-sm);padding:18px 20px;margin:0 0 24px}' +
     '.tk-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 6px}' +
     '.tk-head h3{margin:0;font-size:16px;color:var(--wine)}' +
-    '.tk-note{margin:0 0 12px;color:var(--muted);font-size:13px}' +
+    '.tk-note{margin:0 0 12px;color:var(--muted);font-size:13px;line-height:1.6}' +
     '.tk-switch{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-weight:700;color:var(--bean);font-size:14px}' +
     '.tk-switch input{position:absolute;opacity:0;pointer-events:none}' +
     '.tk-track{width:44px;height:26px;border-radius:999px;background:var(--line);position:relative;transition:background .2s;flex:none}' +
@@ -4746,8 +4756,15 @@ window.TEVES_DEMO = (function () {
     '.tk-switch input:checked + .tk-track{background:var(--wine)}' +
     '.tk-switch input:checked + .tk-track:after{transform:translateX(-18px)}' +
     '.tk-switch input:focus-visible + .tk-track{outline:2px solid var(--gold);outline-offset:2px}' +
-    '.tk-card textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:var(--radius-sm);padding:10px 12px;font:inherit;resize:none;min-height:46px;outline-color:var(--wine)}' +
-    '.tk-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}' +
+    '.tk-lines{display:grid;gap:8px}' +
+    '.tk-line{display:flex;align-items:center;gap:8px}' +
+    '.tk-num{width:20px;flex:none;text-align:center;font-size:12px;font-weight:800;color:var(--muted)}' +
+    '.tk-line input{flex:1;min-width:0;box-sizing:border-box;border:1px solid var(--line);border-radius:var(--radius-sm);padding:10px 12px;font:inherit;background:#fff;outline-color:var(--wine)}' +
+    '.tk-del{flex:none;width:34px;height:34px;border:1px solid var(--line);border-radius:50%;background:#fff;color:var(--danger);font-size:18px;line-height:1;cursor:pointer}' +
+    '.tk-del:disabled{opacity:.35;cursor:default}' +
+    '.tk-add{margin-top:10px;border:1px dashed var(--gold);border-radius:var(--radius-sm);background:#fffdf9;color:var(--wine);font-family:inherit;font-weight:700;font-size:13px;padding:9px 16px;cursor:pointer}' +
+    '.tk-add:disabled{opacity:.45;cursor:default}' +
+    '.tk-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}' +
     '.tk-count{font-size:12px;color:var(--muted)}' +
     '.tk-save{border:0;border-radius:var(--radius-sm);background:var(--wine);color:#fff;font:700 14px inherit;font-family:inherit;padding:10px 22px;cursor:pointer}' +
     '.tk-save:disabled{opacity:.5;cursor:default}' +
@@ -4758,18 +4775,43 @@ window.TEVES_DEMO = (function () {
   card.className = 'tk-card'; card.id = 'tickerCard';
   card.innerHTML = '<div class="tk-head"><h3>شريط الإعلانات</h3>' +
     '<label class="tk-switch"><input type="checkbox" id="tkEnabled" checked><span class="tk-track"></span><span id="tkState">ظاهر</span></label></div>' +
-    '<p class="tk-note">الشريط المتحرك اللي بيظهر في أعلى الموقع. اكتب النص بدون روابط أو أكواد. لو سيبته فاضي هيظهر النص الافتراضي.</p>' +
-    '<textarea id="tkText" rows="2" maxlength="' + MAX + '" placeholder="' + DEFAULT_TEXT + '"></textarea>' +
-    '<div class="tk-row"><span class="tk-count" id="tkCount">0/' + MAX + '</span><button type="button" class="tk-save" id="tkSave">حفظ</button></div>' +
+    '<p class="tk-note">الشريط المتحرك اللي بيظهر في أعلى الموقع. كل سطر بيظهر لوحده وبالترتيب اللي انت حاططه. اكتب النص بدون روابط أو أكواد. لو مفيش ولا سطر، الشريط مش هيظهر في الموقع.</p>' +
+    '<div class="tk-lines" id="tkLines"></div>' +
+    '<button type="button" class="tk-add" id="tkAdd">+ إضافة سطر</button>' +
+    '<div class="tk-row"><span class="tk-count" id="tkCount"></span><button type="button" class="tk-save" id="tkSave">حفظ</button></div>' +
     '<div class="tk-msg" id="tkMsg" role="status"></div>';
-  stats.parentNode.insertBefore(card, stats.nextSibling);
+  (function () { var s = document.getElementById('tickerSlot') || document.getElementById('tickerHold'); if (!s) { s = document.createElement('div'); s.id = 'tickerHold'; s.hidden = true; document.body.appendChild(s); } s.appendChild(card); }());
 
   const $ = (id) => document.getElementById(id);
-  const en = $('tkEnabled'), tx = $('tkText'), cnt = $('tkCount'), msg = $('tkMsg'), save = $('tkSave'), st = $('tkState');
-  const clean = (v) => String(v || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, MAX);
-  const sync = () => { st.textContent = en.checked ? 'ظاهر' : 'مخفي'; cnt.textContent = tx.value.length + '/' + MAX; };
+  const en = $('tkEnabled'), msg = $('tkMsg'), save = $('tkSave'), st = $('tkState');
+  const esc = (v) => (A() ? A().esc(v) : String(v == null ? '' : v));
+  const clean = (v) => String(v == null ? '' : v).replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, MAX);
+  let lines = [''];
+
+  function sync() {
+    st.textContent = en.checked ? 'ظاهر' : 'مخفي';
+    const used = lines.filter((l) => clean(l)).length;
+    $('tkCount').textContent = used ? used + ' سطر' : 'مفيش سطور، الشريط مش هيظهر';
+    $('tkAdd').disabled = lines.length >= MAXLINES;
+  }
+  function paint() {
+    $('tkLines').innerHTML = lines.map((v, i) => '<div class="tk-line"><span class="tk-num">' + (i + 1) + '</span>' +
+      '<input type="text" class="tk-in" data-i="' + i + '" maxlength="' + MAX + '" placeholder="' + DEFAULT_TEXT + '" value="' + esc(v) + '">' +
+      '<button type="button" class="tk-del" data-i="' + i + '" aria-label="حذف السطر"' + (lines.length <= 1 ? ' disabled' : '') + '>×</button></div>').join('');
+    sync();
+  }
   const say = (t, err) => { msg.textContent = t; msg.className = 'tk-msg' + (err ? ' err' : ''); };
-  en.addEventListener('change', sync); tx.addEventListener('input', () => { sync(); say(''); });
+  en.addEventListener('change', sync);
+  $('tkAdd').addEventListener('click', () => { if (lines.length >= MAXLINES) return; lines.push(''); paint(); const ins = document.querySelectorAll('.tk-in'); if (ins.length) ins[ins.length - 1].focus(); });
+  $('tkLines').addEventListener('input', (e) => {
+    const i = Number(e.target.dataset.i);
+    if (isNaN(i) || !lines[i] && lines[i] !== '') return;
+    lines[i] = e.target.value; say(''); sync();
+  });
+  $('tkLines').addEventListener('click', (e) => {
+    const b = e.target.closest('.tk-del'); if (!b || lines.length <= 1) return;
+    lines.splice(Number(b.dataset.i), 1); paint(); say('');
+  });
 
   let loaded = false;
   async function load() {
@@ -4779,21 +4821,32 @@ window.TEVES_DEMO = (function () {
       const rows = await res.json();
       const m = {}; (rows || []).forEach((r) => { if (r && r.key) m[r.key] = r.value; });
       en.checked = !/^(false|0|off|no)$/i.test(String(m.ticker_enabled == null ? 'true' : m.ticker_enabled).trim());
-      tx.value = clean(m.ticker_text);
-      loaded = true; sync();
+      let list = [];
+      if (typeof m.ticker_lines === 'string' && m.ticker_lines.trim()) {
+        try { const p = JSON.parse(m.ticker_lines); if (Array.isArray(p)) list = p.map(clean).filter(Boolean); } catch (err) { list = []; }
+      }
+      if (!list.length) { const t = clean(m.ticker_text); if (t) list = [t]; }
+      lines = list.length ? list.slice(0, MAXLINES) : [''];
+      loaded = true; paint();
     } catch (e) { say('تعذر تحميل إعدادات الشريط: ' + e.message, true); }
   }
   save.addEventListener('click', async () => {
     if (!A() || save.disabled) return;
-    const text = clean(tx.value); tx.value = text; sync();
+    const list = lines.map(clean).filter(Boolean);
+    lines = list.length ? list : [''];
+    paint();
     save.disabled = true; say('جاري الحفظ...');
     try {
       await A().request('/rest/v1/site_settings?on_conflict=key', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=representation' },
-        body: JSON.stringify([{ key: 'ticker_enabled', value: en.checked ? 'true' : 'false' }, { key: 'ticker_text', value: text }])
+        body: JSON.stringify([
+          { key: 'ticker_enabled', value: en.checked ? 'true' : 'false' },
+          { key: 'ticker_lines', value: JSON.stringify(list) },
+          { key: 'ticker_text', value: list.join(' • ') }
+        ])
       });
-      say('تم الحفظ. الشريط ' + (en.checked ? 'ظاهر' : 'مخفي') + ' في الموقع.');
+      say(list.length ? 'تم الحفظ. الشريط ' + (en.checked ? 'ظاهر' : 'مخفي') + ' في الموقع بـ ' + list.length + ' سطر.' : 'تم الحفظ. مفيش سطور، فالشريط مش هيظهر في الموقع.');
     } catch (e) { say('لم يتم الحفظ: ' + e.message, true); }
     save.disabled = false;
   });
@@ -5182,6 +5235,10 @@ window.TEVES_DEMO = (function () {
 
   async function toggle(code) {
     const c = list.find((x) => x.code === code); if (!c || busy) return;
+    const ok = await A().customConfirm(c.active ? 'إيقاف الكوبون' : 'تفعيل الكوبون',
+      c.active ? ('الكوبون ' + code + ' هيقف ومش هيشتغل للعملاء لحد ما ترجعه.') : ('الكوبون ' + code + ' هيرجع يشتغل للعملاء.'),
+      c.active ? 'إيقاف' : 'تفعيل');
+    if (!ok) return;
     busy = true; render();
     try {
       const r = await A().request('/rest/v1/coupons?code=eq.' + encodeURIComponent(code), { method: 'PATCH', headers: { 'Content-Type': 'application/json', Prefer: 'return=representation' }, body: JSON.stringify({ active: !c.active }) });
@@ -5263,6 +5320,11 @@ window.TEVES_DEMO = (function () {
   const A = () => window.TevesAdmin;
   const view = document.getElementById('shippingView');
   if (!view) return;
+  const shStyle = document.createElement('style');
+  shStyle.textContent = '.sh-field{min-width:0;margin-top:2px}' +
+    '.sh-lbl{font-size:13px;font-weight:800;color:var(--wine);margin:4px 0 6px}' +
+    '.sh-help{font-size:11.5px;color:var(--muted);line-height:1.55;margin:6px 2px 0}';
+  document.head.appendChild(shStyle);
   let current = null, freeMin = null, txtBefore = '', txtAfter = '', loaded = false, loading = false, failed = false, busy = false, note = '';
   const esc = (v) => A().esc(v);
   const digits = (v) => String(v == null ? '' : v)
@@ -5279,12 +5341,12 @@ window.TEVES_DEMO = (function () {
   };
 
   function stateText() {
-    if (current === null) return 'مفيش سعر شحن متحدد. مش بيظهر سطر شحن في العربة خالص.';
+    if (current === null) return 'لو مفيش سعر متحدد، مفيش شحن خالص والعميل مش بيدفع حاجة على الشحن.';
     if (current === 0) return 'الشحن مجاني (السعر 0). بيظهر في العربة كـ "مجاني".';
     return 'سعر الشحن الحالي: ' + current + ' جنيه';
   }
   function freeText() {
-    if (freeMin === null) return 'الشحن المجاني للطلبات من 1250 جنيه (الافتراضي).';
+    if (freeMin === null) return 'لو سيبتها فاضية، الشحن المجاني بيبدأ من 1250 جنيه.';
     return 'الشحن المجاني للطلبات من ' + freeMin + ' جنيه.';
   }
   function render() {
@@ -5294,17 +5356,20 @@ window.TEVES_DEMO = (function () {
     const keepFree = (document.getElementById('shFree') || {}).value;
     const keepB = (document.getElementById('shTextBefore') || {}).value;
     const keepA = (document.getElementById('shTextAfter') || {}).value;
-    view.innerHTML = '<div class="cp-wrap"><div class="cp-head"><h3>سعر الشحن</h3><p>اكتب سعر الشحن بالجنيه، وحد الشحن المجاني، وكلام شريط الشحن لو عايز تغيّره. لو كتبت 0 في السعر الشحن يبقى مجاني. لو مسحت السعر مفيش سطر شحن بيظهر في العربة.</p></div>' +
-      '<div class="cp-form" style="grid-template-columns:1fr"><div class="cp-state" style="font-size:12px">لو مفيش سعر شحن متحدد، مفيش شحن خالص والعميل مش بيدفع حاجة على الشحن.</div>' +
-      '<div class="cp-state" id="shState">' + esc(stateText()) + '</div>' +
-      '<input id="shVal" type="text" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="سعر الشحن بالجنيه" value="' + esc(keep != null ? keep : (current === null ? '' : current)) + '">' +
-      '<div class="cp-state" id="shFreeState">' + esc(freeText()) + '</div>' +
-      '<input id="shFree" type="text" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="حدد القيمة اللي عندها الشحن المجاني (جنيه)" value="' + esc(keepFree != null ? keepFree : (freeMin === null ? '' : freeMin)) + '">' +
-      '<div class="cp-state" style="font-size:12px">لو سيبتها فاضية: متبقي لك [المبلغ] جنيه على الشحن المجاني</div>' +
-      '<input id="shTextBefore" type="text" autocomplete="off" maxlength="90" placeholder="كلام الشريط قبل الشحن المجاني" value="' + esc(keepB != null ? keepB : txtBefore) + '">' +
-      '<div class="cp-state" style="font-size:12px">لو سيبتها فاضية: مبروك! حصلتِ على الشحن المجاني 🎉</div>' +
-      '<input id="shTextAfter" type="text" autocomplete="off" maxlength="90" placeholder="كلام الشريط لما الشحن يبقى مجاني" value="' + esc(keepA != null ? keepA : txtAfter) + '">' +
-      '<div class="cp-state" style="font-size:12px">اكتب {المبلغ} في أول خانة عشان يتحول لعدد الجنيهات الباقية.</div>' +
+    view.innerHTML = '<div class="cp-wrap"><div class="cp-head"><h3>سعر الشحن</h3><p>كل الأرقام هنا بالجنيه، وبتتحفظ كلها بزرار حفظ واحد.</p></div>' +
+      '<div class="cp-form" style="grid-template-columns:1fr">' +
+      '<div class="sh-field"><div class="sh-lbl">سعر الشحن (جنيه)</div>' +
+      '<input id="shVal" type="text" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="مثال: 60" value="' + esc(keep != null ? keep : (current === null ? '' : current)) + '">' +
+      '<div class="sh-help">' + esc(stateText()) + '</div></div>' +
+      '<div class="sh-field"><div class="sh-lbl">حدد القيمة اللي عندها الشحن المجاني (جنيه)</div>' +
+      '<input id="shFree" type="text" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="مثال: 1250" value="' + esc(keepFree != null ? keepFree : (freeMin === null ? '' : freeMin)) + '">' +
+      '<div class="sh-help">' + esc(freeText()) + '</div></div>' +
+      '<div class="sh-field"><div class="sh-lbl">كلام الشريط قبل ما الشحن يبقى مجاني</div>' +
+      '<input id="shTextBefore" type="text" autocomplete="off" maxlength="90" placeholder="سيبها فاضية لو عايز الكلام الافتراضي" value="' + esc(keepB != null ? keepB : txtBefore) + '">' +
+      '<div class="sh-help">لو سيبتها فاضية، الشريط بيقول: متبقي لك (المبلغ اللي باقي) جنيه على الشحن المجاني.</div></div>' +
+      '<div class="sh-field"><div class="sh-lbl">كلام الشريط لما الشحن يبقى مجاني</div>' +
+      '<input id="shTextAfter" type="text" autocomplete="off" maxlength="90" placeholder="سيبها فاضية لو عايز الكلام الافتراضي" value="' + esc(keepA != null ? keepA : txtAfter) + '">' +
+      '<div class="sh-help">لو سيبتها فاضية، الشريط بيقول: مبروك! حصلتِ على الشحن المجاني.</div></div>' +
       '<div style="display:flex;gap:8px"><button type="button" class="ord-btn primary" id="shSave" style="flex:1"' + (busy ? ' disabled' : '') + '>حفظ</button>' +
       '<button type="button" class="ord-btn danger" id="shClear"' + (busy ? ' disabled' : '') + '>مسح السعر</button></div></div>' +
       '<div class="cp-msg' + (note.charAt(0) === '!' ? ' err' : '') + '" id="shMsg" role="status">' + esc(note.replace(/^!/, '')) + '</div></div>';
@@ -5347,7 +5412,11 @@ window.TEVES_DEMO = (function () {
   view.addEventListener('click', (e) => {
     if (e.target.id === 'shRetry') return load();
     if (e.target.id === 'shSave') return saveAll();
-    if (e.target.id === 'shClear') return write('', freeMin === null ? '' : String(freeMin), txtBefore, txtAfter, 'تم مسح سعر الشحن');
+    if (e.target.id === 'shClear') {
+      A().customConfirm('مسح سعر الشحن', 'مش هيظهر سعر شحن في العربة، والعميل مش هيدفع حاجة على الشحن.', 'مسح السعر')
+        .then((ok) => { if (ok) write('', freeMin === null ? '' : String(freeMin), txtBefore, txtAfter, 'تم مسح سعر الشحن'); });
+      return;
+    }
   });
   view.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter') return;
@@ -5408,6 +5477,38 @@ window.TEVES_DEMO = (function () {
     if (m >= 60) return Math.floor(m / 60) + ' ساعة';
     return m + ' دقيقة';
   }
+  let autoFilled = false;
+  function couponLife(code) {
+    const c = coupons.find((x) => x.code === code);
+    if (!c) return { c: null };
+    if (!c.expires_at) return { c: c, never: true };
+    const ms = Date.parse(c.expires_at) - Date.now();
+    return { c: c, has: true, ms: ms, expired: ms <= 0, mins: Math.max(1, Math.ceil(ms / 60000)) };
+  }
+  function syncDuration() {
+    const sel = document.getElementById('wlCoupon');
+    const num = document.getElementById('wlNum'), unit = document.getElementById('wlUnit'), hint = document.getElementById('wlDurHint');
+    if (!sel || !num || !unit) return;
+    const L = couponLife(sel.value);
+    if (L.has && !L.expired) {
+      const sp = splitMinutes(L.mins);
+      num.value = sp.num; unit.value = sp.unit; autoFilled = true;
+      num.readOnly = true; unit.disabled = true; num.setAttribute('aria-readonly', 'true');
+      if (hint) hint.textContent = 'المدة بتتحدد لوحدها من مدة الكوبون: باقي ' + left(L.ms) + ' على انتهاء الكوبون، والرسالة هتختفي معاه في نفس الوقت.';
+    } else if (L.c && L.expired) {
+      num.value = ''; autoFilled = false;
+      num.readOnly = true; unit.disabled = true; num.setAttribute('aria-readonly', 'true');
+      if (hint) hint.textContent = 'الكوبون ده انتهى خلاص، فالرسالة مش هتظهر بيه. اختار كوبون تاني، أو مدد الكوبون من صفحة الكوبونات الأول.';
+    } else if (L.c && L.never) {
+      if (autoFilled) { num.value = ''; autoFilled = false; }
+      num.readOnly = false; unit.disabled = false; num.removeAttribute('aria-readonly');
+      if (hint) hint.textContent = 'الكوبون ده مفيهوش تاريخ انتهاء، فالمدة مش بتتحدد منه. اكتب المدة اللي انت عايزها، أو سيبها فاضية تفضل لحد ما توقفها.';
+    } else {
+      if (autoFilled) { num.value = ''; autoFilled = false; }
+      num.readOnly = false; unit.disabled = false; num.removeAttribute('aria-readonly');
+      if (hint) hint.textContent = 'سيب الرقم فاضي لو عايز الرسالة تفضل لحد ما توقفها. المدة بتبدأ من لحظة ما تضغط حفظ.';
+    }
+  }
   function fill(text, c) {
     return String(text || '').split('{الكود}').join(c ? c.code : '{الكود}').split('{الخصم}').join(c ? kindText(c) : '{الخصم}');
   }
@@ -5432,8 +5533,8 @@ window.TEVES_DEMO = (function () {
   function previewHTML(d) {
     const c = coupons.find((x) => x.code === d.coupon);
     return '<div class="wp-card">' + (d.title.trim() ? '<h4 class="wp-title">' + esc(fill(d.title, c)) + '</h4>' : '') +
-      '<p class="wp-body">' + esc(fill(d.body, c) || 'نص الرسالة هيظهر هنا') + '</p>' +
-      (d.coupon ? '<div class="wp-scratch">اخربش عشان تطلع الكوبون</div>' : '') +
+      (d.body.trim() ? '<p class="wp-body">' + esc(fill(d.body, c)) + '</p>' : '') +
+      (d.coupon ? '<div class="wp-scratch">خربش واحصل على كوبون خصم</div>' : '') +
       '</div>';
   }
   function updatePreview() {
@@ -5452,16 +5553,16 @@ window.TEVES_DEMO = (function () {
     draft = d;
     const opts = '<option value="">من غير كوبون</option>' + coupons.map((c) => '<option value="' + esc(c.code) + '"' + (c.code === d.coupon ? ' selected' : '') + '>' + esc(c.code + ' - ' + kindText(c) + ' - ' + cstate(c)) + '</option>').join('') +
       (d.coupon && !coupons.some((c) => c.code === d.coupon) ? '<option value="' + esc(d.coupon) + '" selected>' + esc(d.coupon + ' - اتحذف') + '</option>' : '') + '<option value="__new__">+ عمل كوبون جديد</option>';
-    view.innerHTML = '<div class="cp-wrap"><div class="cp-head"><h3>الرسالة الترحيبية</h3><p>رسالة بتظهر للزائر لما يفتح الموقع وفيها كوبون خصم. رسالة واحدة بس في المرة.</p></div>' +
+    view.innerHTML = '<div id="tickerSlot"></div><div class="cp-wrap"><div class="cp-head"><h3>الرسالة الترحيبية</h3><p>رسالة بتظهر للزائر لما يفتح الموقع وفيها كوبون خصم. رسالة واحدة بس في المرة.</p></div>' +
       '<div class="wl-form">' +
       '<label class="wl-sw"><input type="checkbox" id="wlOn"' + (d.enabled ? ' checked' : '') + '><span>الرسالة <span id="wlOnTxt">' + (d.enabled ? 'شغالة' : 'متوقفة') + '</span></span></label>' +
       '<div class="wl-state" id="wlState"></div>' +
       '<div><label class="wl-l" for="wlTitle">العنوان</label><input type="text" id="wlTitle" maxlength="80" placeholder="مثال: أهلًا بيك في Teves" value="' + esc(d.title) + '"></div>' +
-      '<div><label class="wl-l" for="wlBody">نص الرسالة</label><textarea id="wlBody" maxlength="400" placeholder="اكتب أي جملة">' + esc(d.body) + '</textarea>' +
-      '</div>' +
+      '<div><label class="wl-l" for="wlBody">نص الرسالة</label><textarea id="wlBody" maxlength="400" placeholder="اكتب أي جملة، أو سيبها فاضية">' + esc(d.body) + '</textarea>' +
+      '<div class="wl-hint">اختياري. لو سيبتها فاضية، الكوبون هيظهر لوحده من غير كلام.</div></div>' +
       '<div><label class="wl-l" for="wlCoupon">الكوبون</label><select id="wlCoupon">' + opts + '</select><div class="wl-hint">اختياري. سيبها "من غير كوبون" لو الرسالة كلام بس. لو اخترت كوبون واتوقف أو انتهى الرسالة مش بتظهر خالص.</div></div>' +
       '<div><label class="wl-l" for="wlNum">المدة (من لحظة الحفظ)</label><div class="wl-two"><input type="text" id="wlNum" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="المدة (رقم)" value="' + esc(d.num) + '"><select id="wlUnit"><option value="min"' + (d.unit === 'min' ? ' selected' : '') + '>دقائق</option><option value="hour"' + (d.unit === 'hour' ? ' selected' : '') + '>ساعات</option><option value="day"' + (d.unit === 'day' ? ' selected' : '') + '>أيام</option></select></div>' +
-      '<div class="wl-hint">سيب الرقم فاضي لو عايز الرسالة تفضل لحد ما توقفها. المدة بتبدأ من لحظة ما تضغط حفظ.</div></div>' +
+      '<div class="wl-hint" id="wlDurHint">سيب الرقم فاضي لو عايز الرسالة تفضل لحد ما توقفها. المدة بتبدأ من لحظة ما تضغط حفظ.</div></div>' +
       '<div><label class="wl-l" for="wlFreq">بتظهر</label><select id="wlFreq"><option value="once"' + (d.freq === 'once' ? ' selected' : '') + '>مرة واحدة لكل زائر</option><option value="always"' + (d.freq === 'always' ? ' selected' : '') + '>في كل زيارة</option></select></div>' +
       '<div class="wl-prev-h">معاينة (زي ما هتظهر في الموقع)</div><div class="wl-stage" id="wlPrev"></div>' +
       '<button type="button" class="ord-btn primary" id="wlSave"' + (busy ? ' disabled' : '') + '>حفظ الرسالة</button>' +
@@ -5469,6 +5570,7 @@ window.TEVES_DEMO = (function () {
       '<div class="wl-hint">كل مرة تحفظ فيها، المدة بتبدأ من جديد، والزوار اللي شافوا الرسالة قبل كده هيشوفوها تاني (في وضع مرة واحدة لكل زائر).</div>' +
       '<div class="cp-msg' + (note.charAt(0) === '!' ? ' err' : '') + '" id="wlMsg" role="status">' + esc(note.replace(/^!/, '')) + '</div></div></div>';
     updatePreview();
+    syncDuration();
   }
 
   async function load() {
@@ -5487,7 +5589,7 @@ window.TEVES_DEMO = (function () {
   async function save() {
     if (busy) return;
     const d = readForm();
-    if (d.enabled && !d.body.trim()) { note = '!اكتب نص الرسالة'; return render(); }
+    if (d.enabled && !d.body.trim() && !d.coupon) { note = '!اكتب نص الرسالة أو اختار كوبون'; return render(); }
     let minutes = null;
     const n = digits(d.num).trim();
     if (n !== '') {
@@ -5495,6 +5597,8 @@ window.TEVES_DEMO = (function () {
       minutes = Number(n) * UNITS[d.unit];
       if (minutes > MAX_MIN) { note = '!أقصى مدة 3650 يوم'; return render(); }
     }
+    const L = couponLife(d.coupon);
+    if (L.has && !L.expired) { minutes = Math.min(MAX_MIN, Math.max(1, Math.ceil(L.ms / 60000))); }
     busy = true; note = ''; draft = d; render();
     try {
       await A().request('/rest/v1/rpc/save_welcome', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
@@ -5541,6 +5645,7 @@ window.TEVES_DEMO = (function () {
   }
   view.addEventListener('change', (e) => {
     if (e.target.id === 'wlCoupon' && e.target.value === '__new__') { e.target.value = draft && draft.coupon ? draft.coupon : ''; return goNewCoupon(); }
+    if (e.target.id === 'wlCoupon') syncDuration();
     if (/^wl/.test(e.target.id || '')) updatePreview();
   });
   document.addEventListener('teves:view', (e) => { if (e.detail === 'welcome') { if (!loaded) load(); else refreshCoupons(); } });
@@ -5633,7 +5738,7 @@ window.TEVES_DEMO = (function () {
   }
   function paint() {
     let h = '<div class="cu-wrap">';
-    h += '<div class="cu-head"><h3>العملاء</h3><p>كل عميل بطلباته، محسوب من الطلبات اللي عندك. مفيش حاجة بتتخزن هنا.</p></div>';
+    h += '<div class="cu-head"><h3>العملاء</h3></div>';
     if (failed) h += '<div class="cu-err"><span>تعذر تحميل العملاء</span><button type="button" class="ord-btn" id="cuRetry">إعادة المحاولة</button></div>';
     else if (loading && !loaded) h += '<div class="cu-empty">جارٍ التحميل…</div>';
     else {
@@ -5915,5 +6020,213 @@ window.TEVES_DEMO = (function () {
   });
 })();
   </script>
+  <script>
+/* Teves dashboard: keeps the announcements ticker card inside the announcements page (welcome view). */
+(function () {
+  'use strict';
+  function move() {
+    var slot = document.getElementById('tickerSlot');
+    var card = document.getElementById('tickerCard');
+    if (!slot || !card || card.parentNode === slot) return;
+    slot.appendChild(card);
+  }
+  function boot() {
+    var wv = document.getElementById('welcomeView');
+    if (wv && window.MutationObserver) new MutationObserver(move).observe(wv, { childList: true, subtree: true });
+    document.addEventListener('teves:view', function (e) { if (e.detail === 'welcome') setTimeout(move, 40); });
+    setTimeout(move, 600); setTimeout(move, 1600);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+}());
+</script>
+<script>
+/* ===== صفحة الاحصائيات ===== */
+(function () {
+  'use strict';
+  const view = document.getElementById('statsView');
+  if (!view) return;
+  const A = () => window.TevesAdmin;
+  const esc = (v) => A().esc(v);
+  const rpc = (name, body) => A().request('/rest/v1/rpc/' + name, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then((r) => r.json());
+
+  const stStyle = document.createElement('style');
+  stStyle.textContent =
+    '#statsView .st-wrap{max-width:100%}' +
+    '.st-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 14px}' +
+    '.st-head h3{margin:0;font-size:19px;font-weight:800;color:var(--wine)}' +
+    '.st-head p{margin:5px 0 0;font-size:12px;color:var(--muted)}' +
+    '.st-range{display:flex;gap:6px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px}' +
+    '.st-rb{border:0;background:transparent;color:var(--ink);font-family:inherit;font-size:12px;font-weight:800;padding:7px 13px;border-radius:999px;cursor:pointer}' +
+    '.st-rb.on{background:var(--wine);color:#fff}' +
+    '.st-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}' +
+    '@media (max-width:640px){.st-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}' +
+    '.st-kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 13px;position:relative;overflow:hidden}' +
+    '.st-kpi::before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:4px;background:var(--wine)}' +
+    '.st-kpi.g::before{background:#b08d57}.st-kpi.b::before{background:#3b6ea5}.st-kpi.r::before{background:#b3261e}.st-kpi.n::before{background:#2e7d5b}' +
+    '.st-kl{font-size:11.5px;color:var(--muted);font-weight:700;margin:0 0 6px}' +
+    '.st-kv{font-size:20px;font-weight:900;color:var(--ink);line-height:1.1;letter-spacing:-.2px}' +
+    '.st-kv small{font-size:11px;font-weight:800;color:var(--muted);margin-inline-start:3px}' +
+    '.st-kd{font-size:11px;font-weight:800;margin:7px 0 0}' +
+    '.st-kd.up{color:#2e7d5b}.st-kd.dn{color:#b3261e}.st-kd.fl{color:var(--muted)}' +
+    '.st-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px}' +
+    '.st-ct{font-size:13px;font-weight:800;color:var(--wine);margin:0 0 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}' +
+    '.st-ct span{font-size:11px;font-weight:700;color:var(--muted)}' +
+    '.st-bars{display:flex;flex-direction:row;direction:ltr;align-items:flex-end;gap:3px;height:132px;padding-top:6px}' +
+    '.st-b{flex:1;min-width:2px;border-radius:4px 4px 0 0;background:linear-gradient(180deg,#8a0b45,#5e002d);transition:height .3s;position:relative}' +
+    '.st-b.gold{background:linear-gradient(180deg,#d3b483,#b08d57)}' +
+    '.st-b.zero{background:rgba(94,0,45,.10)}' +
+    '.st-x{display:flex;flex-direction:row;direction:ltr;justify-content:space-between;margin-top:7px;font-size:10.5px;color:var(--muted);font-weight:700}' +
+    '.st-legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}' +
+    '.st-lg{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:var(--ink)}' +
+    '.st-dot{width:9px;height:9px;border-radius:3px;display:inline-block}' +
+    '.st-split{display:flex;align-items:center;gap:16px;flex-wrap:wrap}' +
+    '.st-donut{position:relative;width:112px;height:112px;flex:none}' +
+    '.st-donut b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:17px;font-weight:900;color:var(--ink)}' +
+    '.st-donut b i{font-size:10px;font-weight:700;color:var(--muted);font-style:normal;margin-top:1px}' +
+    '.st-rows{flex:1;min-width:170px;display:grid;gap:8px}' +
+    '.st-row{display:grid;grid-template-columns:1fr auto;gap:8px;font-size:12px;font-weight:700;color:var(--ink)}' +
+    '.st-row i{font-style:normal;color:var(--muted);font-weight:800}' +
+    '.st-line{height:8px;border-radius:999px;background:#f1eae4;overflow:hidden;margin-top:5px;grid-column:1/-1}' +
+    '.st-line span{display:block;height:100%;border-radius:999px}' +
+    '.st-tbl{width:100%;border-collapse:collapse;font-size:12px}' +
+    '.st-tbl th{text-align:right;font-size:11px;color:var(--muted);font-weight:800;padding:0 0 8px}' +
+    '.st-tbl td{padding:7px 0;border-top:1px solid var(--line);font-weight:700;color:var(--ink)}' +
+    '.st-tbl td.n{font-weight:900;white-space:nowrap}' +
+    '.st-empty{text-align:center;color:var(--muted);font-size:12.5px;font-weight:700;padding:22px 8px}' +
+    '.st-err{background:#fff5f4;border:1px solid #f3cfcb;color:#8d1f18;border-radius:12px;padding:12px;font-size:12.5px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:10px}' +
+    '.st-err button{border:0;background:var(--wine);color:#fff;font-family:inherit;font-weight:800;font-size:12px;padding:8px 12px;border-radius:999px;cursor:pointer}';
+  document.head.appendChild(stStyle);
+
+  let days = 30, data = null, loading = false, failed = false;
+  const fmt = (n) => (Math.round(Number(n) || 0)).toLocaleString('en-US');
+  const money = (n) => fmt(n) + ' ج';
+  const pct = (a, b) => { if (!b) return a ? 100 : 0; return Math.round(((a - b) / b) * 100); };
+
+  function delta(cur, prev, label) {
+    if (!prev && !cur) return '<p class="st-kd fl">مفيش بيانات للمقارنة</p>';
+    const p = pct(cur, prev);
+    if (p === 0) return '<p class="st-kd fl">زي الفترة اللي قبلها</p>';
+    const up = p > 0;
+    return '<p class="st-kd ' + (up ? 'up' : 'dn') + '">' + (up ? '▲' : '▼') + ' ' + Math.abs(p) + '% ' + label + '</p>';
+  }
+
+  function barChart(rows, key, gold) {
+    const max = Math.max(1, ...rows.map((r) => Number(r[key]) || 0));
+    let html = '<div class="st-bars">';
+    rows.forEach((r) => {
+      const v = Number(r[key]) || 0;
+      const h = v ? Math.max(5, Math.round((v / max) * 100)) : 3;
+      html += '<div class="st-b' + (v ? (gold ? ' gold' : '') : ' zero') + '" style="height:' + h + '%" title="' + esc(r.d) + ' — ' + esc(fmt(v)) + '"></div>';
+    });
+    html += '</div>';
+    if (rows.length) {
+      const first = rows[0].d, last = rows[rows.length - 1].d;
+      html += '<div class="st-x"><span>' + esc(first) + '</span><span>' + esc(rows[Math.floor(rows.length / 2)].d) + '</span><span>' + esc(last) + '</span></div>';
+    }
+    return html;
+  }
+
+  function render() {
+    if (loading && !data) { view.innerHTML = '<div class="st-empty">جار تحميل الاحصائيات...</div>'; return; }
+    if (failed && !data) {
+      view.innerHTML = '<div class="st-wrap"><div class="st-err"><span>تعذر تحميل الاحصائيات</span><button type="button" id="stRetry">إعادة المحاولة</button></div></div>';
+      return;
+    }
+    const d = data || {};
+    const daily = Array.isArray(d.daily) ? d.daily : [];
+    const tops = Array.isArray(d.top_products) ? d.top_products : [];
+    const cps = Array.isArray(d.top_coupons) ? d.top_coupons : [];
+    const totalOrders = Number(d.orders) || 0;
+    const cancelled = Number(d.cancelled) || 0;
+    const completed = Number(d.completed) || 0;
+    const fresh = Number(d.new_orders) || 0;
+    const paid = Number(d.paid_orders) || 0;
+
+    let html = '<div class="st-wrap"><div class="st-head"><div><h3>الاحصائيات</h3><p>أرقام الطلبات والمبيعات في الفترة اللي تختارها.</p></div>' +
+      '<div class="st-range">' +
+      [7, 30, 90].map((n) => '<button type="button" class="st-rb' + (days === n ? ' on' : '') + '" data-d="' + n + '">' + n + ' يوم</button>').join('') +
+      '</div></div>';
+
+    if (!totalOrders) {
+      html += '<div class="st-card"><div class="st-empty">مفيش طلبات في الفترة دي.</div></div></div>';
+      view.innerHTML = html;
+      return;
+    }
+
+    html += '<div class="st-kpis">' +
+      '<div class="st-kpi"><p class="st-kl">إجمالي المبيعات</p><div class="st-kv">' + esc(money(d.revenue)) + '</div>' + delta(Number(d.revenue) || 0, Number(d.prev_revenue) || 0, 'عن الفترة اللي قبلها') + '</div>' +
+      '<div class="st-kpi g"><p class="st-kl">عدد الطلبات</p><div class="st-kv">' + esc(fmt(totalOrders)) + '</div>' + delta(totalOrders, Number(d.prev_orders) || 0, 'عن الفترة اللي قبلها') + '</div>' +
+      '<div class="st-kpi b"><p class="st-kl">متوسط الطلب</p><div class="st-kv">' + esc(money(d.avg_order)) + '</div>' + delta(Number(d.avg_order) || 0, Number(d.prev_avg) || 0, 'عن الفترة اللي قبلها') + '</div>' +
+      '<div class="st-kpi n"><p class="st-kl">عملاء اشتروا</p><div class="st-kv">' + esc(fmt(d.customers)) + '<small>عميل</small></div></div>' +
+      '<div class="st-kpi g"><p class="st-kl">قطع اتباعت</p><div class="st-kv">' + esc(fmt(d.items_sold)) + '<small>قطعة</small></div></div>' +
+      '<div class="st-kpi r"><p class="st-kl">خصومات وكوبونات</p><div class="st-kv">' + esc(money(d.discount_total)) + '</div></div>' +
+      '</div>';
+
+    html += '<div class="st-card"><p class="st-ct">الطلبات كل يوم <span>أطول عمود = أكبر عدد طلبات في يوم</span></p>' + barChart(daily, 'orders', false) + '</div>';
+    html += '<div class="st-card"><p class="st-ct">المبيعات كل يوم <span>الإجمالي بعد الخصم، من غير الطلبات الملغية</span></p>' + barChart(daily, 'revenue', true) + '</div>';
+
+    const seg = (v) => (totalOrders ? Math.round((v / totalOrders) * 100) : 0);
+    const pc = seg(completed), pn = seg(fresh), px = seg(cancelled);
+    html += '<div class="st-card"><p class="st-ct">حالة الطلبات</p><div class="st-split">' +
+      '<div class="st-donut"><svg viewBox="0 0 42 42" width="112" height="112">' +
+      '<circle cx="21" cy="21" r="15.9" fill="none" stroke="#f1eae4" stroke-width="7"></circle>' +
+      '<circle cx="21" cy="21" r="15.9" fill="none" stroke="#2e7d5b" stroke-width="7" stroke-dasharray="' + pc + ' ' + (100 - pc) + '" stroke-dashoffset="0" transform="rotate(-90 21 21)"></circle>' +
+      '<circle cx="21" cy="21" r="15.9" fill="none" stroke="#b08d57" stroke-width="7" stroke-dasharray="' + pn + ' ' + (100 - pn) + '" stroke-dashoffset="' + (-pc) + '" transform="rotate(-90 21 21)"></circle>' +
+      '<circle cx="21" cy="21" r="15.9" fill="none" stroke="#b3261e" stroke-width="7" stroke-dasharray="' + px + ' ' + (100 - px) + '" stroke-dashoffset="' + (-pc - pn) + '" transform="rotate(-90 21 21)"></circle>' +
+      '</svg><b>' + esc(fmt(totalOrders)) + '<i>طلب</i></b></div>' +
+      '<div class="st-rows">' +
+      [['مكتمل', completed, '#2e7d5b'], ['جديد', fresh, '#b08d57'], ['ملغي', cancelled, '#b3261e']].map((r) =>
+        '<div class="st-row"><span>' + r[0] + '</span><i>' + r[1] + ' طلب</i><div class="st-line"><span style="width:' + (totalOrders ? Math.round((r[1] / totalOrders) * 100) : 0) + '%;background:' + r[2] + '"></span></div></div>'
+      ).join('') +
+      '</div></div></div>';
+
+    if (tops.length) {
+      const mx = Math.max(1, ...tops.map((t) => Number(t.revenue) || 0));
+      html += '<div class="st-card"><p class="st-ct">أكتر منتجات بتبيع <span>حسب قيمة المبيعات</span></p><div class="st-rows">' +
+        tops.map((t) => '<div class="st-row"><span>' + esc(t.name || 'منتج') + '</span><i>' + esc(fmt(t.qty)) + ' قطعة · ' + esc(money(t.revenue)) + '</i><div class="st-line"><span style="width:' + Math.round(((Number(t.revenue) || 0) / mx) * 100) + '%;background:linear-gradient(90deg,#8a0b45,#5e002d)"></span></div></div>').join('') +
+        '</div></div>';
+    }
+
+    if (cps.length) {
+      html += '<div class="st-card"><p class="st-ct">الكوبونات المستخدمة <span>أكتر 6 كوبونات</span></p><table class="st-tbl"><thead><tr><th>الكود</th><th>مرات الاستخدام</th><th>الخصم</th></tr></thead><tbody>' +
+        cps.map((c) => '<tr><td>' + esc(c.code || '') + '</td><td class="n">' + esc(fmt(c.uses)) + '</td><td class="n">' + esc(money(c.discount)) + '</td></tr>').join('') +
+        '</tbody></table></div>';
+    }
+
+    html += '</div>';
+    view.innerHTML = html;
+  }
+
+  async function load() {
+    if (loading) return;
+    loading = true; failed = false;
+    if (!data) render();
+    try {
+      const j = await rpc('stats_page', { p_days: days });
+      data = j && typeof j === 'object' ? j : {};
+      if (Array.isArray(data)) data = data[0] || {};
+      failed = false;
+    } catch (e) {
+      failed = true;
+      if (A().showToast) A().showToast('تعذر تحميل الاحصائيات');
+    }
+    loading = false;
+    render();
+  }
+
+  view.addEventListener('click', (ev) => {
+    const rb = ev.target.closest('.st-rb');
+    if (rb) { const n = Number(rb.dataset.d) || 30; if (n !== days) { days = n; data = null; render(); load(); } return; }
+    if (ev.target.id === 'stRetry') { load(); }
+  });
+
+  document.addEventListener('teves:view', (ev) => {
+    const v = typeof ev.detail === 'string' ? ev.detail : (ev.detail && ev.detail.view);
+    if (v === 'stats') { if (!data) load(); else render(); }
+  });
+
+  if (!view.hidden) load();
+})();
+</script>
 </body>
 </html>
