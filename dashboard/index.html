@@ -5181,6 +5181,7 @@ window.TEVES_DEMO = (function () {
     '.cp-st{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;background:#e8f5ea;color:#2f7a3d}.cp-st.off{background:#f1ecee;color:var(--muted)}.cp-st.exp{background:#fdecec;color:#a01c1c}' +
     '.cp-once{display:flex;align-items:center;gap:8px;align-self:end;font-size:13.5px;font-weight:700;color:var(--wine);cursor:pointer}.cp-once input{width:20px;height:20px;flex:none;accent-color:var(--wine)}' +
     '.cp-time{flex-basis:100%;font-size:12.5px;color:var(--muted)}' +
+    '.cp-hint{font-size:11.5px;color:var(--muted);line-height:1.55;margin:0}' +
     '.cp-acts{display:flex;flex-wrap:wrap;gap:8px;margin-inline-start:auto}' +
     '.cp-edit{flex-basis:100%;display:grid;grid-template-columns:1fr 1fr;gap:12px;border-top:1px solid var(--line);padding-top:10px}' +
     '.cp-edit .cp-f>label{font-size:12.5px;font-weight:700;color:var(--muted);margin:0}.cp-edit .cp-edit-acts{grid-column:1/-1;display:flex;gap:8px}' +
@@ -5233,13 +5234,13 @@ window.TEVES_DEMO = (function () {
       (st === 'exp' ? '' : '<button type="button" class="ord-btn" data-act="toggle" data-code="' + esc(c.code) + '"' + (busy ? ' disabled' : '') + '>' + (c.active ? 'إيقاف' : 'تفعيل') + '</button>') +
       '<button type="button" class="ord-btn" data-act="edit" data-code="' + esc(c.code) + '"' + (busy ? ' disabled' : '') + '>تعديل</button>' +
       '<button type="button" class="ord-btn danger" data-act="del" data-code="' + esc(c.code) + '"' + (busy ? ' disabled' : '') + '>حذف</button></div>' +
-      '<div class="cp-time">' + esc(timeLine(c)) + ' | مرة واحدة لكل رقم' + ' | ' + (c.max_uses == null ? 'أقصى عدد استخدامات: لا نهائي' : 'أقصى عدد استخدامات: ' + esc(c.max_uses)) + '</div>';
+      '<div class="cp-time">' + esc(timeLine(c)) + ' | مرة واحدة لكل رقم' + ' | ' + (c.max_uses == null ? 'أقصى عدد أشخاص يستخدموا الكوبون: لا نهائي' : 'أقصى عدد أشخاص يستخدموا الكوبون: ' + esc(c.max_uses)) + '</div>';
     if (editing === c.code) {
       h += '<div class="cp-edit">' +
         '<div class="cp-f"><label for="cpEKind">نوع الخصم</label>' + kindSelect('cpEKind').replace('value="' + c.kind + '"', 'value="' + c.kind + '" selected') + '</div>' +
         '<div class="cp-f"><label for="cpEVal">' + (c.kind === 'fixed' ? 'المبلغ بالجنيه' : 'النسبة %') + '</label><input id="cpEVal" type="text" inputmode="numeric" maxlength="6" value="' + esc(c.value) + '"></div>' +
         '<div class="cp-f cp-full"><label for="cpENum">مدة جديدة من دلوقتي</label><div class="cp-two"><input id="cpENum" type="text" inputmode="numeric" maxlength="7" placeholder="المدة (رقم)" disabled>' + unitSelect('cpEUnit', true) + '</div></div>' +
-        '<div class="cp-f"><label for="cpEMax">أقصى عدد استخدامات</label><input id="cpEMax" type="text" inputmode="numeric" maxlength="5" placeholder="فاضي = لا نهائي" value="' + (c.max_uses == null ? '' : esc(c.max_uses)) + '"></div>' +
+        '<div class="cp-f"><label for="cpEMax">أقصى عدد أشخاص يستخدموا الكوبون</label><input id="cpEMax" type="text" inputmode="numeric" maxlength="5" placeholder="فاضي = لا نهائي" value="' + (c.max_uses == null ? '' : esc(c.max_uses)) + '"><div class="cp-hint">كل رقم هاتف يعتبر شخص مختلف</div></div>' +
         '<div class="cp-edit-acts cp-full"><button type="button" class="ord-btn primary" data-act="save"' + (busy ? ' disabled' : '') + '>حفظ</button><button type="button" class="ord-btn" data-act="cancel">إلغاء</button></div></div>';
     }
     return h + '</div>';
@@ -5262,7 +5263,7 @@ window.TEVES_DEMO = (function () {
         '<div class="cp-f"><label for="cpKind">نوع الخصم</label>' + kindSelect('cpKind') + '</div>' +
         '<div class="cp-f"><label for="cpPct">قيمة الخصم</label><input id="cpPct" type="text" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="النسبة % (من 1 إلى 95)"></div>' +
         '<div class="cp-f cp-full"><label for="cpNum">المدة</label><div class="cp-two"><input id="cpNum" type="text" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="مثال: 7">' + unitSelect('cpUnit', false) + '</div></div>' +
-        '<div class="cp-f"><label for="cpMax">أقصى عدد استخدامات</label><input id="cpMax" type="text" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="فاضي = لا نهائي"></div>' +
+        '<div class="cp-f"><label for="cpMax">أقصى عدد أشخاص يستخدموا الكوبون</label><input id="cpMax" type="text" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="فاضي = لا نهائي"><div class="cp-hint">كل رقم هاتف يعتبر شخص مختلف</div></div>' +
         '<button type="button" class="ord-btn primary cp-full" id="cpAdd">إضافة الكوبون</button></div>' +
         '<div class="cp-msg" id="cpMsg" role="status"></div><div id="cpList"></div></div>';
     }
@@ -5300,7 +5301,7 @@ window.TEVES_DEMO = (function () {
     const unit = document.getElementById('cpUnit').value;
     const maxRaw = (document.getElementById('cpMax').value || '').replace(/[^0-9]/g, '');
     const maxUses = maxRaw ? parseInt(maxRaw, 10) : null;
-    if (maxUses !== null && (maxUses < 1 || maxUses > 99999)) { note = '!أقصى عدد استخدامات لازم يكون رقم من 1 لـ 99999'; return setMsg(); }
+    if (maxUses !== null && (maxUses < 1 || maxUses > 99999)) { note = '!أقصى عدد أشخاص يستخدموا الكوبون لازم يكون رقم من 1 لـ 99999'; return setMsg(); }
     document.getElementById('cpCode').value = code;
     if (!/^[A-Z0-9]{3,20}$/.test(code)) { note = '!الكود لازم يكون من 3 إلى 20 حرف إنجليزي أو رقم بدون مسافات'; return setMsg(); }
     const vc = valCheck(kind, document.getElementById('cpPct').value);
@@ -5346,7 +5347,7 @@ window.TEVES_DEMO = (function () {
     const unit = document.getElementById('cpEUnit').value;
     const eMaxRaw = (document.getElementById('cpEMax').value || '').replace(/[^0-9]/g, '');
     const eMax = eMaxRaw ? parseInt(eMaxRaw, 10) : null;
-    if (eMax !== null && (eMax < 1 || eMax > 99999)) { note = '!أقصى عدد استخدامات لازم يكون رقم من 1 لـ 99999'; return setMsg(); }
+    if (eMax !== null && (eMax < 1 || eMax > 99999)) { note = '!أقصى عدد أشخاص يستخدموا الكوبون لازم يكون رقم من 1 لـ 99999'; return setMsg(); }
     const vc = valCheck(kind, document.getElementById('cpEVal').value);
     if (vc.error) { note = '!' + vc.error; return setMsg(); }
     let mode = 'keep', minutes = null;
