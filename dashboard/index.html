@@ -5411,7 +5411,9 @@ window.TEVES_DEMO = (function () {
 </script>
   <script>
 /* Teves dashboard: shipping tab. site_settings keys: shipping_price ("" = not set, "0" = free), free_shipping_min ("" = 1250 default),
-   free_ship_text_before / free_ship_text_after ("" = default wording; {المبلغ} is replaced with the remaining amount). */
+   free_ship_text_before / free_ship_text_after ("" = default wording; {المبلغ} is replaced with the remaining amount).
+   bar_enabled ("true"/"false" - whether the free-shipping bar shows on the site at all) and bar_color (#RRGGBB - the bar
+   background colour; "" or invalid = the site falls back to #3A2118). */
 (function () {
   'use strict';
   const A = () => window.TevesAdmin;
@@ -5420,9 +5422,93 @@ window.TEVES_DEMO = (function () {
   const shStyle = document.createElement('style');
   shStyle.textContent = '.sh-field{min-width:0;margin-top:2px}' +
     '.sh-lbl{font-size:13px;font-weight:800;color:var(--wine);margin:4px 0 6px}' +
-    '.sh-help{font-size:11.5px;color:var(--muted);line-height:1.55;margin:6px 2px 0}';
+    '.sh-help{font-size:11.5px;color:var(--muted);line-height:1.55;margin:6px 2px 0}' +
+    '.sh-switch{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-weight:700;color:var(--wine);font-size:13.5px}' +
+    '.sh-switch input{position:absolute;opacity:0;pointer-events:none}' +
+    '.sh-track{width:44px;height:26px;border-radius:999px;background:var(--line);position:relative;transition:background .2s;flex:none}' +
+    '.sh-track:after{content:"";position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2);transition:transform .2s}' +
+    '.sh-switch input:checked + .sh-track{background:var(--wine)}' +
+    '.sh-switch input:checked + .sh-track:after{transform:translateX(-18px)}' +
+    '.sh-switch input:focus-visible + .sh-track{outline:2px solid var(--gold);outline-offset:2px}' +
+    '.sh-color{display:flex;align-items:center;gap:10px;flex-wrap:wrap}' +
+    '.sh-color input[type=color]{width:56px;height:42px;padding:0;border:1px solid var(--line);border-radius:var(--radius-sm);background:#fff;cursor:pointer;flex:none}' +
+    '.sh-hex{flex:1 1 140px;min-width:120px;box-sizing:border-box;border:1px solid var(--line);border-radius:var(--radius-sm);padding:10px 12px;font:inherit;font-weight:700;letter-spacing:.5px;color:#2b2320;background:#fff;outline-color:var(--wine);direction:ltr;text-align:left}' +
+    '.sh-prev{border-radius:10px;padding:11px 13px;border-top:1px solid rgba(184,154,104,.55);border-bottom:1px solid rgba(184,154,104,.65)}' +
+    '.sh-prev-inner{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}' +
+    '.sh-prev-text{flex:1 1 150px;font-size:13px;font-weight:700;line-height:1.5;color:var(--pv-ink,#fbf3ea)}' +
+    '.sh-prev-text strong{font-weight:800;color:var(--pv-amt,#f6cf95)}' +
+    '.sh-prev-track{flex:1 1 100%;height:10px;border-radius:999px;background:var(--pv-track,rgba(255,255,255,.16));overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.35)}' +
+    '.sh-prev-fill{height:100%;border-radius:999px;background-image:var(--pv-fill,linear-gradient(90deg,#f6cf95 0%,#c8863c 100%));background-size:22.6px 22.6px,100% 100%}' +
+    '.sh-prev-badge{display:inline-flex;align-items:center;padding:4px 11px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap;background:var(--pv-pill,#f6cf95);color:var(--pv-pillink,#2a0a16)}';
   document.head.appendChild(shStyle);
   let current = null, freeMin = null, txtBefore = '', txtAfter = '', loaded = false, loading = false, failed = false, busy = false, note = '';
+  let barOn = true, barColor = '#3A2118';
+  const DEFAULT_BAR = '#3A2118';
+  // "" or invalid -> '' (caller falls back to DEFAULT_BAR); accepts #abc / #aabbcc / abc / aabbcc
+  const normHex = (v) => {
+    const raw = String(v == null ? '' : v).trim();
+    const m = /^#?([0-9a-f]{6})$/i.exec(raw) || /^#?([0-9a-f]{3})$/i.exec(raw);
+    if (!m) return '';
+    let h = m[1].toUpperCase();
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    return '#' + h;
+  };
+  // Same rule the site uses: pick the ink that reads better on the chosen bar colour.
+  // Dark bar -> cream wording, gold amount, gold pill with dark text. Light bar -> dark wording, wine amount, dark pill with cream text.
+  const lum = (hex) => {
+    const c = [1, 3, 5].map((i) => {
+      const v = parseInt(hex.substr(i, 2), 16) / 255;
+      return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  };
+  const contrast = (a, b) => {
+    const x = lum(a), y = lum(b), hi = Math.max(x, y), lo = Math.min(x, y);
+    return (hi + 0.05) / (lo + 0.05);
+  };
+  const palette = (hex) => {
+    const dark = contrast(hex, '#fbf3ea') >= contrast(hex, '#2b2320');
+    return {
+      dark: dark,
+      r: parseInt(hex.slice(1, 3), 16), g: parseInt(hex.slice(3, 5), 16), b: parseInt(hex.slice(5, 7), 16),
+      ink: dark ? '#fbf3ea' : '#2b2320',
+      amt: dark ? '#f6cf95' : '#5e002d',
+      track: dark ? 'rgba(255,255,255,.16)' : 'rgba(0,0,0,.12)',
+      fill: dark
+        ? 'repeating-linear-gradient(-45deg,rgba(255,255,255,.32) 0 8px,transparent 8px 16px),linear-gradient(90deg,#f6cf95 0%,#dda45e 55%,#c8863c 100%)'
+        : 'repeating-linear-gradient(-45deg,rgba(255,255,255,.35) 0 8px,transparent 8px 16px),linear-gradient(90deg,#8c1d4c 0%,#5e002d 100%)',
+      pill: dark ? '#f6cf95' : '#2E1A12',
+      pillInk: dark ? '#2a0a16' : '#fbf3ea',
+      free: dark ? '#8fe9b3' : '#1b7a43'
+    };
+  };
+  // Live preview of the whole bar inside the tab (updates while the picker is dragged).
+  function updatePreview() {
+    const box = document.getElementById('shPrev');
+    if (!box) return;
+    const hex = normHex((document.getElementById('shBarColor') || {}).value) || barColor || DEFAULT_BAR;
+    const p = palette(hex);
+    box.style.background = hex;
+    box.style.boxShadow = '0 6px 16px rgba(' + p.r + ',' + p.g + ',' + p.b + ',.30)';
+    box.style.setProperty('--pv-ink', p.ink);
+    box.style.setProperty('--pv-amt', p.amt);
+    box.style.setProperty('--pv-track', p.track);
+    box.style.setProperty('--pv-fill', p.fill);
+    box.style.setProperty('--pv-pill', p.pill);
+    box.style.setProperty('--pv-pillink', p.pillInk);
+    const th = Number(digits((document.getElementById('shFree') || {}).value).replace(/\s+/g, '')) || 1250;
+    const rem = Math.max(1, Math.round(th * 0.6));
+    const txt = document.getElementById('shPrevText');
+    if (txt) txt.innerHTML = 'متبقي لك <strong>' + rem + ' جنيه</strong> على الشحن المجاني';
+    const fill = document.getElementById('shPrevFill');
+    if (fill) fill.style.width = Math.max(8, Math.round(((th - rem) / th) * 100)) + '%';
+    const badge = document.getElementById('shPrevBadge');
+    if (badge) badge.textContent = 'شحن مجاني عند ' + th + ' ج';
+    const onEl = document.getElementById('shBarOn');
+    const on = onEl ? onEl.checked : barOn;
+    const cap = document.getElementById('shPrevCap');
+    if (cap) cap.textContent = 'معاينة زي ما هيظهر في الموقع (مثال: عميل باقي له ' + rem + ' من أصل ' + th + ').' + (on ? '' : ' الشريط مقفول دلوقتي، فمش هيظهر.');
+  }
   const esc = (v) => A().esc(v);
   const digits = (v) => String(v == null ? '' : v)
     .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
@@ -5453,6 +5539,10 @@ window.TEVES_DEMO = (function () {
     const keepFree = (document.getElementById('shFree') || {}).value;
     const keepB = (document.getElementById('shTextBefore') || {}).value;
     const keepA = (document.getElementById('shTextAfter') || {}).value;
+    const onEl = document.getElementById('shBarOn');
+    const keepOn = onEl ? onEl.checked : barOn;
+    const hexEl = document.getElementById('shBarColor');
+    const keepHex = normHex(hexEl ? hexEl.value : '') || barColor;
     view.innerHTML = '<div class="cp-wrap"><div class="cp-head"><h3>سعر الشحن</h3><p>كل الأرقام هنا بالجنيه، وبتتحفظ كلها بزرار حفظ واحد.</p></div>' +
       '<div class="cp-form" style="grid-template-columns:1fr">' +
       '<div class="sh-field"><div class="sh-lbl">سعر الشحن (جنيه)</div>' +
@@ -5467,32 +5557,45 @@ window.TEVES_DEMO = (function () {
       '<div class="sh-field"><div class="sh-lbl">كلام الشريط لما الشحن يبقى مجاني</div>' +
       '<input id="shTextAfter" type="text" autocomplete="off" maxlength="90" placeholder="سيبها فاضية لو عايز الكلام الافتراضي" value="' + esc(keepA != null ? keepA : txtAfter) + '">' +
       '<div class="sh-help">لو سيبتها فاضية، الشريط بيقول: مبروك! حصلتِ على الشحن المجاني.</div></div>' +
+      '<div class="sh-field"><div class="sh-lbl">إظهار شريط الشحن</div>' +
+      '<label class="sh-switch"><input type="checkbox" id="shBarOn"' + (keepOn ? ' checked' : '') + '><span class="sh-track"></span><span id="shBarOnState">' + (keepOn ? 'ظاهر' : 'مخفي') + '</span></label>' +
+      '<div class="sh-help">لو قفلتها، شريط الشحن المجاني مش هيظهر خالص في الموقع، ومش هياخد أي مساحة في أعلى الصفحة.</div></div>' +
+      '<div class="sh-field"><div class="sh-lbl">لون الشريط</div>' +
+      '<div class="sh-color"><input type="color" id="shBarPick" value="' + esc(keepHex) + '" aria-label="لون الشريط"><input type="text" id="shBarColor" class="sh-hex" maxlength="7" autocomplete="off" spellcheck="false" value="' + esc(keepHex) + '"></div>' +
+      '<div class="sh-help">اختار اللون من المربع أو اكتب الكود بنفسك. الافتراضي ' + esc(DEFAULT_BAR) + '.</div></div>' +
+      '<div class="sh-field"><div class="sh-lbl">معاينة الشريط</div>' +
+      '<div class="sh-prev" id="shPrev"><div class="sh-prev-inner"><div class="sh-prev-text" id="shPrevText"></div><div class="sh-prev-track"><div class="sh-prev-fill" id="shPrevFill" style="width:40%"></div></div><span class="sh-prev-badge" id="shPrevBadge"></span></div></div>' +
+      '<div class="sh-help" id="shPrevCap"></div></div>' +
       '<div style="display:flex;gap:8px"><button type="button" class="ord-btn primary" id="shSave" style="flex:1"' + (busy ? ' disabled' : '') + '>حفظ</button>' +
       '<button type="button" class="ord-btn danger" id="shClear"' + (busy ? ' disabled' : '') + '>مسح السعر</button></div></div>' +
       '<div class="cp-msg' + (note.charAt(0) === '!' ? ' err' : '') + '" id="shMsg" role="status">' + esc(note.replace(/^!/, '')) + '</div></div>';
+    updatePreview();
   }
   async function load() {
     if (loading || !A()) return;
     loading = true; failed = false; render();
     try {
-      const res = await A().request('/rest/v1/site_settings?select=key,value&key=in.(shipping_price,free_shipping_min,free_ship_text_before,free_ship_text_after)');
+      const res = await A().request('/rest/v1/site_settings?select=key,value&key=in.(shipping_price,free_shipping_min,free_ship_text_before,free_ship_text_after,bar_enabled,bar_color)');
       const rows = await res.json();
       current = readNum(rows, 'shipping_price');
       freeMin = readNum(rows, 'free_shipping_min');
       txtBefore = readStr(rows, 'free_ship_text_before');
       txtAfter = readStr(rows, 'free_ship_text_after');
+      barOn = !/^(false|0|off|no)$/i.test(readStr(rows, 'bar_enabled'));
+      barColor = normHex(readStr(rows, 'bar_color')) || DEFAULT_BAR;
       loaded = true;
     } catch (e) { failed = true; }
     loading = false; render();
   }
-  async function write(price, free, before, after, okMsg) {
+  async function write(price, free, before, after, on, color, okMsg) {
     if (busy) return;
     busy = true; note = ''; render();
     try {
-      await A().request('/rest/v1/site_settings?on_conflict=key', { method: 'POST', headers: { 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=representation' }, body: JSON.stringify([{ key: 'shipping_price', value: price }, { key: 'free_shipping_min', value: free }, { key: 'free_ship_text_before', value: before }, { key: 'free_ship_text_after', value: after }]) });
+      await A().request('/rest/v1/site_settings?on_conflict=key', { method: 'POST', headers: { 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=representation' }, body: JSON.stringify([{ key: 'shipping_price', value: price }, { key: 'free_shipping_min', value: free }, { key: 'free_ship_text_before', value: before }, { key: 'free_ship_text_after', value: after }, { key: 'bar_enabled', value: on ? 'true' : 'false' }, { key: 'bar_color', value: color }]) });
       current = price === '' ? null : Number(price);
       freeMin = free === '' ? null : Number(free);
       txtBefore = before; txtAfter = after;
+      barOn = !!on; barColor = color;
       note = okMsg; A().showToast(okMsg);
     } catch (e) { note = '!لم يتم الحفظ: ' + e.message; A().showToast('تعذر حفظ إعدادات الشحن: ' + e.message); }
     busy = false; render();
@@ -5502,23 +5605,45 @@ window.TEVES_DEMO = (function () {
     const f = digits(document.getElementById('shFree').value).replace(/\s+/g, '');
     const b = (document.getElementById('shTextBefore').value || '').trim();
     const a = (document.getElementById('shTextAfter').value || '').trim();
+    const onEl = document.getElementById('shBarOn');
+    const on = onEl ? onEl.checked : barOn;
+    const hexRaw = (document.getElementById('shBarColor').value || '').trim();
+    const hex = normHex(hexRaw);
     if (v !== '' && (!/^\d{1,6}$/.test(v) || Number(v) > 100000)) { note = '!سعر الشحن لازم يكون رقم صحيح من 0 إلى 100000'; return render(); }
     if (f !== '' && (!/^\d{1,6}$/.test(f) || Number(f) < 1 || Number(f) > 100000)) { note = '!حد الشحن المجاني لازم يكون رقم من 1 إلى 100000'; return render(); }
-    write(v === '' ? '' : String(Number(v)), f === '' ? '' : String(Number(f)), b, a, 'تم حفظ إعدادات الشحن');
+    if (!hex) { note = '!لون الشريط لازم يكون كود لون صح زي #3A2118'; return render(); }
+    const hx = document.getElementById('shBarColor'); if (hx) hx.value = hex;
+    const pk = document.getElementById('shBarPick'); if (pk) pk.value = hex;
+    write(v === '' ? '' : String(Number(v)), f === '' ? '' : String(Number(f)), b, a, on, hex, 'تم حفظ إعدادات الشحن، والشريط ' + (on ? 'ظاهر' : 'مخفي') + ' بلون ' + hex);
   }
   view.addEventListener('click', (e) => {
     if (e.target.id === 'shRetry') return load();
     if (e.target.id === 'shSave') return saveAll();
     if (e.target.id === 'shClear') {
       A().customConfirm('مسح سعر الشحن', 'مش هيظهر سعر شحن في العربة، والعميل مش هيدفع حاجة على الشحن.', 'مسح السعر')
-        .then((ok) => { if (ok) write('', freeMin === null ? '' : String(freeMin), txtBefore, txtAfter, 'تم مسح سعر الشحن'); });
+        .then((ok) => {
+          if (!ok) return;
+          const onEl = document.getElementById('shBarOn');
+          const on = onEl ? onEl.checked : barOn;
+          const hex = normHex((document.getElementById('shBarColor') || {}).value) || barColor;
+          write('', freeMin === null ? '' : String(freeMin), txtBefore, txtAfter, on, hex, 'تم مسح سعر الشحن');
+        });
       return;
     }
   });
   view.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter') return;
     const id = e.target && e.target.id;
-    if (id === 'shVal' || id === 'shFree' || id === 'shTextBefore' || id === 'shTextAfter') { e.preventDefault(); saveAll(); }
+    if (id === 'shVal' || id === 'shFree' || id === 'shTextBefore' || id === 'shTextAfter' || id === 'shBarColor') { e.preventDefault(); saveAll(); }
+  });
+  view.addEventListener('input', (e) => {
+    const id = e.target && e.target.id;
+    if (id === 'shBarPick') { const h = normHex(e.target.value); if (h) { const f = document.getElementById('shBarColor'); if (f) f.value = h; } updatePreview(); }
+    else if (id === 'shBarColor') { const h = normHex(e.target.value); if (h) { const p = document.getElementById('shBarPick'); if (p) p.value = h; } updatePreview(); }
+    else if (id === 'shFree') { updatePreview(); }
+  });
+  view.addEventListener('change', (e) => {
+    if (e.target && e.target.id === 'shBarOn') { const s = document.getElementById('shBarOnState'); if (s) s.textContent = e.target.checked ? 'ظاهر' : 'مخفي'; updatePreview(); }
   });
   document.addEventListener('teves:view', (e) => { if (e.detail === 'shipping') { if (!loaded) load(); else render(); } });
 }());
