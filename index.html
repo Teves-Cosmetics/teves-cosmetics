@@ -1467,7 +1467,7 @@
     .product-sort{flex:0 1 auto;min-height:46px;padding:0 16px;border-radius:999px;border:1.5px solid rgba(94,0,45,.22);background:#fffdf9;color:#5e002d;font:inherit;font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 6px 18px rgba(94,0,45,.06)}
     .product-search:focus-within,.product-sort:focus{border-color:#5e002d;outline:none}
     .product-empty{margin:0 0 18px;text-align:center;color:#7d5f6d;font-size:14px}
-    @media(max-width:720px){.products-tools{gap:10px}.product-search{flex:1 1 100%;max-width:none}.product-sort{flex:1 1 100%}}
+    @media(max-width:720px){.products-tools{gap:10px;flex-wrap:nowrap}.product-search{flex:1 1 0;min-width:0;max-width:none}.product-sort{flex:0 0 26%;max-width:26%;min-width:0;padding:0 10px;font-size:13px;text-overflow:ellipsis}}
 
     /* Desktop: slightly smaller category circles so more fit across, plus arrow
        buttons to step the row (a mouse cannot swipe it). Phone keeps its swipe. */
