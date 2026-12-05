@@ -575,10 +575,12 @@
     .bulk-bar>div:first-child{color:#f7ecdf;font-size:13px}
     .bulk-bar strong{color:#e7c98a}
     .bulk-group{background:rgba(255,255,255,.07);border:1px solid rgba(184,154,104,.45);border-radius:12px}
-    .bulk-group select,.bulk-group input{background:rgba(255,253,249,.14)!important;color:#fff8ef!important;border:1px solid rgba(184,154,104,.5);border-radius:9px}
-    .bulk-group input:focus{background:#fffdf9!important;color:#5e002d!important;border-color:#b89a68}
-    .bulk-group input::placeholder{color:rgba(255,248,239,.65)}
-    .bulk-group select option{color:#5e002d;background:#fffdf9}
+    .bulk-group select,.bulk-group input{background:#fffdf9!important;color:#2f0016!important;-webkit-text-fill-color:#2f0016!important;border:1px solid #d9c6ad;border-radius:9px;font-weight:700}
+    .bulk-group select:focus,.bulk-group input:focus{background:#ffffff!important;color:#2f0016!important;-webkit-text-fill-color:#2f0016!important;border-color:#b89a68;box-shadow:0 0 0 3px rgba(184,154,104,.25);outline:none}
+    .bulk-group input::placeholder{color:#8d7c83!important;-webkit-text-fill-color:#8d7c83!important}
+
+
+    .bulk-group select option{color:#2f0016;background:#fffdf9}
     .bulk-controls button{border-radius:999px;font-weight:800;transition:background .15s ease,color .15s ease,border-color .15s ease}
     .bulk-controls .gold-btn{background:#b89a68!important;color:#3d0019!important;border:1px solid #b89a68!important}
     .bulk-controls .gold-btn:hover{background:#e7c98a!important;border-color:#e7c98a!important}
@@ -591,7 +593,6 @@
     main input::placeholder, main textarea::placeholder{color:#9a8b91;opacity:1}
     main input:disabled, main select:disabled, main textarea:disabled{color:#6b5b62;-webkit-text-fill-color:#6b5b62}
     .bulk-group input, .bulk-group select{color:#fff8ef!important;-webkit-text-fill-color:#fff8ef}
-    .bulk-group input::placeholder{color:rgba(255,248,239,.72)!important}
 
     @media (max-width: 700px) {
       .bulk-bar { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 10px; padding: 14px; }
@@ -1763,7 +1764,7 @@ button.view-tab{border-radius:0}
 .toolbar-title{grid-area:title;min-width:0;flex-wrap:nowrap}
 .toolbar h2{font-size:19px;white-space:nowrap}
 .toolbar .badge-count{flex:none}
-.filters-bar{grid-area:filters;display:grid;grid-template-columns:minmax(140px,1fr) 150px 150px 280px;gap:8px;max-width:none;flex:none;align-items:center;min-width:0}
+.filters-bar{grid-area:filters;display:grid;grid-template-columns:minmax(140px,1fr) 150px 150px 320px;gap:8px;max-width:none;flex:none;align-items:center;min-width:0}
 .filters-bar .search-wrapper{min-width:0;flex:none;width:100%}
 .filters-bar select{max-width:none!important;width:100%;min-width:0}
 .toolbar-actions{grid-area:actions;display:flex;flex-wrap:nowrap;align-items:center;gap:8px;justify-content:flex-end;min-width:0}
@@ -1920,9 +1921,9 @@ button.view-tab{border-radius:0}
           </select>
           <select id="sortFilter" style="max-width: 165px;">
             <option value="default">الترتيب المخصص (ده اللي بيظهر في الموقع)</option>
-            <option value="discounts">العروض والخصومات فقط</option>
-            <option value="price-asc">السعر: من الأقل للأعلى</option>
-            <option value="price-desc">السعر: من الأعلى للأقل</option>
+            <option value="discounts">العروض والخصومات فقط (ده بيظهر للإدارة فقط)</option>
+            <option value="price-asc">السعر: من الأقل للأعلى (ده بيظهر للإدارة فقط)</option>
+            <option value="price-desc">السعر: من الأعلى للأقل (ده بيظهر للإدارة فقط)</option>
           </select>
         </div>
 
@@ -4394,6 +4395,7 @@ window.TEVES_DEMO = (function () {
   const panel = document.getElementById('dashboardPanel');
   if (!panel) return;
   const STATUS = { new: 'جديد', completed: 'مكتمل', cancelled: 'ملغي' };
+  const ST_WORD = (k) => STATUS[k] || (k === 'processing' ? 'قيد التنفيذ' : k);
   const RANGES = [['day', '24 ساعة', 864e5], ['week', 'أسبوع', 7 * 864e5], ['month', 'شهر', 30 * 864e5], ['q', '3 شهور', 90 * 864e5], ['all', 'الكل', 0]];
   const esc = (v) => (A() ? A().esc(v) : String(v));
   let orders = [], loaded = false, loading = false, failed = false;
@@ -4641,12 +4643,12 @@ window.TEVES_DEMO = (function () {
     o.status = status; render(); updateCount();
     try {
       await patchStatus(o, status);
-      A().showToast('تم حفظ الحالة');
+      A().showToast('تم تغيير حالة ' + o.code + ' إلى ' + ST_WORD(status));
       try { stats = await fetchStats(); } catch (e) {}
       try { newCountAll = await fetchNewCount(); } catch (e) {}
     } catch (err) {
       o.status = prev;
-      A().showToast('تعذر الحفظ: ' + err.message);
+      A().showToast('تعذر تغيير حالة ' + o.code + ': ' + err.message);
     }
     updateCount(); render();
   }
@@ -4692,15 +4694,16 @@ window.TEVES_DEMO = (function () {
     else if (t.dataset.stSet) { setStatus(orders.find((x) => x.id === t.dataset.stSet), t.dataset.to); }
     else if (t.dataset.save) {
       const o = orders.find((x) => x.id === t.dataset.save);
-      const okSt = await A().customConfirm('تغيير حالة الطلب', 'حالة الطلب ' + o.code + ' هتتحول لـ «' + (STATUS_TXT[dirty.get(o.id)] || dirty.get(o.id)) + '».', 'تغيير الحالة');
+      const okSt = await A().customConfirm('تغيير حالة الطلب', 'حالة الطلب ' + o.code + ' هتتحول لـ «' + ST_WORD(dirty.get(o.id)) + '».', 'تغيير الحالة');
       if (!okSt) { dirty.delete(o.id); render(); return; }
       t.disabled = true; t.textContent = 'جارٍ الحفظ…';
-      try { await patchStatus(o, dirty.get(o.id)); A().showToast('تم حفظ الحالة'); } catch (err) { A().showToast('تعذر الحفظ: ' + err.message); }
+      const newSt = dirty.get(o.id);
+      try { await patchStatus(o, newSt); A().showToast('تم تغيير حالة ' + o.code + ' إلى ' + ST_WORD(newSt)); } catch (err) { A().showToast('تعذر تغيير حالة ' + o.code + ': ' + err.message); }
       updateCount(); render();
     } else if (t.dataset.resume) {
       const o = orders.find((x) => x.id === t.dataset.resume);
       const st = await pickStatus(); if (!st) return;
-      try { await patchStatus(o, st); A().showToast('تم استكمال الأوردر'); } catch (err) { A().showToast('تعذر الحفظ: ' + err.message); }
+      try { await patchStatus(o, st); A().showToast('تم تغيير حالة ' + o.code + ' إلى ' + ST_WORD(st)); } catch (err) { A().showToast('تعذر تغيير حالة ' + o.code + ': ' + err.message); }
       updateCount(); render();
     } else if (t.dataset.del) {
       const o = orders.find((x) => x.id === t.dataset.del);
