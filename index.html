@@ -2503,7 +2503,7 @@ try {
     receiptMsg('', false);
     const box = $('receiptBox'); if (box) box.classList.remove('receipt-error');
   }
-  // 1400px long edge, JPEG 0.7. Only if the result is still above 200 KB, step the quality down.
+  // 1400px long edge, JPEG, stepped down until the file is at or just under 100 KB.
   function compressReceipt(file) {
     return new Promise((resolve, reject) => {
       // data: URL, not blob: the site's CSP allows data: images only
