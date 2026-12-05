@@ -1024,6 +1024,10 @@
 
 /* Toast: one line (owner request 3:35) */
 .teves-toast{white-space:nowrap;width:auto;max-width:calc(100vw - 32px);padding:10px 20px;font-size:14px;overflow:hidden;text-overflow:ellipsis}
+/* Toast you can tap: opens the cart (owner request 3:18) */
+.teves-toast-act{cursor:pointer;display:inline-flex;align-items:center;gap:10px;white-space:nowrap;overflow:visible;text-overflow:clip;box-shadow:0 14px 34px -14px rgba(94,0,45,.55)}
+.teves-toast-act .tt-cta{color:#e7c98a;font-weight:800;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+@media(max-width:480px){.teves-toast-act{white-space:normal;flex-wrap:wrap;justify-content:center;text-align:center;line-height:1.4;max-width:calc(100vw - 24px);padding:10px 14px}}
 
 /* Menu panel: frosted look even without backdrop-filter (owner request 3:37) */
 @media(max-width:980px){
@@ -1349,7 +1353,7 @@
       <button class="slider-arrow next" type="button" onclick="scrollProducts(1)" aria-label="المنتجات التالية">→</button>
       <button class="slider-arrow prev" type="button" onclick="scrollProducts(-1)" aria-label="المنتجات السابقة">←</button>
       <div class="product-grid" id="productGrid">
-      <article class="product app-card reveal" data-category="skincare" onclick="openProduct('face')"><div class="product-img p1"></div><div class="app-card-body"><h3 class="app-name">Natural Face Care</h3><div class="app-price-row"><div class="app-prices"><span class="app-price">السعر يُضاف لاحقًا</span><s class="app-old"></s></div><button class="app-add" type="button" aria-label="إضافة إلى عربة التسوق" onclick="event.stopPropagation(); addToCart('face'); if (window.teves_toast) teves_toast('أُضيفت إلى عربة التسوق');"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button></div></div></article>
+      <article class="product app-card reveal" data-category="skincare" onclick="openProduct('face')"><div class="product-img p1"></div><div class="app-card-body"><h3 class="app-name">Natural Face Care</h3><div class="app-price-row"><div class="app-prices"><span class="app-price">السعر يُضاف لاحقًا</span><s class="app-old"></s></div><button class="app-add" type="button" aria-label="إضافة إلى عربة التسوق" onclick="event.stopPropagation(); addToCart('face'); if (window.teves_toast) teves_toast('أُضيفت إلى عربة التسوق', {label:'اضغطي لعرض السلة', fn:function(){ if (window.toggleCart) window.toggleCart(true); }});"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button></div></div></article>
       </div>
     </div>
   </div>
@@ -2026,7 +2030,7 @@ try {
     const pct = hasDisc ? Math.round(((p.originalPrice - p.price) / p.originalPrice) * 100) : 0;
     const priceTxt = noPrice ? '\u0627\u0644\u0633\u0639\u0631 \u064a\u064f\u0636\u0627\u0641 \u0644\u0627\u062d\u0642\u064b\u0627' : fmtNum(p.price) + ' \u062c.\u0645';
     const oldTxt = hasDisc ? fmtNum(p.originalPrice) + ' \u062c.\u0645' : '';
-    return `<article class="product app-card reveal" data-category="${escapeValue(p.categoryKey)}" onclick="openProduct('${escapeValue(id)}')"><div class="product-img ${escapeValue(p.image)}"${p.imageUrl ? ` style="background-image:url('${escapeValue(p.imageUrl)}')"` : ''}>${best ? '<span class="badge-best" aria-label="الأكثر مبيعاً"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 2.2l2.9 6.5 7.1.7-5.3 4.8 1.5 7L12 17.3 5.8 21.2l1.5-7L2 9.4l7.1-.7z" fill="#b89a68" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round"/></svg></span>' : ''}${hasDisc ? `<span class="app-disc">\u062e\u0635\u0645 ${pct}%</span>` : ''}</div><div class="app-card-body"><h3 class="app-name">${escapeValue(p.name)}</h3><div class="app-price-row"><div class="app-prices"><span class="app-price">${escapeValue(priceTxt)}</span><s class="app-old">${escapeValue(oldTxt)}</s></div><button class="app-add" type="button" aria-label="\u0625\u0636\u0627\u0641\u0629 \u0625\u0644\u0649 \u0639\u0631\u0628\u0629 \u0627\u0644\u062a\u0633\u0648\u0642" onclick="event.stopPropagation(); addToCart('${escapeValue(id)}'); if (window.teves_toast) teves_toast('\u0623\u064f\u0636\u064a\u0641\u062a \u0625\u0644\u0649 \u0639\u0631\u0628\u0629 \u0627\u0644\u062a\u0633\u0648\u0642');">${ADD_SVG}</button></div></div></article>`;
+    return `<article class="product app-card reveal" data-category="${escapeValue(p.categoryKey)}" onclick="openProduct('${escapeValue(id)}')"><div class="product-img ${escapeValue(p.image)}"${p.imageUrl ? ` style="background-image:url('${escapeValue(p.imageUrl)}')"` : ''}>${best ? '<span class="badge-best" aria-label="الأكثر مبيعاً"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 2.2l2.9 6.5 7.1.7-5.3 4.8 1.5 7L12 17.3 5.8 21.2l1.5-7L2 9.4l7.1-.7z" fill="#b89a68" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round"/></svg></span>' : ''}${hasDisc ? `<span class="app-disc">\u062e\u0635\u0645 ${pct}%</span>` : ''}</div><div class="app-card-body"><h3 class="app-name">${escapeValue(p.name)}</h3><div class="app-price-row"><div class="app-prices"><span class="app-price">${escapeValue(priceTxt)}</span><s class="app-old">${escapeValue(oldTxt)}</s></div><button class="app-add" type="button" aria-label="\u0625\u0636\u0627\u0641\u0629 \u0625\u0644\u0649 \u0639\u0631\u0628\u0629 \u0627\u0644\u062a\u0633\u0648\u0642" onclick="event.stopPropagation(); addToCart('${escapeValue(id)}'); if (window.teves_toast) teves_toast('\u0623\u064f\u0636\u064a\u0641\u062a \u0625\u0644\u0649 \u0639\u0631\u0628\u0629 \u0627\u0644\u062a\u0633\u0648\u0642', {label:'\u0627\u0636\u063a\u0637\u064a \u0644\u0639\u0631\u0636 \u0627\u0644\u0633\u0644\u0629', fn:function(){ if (window.toggleCart) window.toggleCart(true); }});">${ADD_SVG}</button></div></div></article>`;
   }
 
   function renderBest(entries) {
@@ -2269,13 +2273,25 @@ try {
   const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const rid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
 
-  function toast(msg) {
+  function toast(msg, act) {
     let t = document.querySelector('.teves-toast');
     if (!t) { t = document.createElement('div'); t.className = 'teves-toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
-    t.textContent = msg;
+    t.className = 'teves-toast' + (act ? ' teves-toast-act' : '');
+    t.textContent = '';
+    const m = document.createElement('span'); m.className = 'tt-msg'; m.textContent = msg; t.appendChild(m);
+    const hide = () => { clearTimeout(t._h); t.classList.remove('show'); };
+    if (act) {
+      const c = document.createElement('span'); c.className = 'tt-cta'; c.textContent = act.label || ''; t.appendChild(c);
+      t.setAttribute('role', 'button'); t.setAttribute('tabindex', '0');
+      t.onclick = () => { hide(); try { act.fn(); } catch (e) { /* ignore */ } };
+      t.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hide(); try { act.fn(); } catch (err) { /* ignore */ } } };
+    } else {
+      t.setAttribute('role', 'status'); t.removeAttribute('tabindex');
+      t.onclick = null; t.onkeydown = null;
+    }
     requestAnimationFrame(() => t.classList.add('show'));
     clearTimeout(t._h);
-    t._h = setTimeout(() => t.classList.remove('show'), 2600);
+    t._h = setTimeout(() => t.classList.remove('show'), act ? 4500 : 2600);
   }
   window.teves_toast = toast;
 
@@ -2877,22 +2893,23 @@ document.querySelectorAll('a.hero-cta[href="#bestSellers"]').forEach(function(a)
   });
 });
 
-/* Black Friday ticker: one ribbon per text (any number of ribbons, each with its own text).
+/* Black Friday ticker: two fixed ribbons, both showing the same text.
    Config (optional): window.TEVES_TICKER = {enabled:true|false, ribbons:['...','...'], text:'...'},
    or site_settings keys ticker_enabled / ticker_ribbons / ticker_text (applied through window.teves_setTicker).
    Safe defaults when absent: shown, with the default text below. Text is always inserted as plain text. */
 (function () {
   var DEFAULT_TEXT = 'عروض وخصومات الجمعة البيضاء من Teves';
-  var MAX_RIBBONS = 6;
+  var RIBBONS = 2;
   var cfg = window.TEVES_TICKER || {};
   var el = document.getElementById('tvTicker');
   if (!el) return;
   function one(t) { return String(t == null ? '' : t).replace(/\s+/g, ' ').trim().slice(0, 160); }
   function norm(list, text) {
+    var first = '';
+    if (Array.isArray(list)) { for (var i = 0; i < list.length; i++) { var v = one(list[i]); if (v) { first = v; break; } } }
+    if (!first) first = one(text);
     var out = [];
-    if (Array.isArray(list)) list.forEach(function (t) { out.push(one(t)); });
-    out = out.slice(0, MAX_RIBBONS);
-    if (!out.join('')) { var t2 = one(text); if (t2) out = [t2]; }
+    for (var k = 0; k < RIBBONS && first; k++) out.push(first);
     return out;
   }
   var state = {
@@ -2900,7 +2917,7 @@ document.querySelectorAll('a.hero-cta[href="#bestSellers"]').forEach(function(a)
     explicit: cfg.ribbons !== undefined || cfg.lines !== undefined,
     ribbons: norm(cfg.ribbons !== undefined ? cfg.ribbons : cfg.lines, cfg.text)
   };
-  if (!state.ribbons.join('') && !state.explicit) state.ribbons = [DEFAULT_TEXT];
+  if (!state.ribbons.join('') && !state.explicit) state.ribbons = norm([DEFAULT_TEXT], null);
   function item(text) { var s = document.createElement('span'); s.className = 'tv-item'; s.textContent = text; return s; }
   function fill(track, texts) {
     track.replaceChildren();
@@ -2947,7 +2964,7 @@ document.querySelectorAll('a.hero-cta[href="#bestSellers"]').forEach(function(a)
     if (c.enabled !== undefined && c.enabled !== null) state.enabled = !(c.enabled === false || /^(false|0|off|no)$/i.test(String(c.enabled).trim()));
     if (c.ribbons !== undefined) { state.explicit = true; state.ribbons = norm(c.ribbons, null); }
     else if (c.lines !== undefined) { state.explicit = true; state.ribbons = norm(c.lines, null); }
-    else if (typeof c.text === 'string') { state.ribbons = [one(c.text) || DEFAULT_TEXT]; }
+    else if (typeof c.text === 'string') { state.ribbons = norm(null, one(c.text) || DEFAULT_TEXT); }
     build();
   };
   build();
@@ -3228,19 +3245,44 @@ document.querySelectorAll('a.hero-cta[href="#bestSellers"]').forEach(function(a)
           ctx.globalCompositeOperation = 'destination-out';
           let drawing = false, last = null, timer = 0, raf = 0, queue = [];
           const pos = (e) => { const r = cv.getBoundingClientRect(); const k = r.width ? W / r.width : 1; return { x: (e.clientX - r.left) * k, y: (e.clientY - r.top) * k }; };
-          function dab(x, y) {
-            ctx.globalAlpha = 0.55 + Math.random() * 0.45;
-            ctx.beginPath(); ctx.arc(x, y, 5 + Math.random() * 8, 0, 6.2832); ctx.fill();
+          ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+          const rnd = (a, b) => a + Math.random() * (b - a);
+          function scratchLine(x0, y0, x1, y1, wid, off, alpha) {
+            const dx = x1 - x0, dy = y1 - y0;
+            const len = Math.sqrt(dx * dx + dy * dy) || 0.001;
+            const nx = -dy / len, ny = dx / len;
+            const wob = rnd(0.4, 1.4);
+            ctx.globalAlpha = alpha; ctx.lineWidth = wid;
+            ctx.beginPath();
+            const steps = Math.max(1, Math.round(len / 3));
+            for (let i = 0; i <= steps; i++) {
+              const t = i / steps;
+              const o = off + Math.sin(t * 3.4 + off) * wob + rnd(-0.35, 0.35);
+              const x = x0 + dx * t + nx * o, y = y0 + dy * t + ny * o;
+              if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
           }
           function scratchTo(a, b) {
-            const dist = Math.sqrt((b.x - a.x) * (b.x - a.x) + (b.y - a.y) * (b.y - a.y));
-            const steps = Math.min(18, Math.max(1, Math.round(dist / 4)));
-            for (let i = 1; i <= steps; i++) {
-              const t = i / steps, x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t;
-              for (let k = 0; k < 7; k++) {
-                const ang = Math.random() * 6.2832, rad = Math.random() * 7;
-                dab(x + Math.cos(ang) * rad, y + Math.sin(ang) * rad * 0.9);
+            const dx = b.x - a.x, dy = b.y - a.y;
+            const len = Math.sqrt(dx * dx + dy * dy);
+            if (len < 1) {
+              for (let i = 0; i < 3; i++) {
+                const ang = Math.random() * 6.2832, l = rnd(2, 6);
+                scratchLine(a.x, a.y, a.x + Math.cos(ang) * l, a.y + Math.sin(ang) * l, rnd(0.7, 1.3), rnd(-1.5, 1.5), rnd(0.5, 0.85));
               }
+              return;
+            }
+            const n = 4 + Math.round(Math.random() * 3);
+            for (let i = 0; i < n; i++) {
+              scratchLine(a.x, a.y, b.x, b.y, rnd(1.0, 2.3), rnd(-5, 5), rnd(0.7, 1));
+            }
+            if (Math.random() < 0.45) {
+              const t = Math.random();
+              const cx = a.x + dx * t, cy = a.y + dy * t;
+              const ang = Math.atan2(dy, dx) + rnd(-0.75, 0.75);
+              const l = rnd(3, 10);
+              scratchLine(cx, cy, cx + Math.cos(ang) * l, cy + Math.sin(ang) * l, rnd(0.6, 1.2), rnd(-2, 2), rnd(0.4, 0.8));
             }
           }
           function loop() {
@@ -3262,7 +3304,7 @@ document.querySelectorAll('a.hero-cta[href="#bestSellers"]').forEach(function(a)
               const px = ctx.getImageData(0, 0, cv.width, cv.height).data;
               let clear = 0, total = 0;
               for (let i = 3; i < px.length; i += 16) { total++; if (px[i] < 128) clear++; }
-              if (total && clear / total >= 0.45) reveal();
+              if (total && clear / total >= 0.32) reveal();
             } catch (err) { reveal(); }
           }
           cv.addEventListener('pointerdown', (e) => {
