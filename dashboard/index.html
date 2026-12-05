@@ -1818,49 +1818,63 @@ button.view-tab{border-radius:0}
 }
 /* جدول الطلبات: حالة الطلب في سطر تحت الكود */
 .ord-code-txt{display:block;text-align:right;line-height:1.4}
-/* جدول المنتجات على الموبايل: أعمدة ضيقة، والوصف سطر تحت الاسم، ومفيش نص داخل في نص */
+/* جدول المنتجات على الموبايل: كارت لكل منتج، والأزرار في سطر لوحدها تحت البيانات */
 @media(max-width:700px){
-  .table-wrapper table{min-width:650px}
-  .table-wrapper th{padding:10px 8px;font-size:11.5px}
-  .table-wrapper td{padding:10px 8px;font-size:12.5px}
-  .table-wrapper thead th:nth-child(1){width:26px!important}
-  .table-wrapper thead th:nth-child(2){width:28px!important}
-  .table-wrapper thead th:nth-child(3){width:auto!important;min-width:0!important}
-  .table-wrapper thead th:nth-child(4){width:82px!important}
-  .table-wrapper thead th:nth-child(5){width:84px!important}
-  .table-wrapper thead th:nth-child(6){width:66px!important}
-  .table-wrapper thead th:nth-child(7){width:64px!important}
-  .table-wrapper thead th:nth-child(8){width:54px!important}
-  .table-wrapper thead th:nth-child(9){width:78px!important}
-  .table-prod-info{gap:8px}
-  .table-thumb{width:34px;height:34px;border-radius:8px;font-size:10px}
-  .prod-name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;min-height:2.8em}
-  .prod-desc{font-size:11.5px}
-  .vis-cell .switch-wrap{gap:4px}
+  .table-wrapper{background:transparent;border:0;box-shadow:none;border-radius:0;overflow:visible}
+  .table-wrapper table{display:block;width:100%;min-width:0}
+  .table-wrapper thead{display:none}
+  .table-wrapper tbody{display:block}
+  .table-wrapper tr{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:14px;margin:0 0 12px;background:#fff;border:1px solid var(--line);border-radius:14px}
+  .table-wrapper tr:hover{background:#fdfbf9}
+  .table-wrapper tr.selected-row{background:var(--wine-light)}
+  .table-wrapper tr.is-hidden-row{background:#faf7f4}
+  .table-wrapper tr.is-hidden-row td{opacity:.72}
+  .table-wrapper td{display:block;padding:0;border:0;height:auto;background:transparent!important}
+  .table-wrapper td:nth-child(3){order:0;flex:1 1 100%}
+  .table-wrapper td:nth-child(4),
+  .table-wrapper td:nth-child(5),
+  .table-wrapper td:nth-child(6),
+  .table-wrapper td:nth-child(7),
+  .table-wrapper td:nth-child(8){order:1;flex:0 0 auto}
+  .table-wrapper td:nth-child(1),
+  .table-wrapper td:nth-child(2){order:2;flex:0 0 auto}
+  .table-wrapper td:nth-child(2) input[type=checkbox]{width:20px;height:20px}
+  .table-wrapper td:nth-child(9){order:3;flex:1 1 100%;margin-top:4px;padding-top:12px;border-top:1px dashed var(--line)}
+  .table-wrapper td:nth-child(9) .table-actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:stretch}
+  .table-wrapper td:nth-child(9) .table-actions button{flex:1 1 0;min-height:46px;font-size:14.5px;border-radius:12px;font-weight:700}
+  .table-wrapper td:nth-child(8) .reviews-btn{min-height:38px;padding:0 16px!important;font-size:12.5px!important}
+  .table-wrapper td:nth-child(5){font-size:15px}
+  .table-prod-info{gap:10px}
+  .table-thumb{width:56px;height:56px;border-radius:12px}
+  .prod-name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal}
+  .prod-desc{font-size:12px;margin-top:6px}
+  .vis-cell .switch-wrap{gap:6px}
 }
 /* جدول الطلبات على الموبايل: كارت لكل طلب بدل صف الجدول، والتفاصيل تحت الطلب */
 @media(max-width:700px){
   .ord-table{display:block;background:transparent;box-shadow:none;border-radius:0}
   .ord-table thead{display:none}
   .ord-table tbody{display:block}
-  .ord-table tr.ord-row{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"code rcpt" "name rcpt" "phone rcpt";gap:4px 12px;align-items:start;padding:12px;margin:0 0 10px;background:#fff;border:1px solid var(--line);border-radius:14px}
+  .ord-table tr.ord-row{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"code rcpt" "name rcpt" "phone rcpt";gap:6px 14px;align-items:start;padding:14px;margin:0 0 12px;background:#fff;border:1px solid var(--line);border-radius:14px}
   .ord-table tr.ord-row td{display:block;padding:0;border:0;height:auto}
   .ord-table tr.ord-row td:nth-child(1){grid-area:code}
   .ord-table tr.ord-row td:nth-child(2){grid-area:name}
   .ord-table tr.ord-row td:nth-child(3){grid-area:phone}
   .ord-table tr.ord-row td.ord-rcpt{grid-area:rcpt;width:auto;text-align:center}
-  .ord-table td.ord-rcpt img{width:56px;height:56px}
-  .ord-table tr.ord-row td:nth-child(2),.ord-table tr.ord-row td:nth-child(3){font-size:13.5px;line-height:1.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ord-table td.ord-rcpt img{width:60px;height:60px;border-radius:10px}
+  .ord-table tr.ord-row td:nth-child(2),.ord-table tr.ord-row td:nth-child(3){font-size:13.5px;line-height:1.9;white-space:normal;overflow-wrap:anywhere}
   .ord-table tr.ord-row td:nth-child(2)::before{content:"اسم العميل: ";color:var(--muted);font-weight:700;font-size:12px}
   .ord-table tr.ord-row td:nth-child(3)::before{content:"الهاتف: ";color:var(--muted);font-weight:700;font-size:12px}
   .ord-table tr.ord-row .ord-st{display:block;width:max-content;margin-top:6px;font-size:11.5px;padding:3px 10px}
   .ord-table tr.ord-row.sel{border-radius:14px 14px 0 0;border-bottom-color:transparent;margin-bottom:0}
-  .ord-table tr.ord-open{display:block;margin:0 0 10px}
+  .ord-table tr.ord-open{display:block;margin:0 0 12px}
   .ord-table tr.ord-open>td{display:block;padding:0;border:0;height:auto;background:transparent}
-  .ord-open .ord-detail-wrap{display:block;padding:0 12px 12px;background:#fff;border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px}
-  .ord-open .ord-details{padding:12px;margin-top:2px}
+  .ord-open .ord-detail-wrap{display:block;padding:0 14px 14px;background:#fff;border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px}
+  .ord-open .ord-details{padding:14px;margin-top:4px;gap:12px}
   .ord-open .ord-detail-rcpt{width:100%;max-width:none;margin-top:12px}
   .ord-open .ord-detail-rcpt img{max-height:360px}
+  .ord-open .ord-details-actions{gap:10px;padding-top:12px}
+  .ord-open .ord-details-actions .ord-btn{flex:1 1 auto;min-height:42px;padding:0 16px;font-size:13.5px;border-radius:10px}
 }
 </style>
 </head>
