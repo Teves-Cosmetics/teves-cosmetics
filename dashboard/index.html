@@ -5162,7 +5162,7 @@ window.TEVES_DEMO = (function () {
   const esc = (v) => A().esc(v);
   const MAX_MIN = 5256000; // 3650 days
   const UNITS = { min: 1, hour: 60, day: 1440 };
-  const SELECT = '/rest/v1/coupons?select=code,kind,value,active,expires_at,once_per_phone,max_uses,created_at&order=created_at.desc';
+  const SELECT = '/rest/v1/coupons?select=code,kind,value,active,expires_at,max_uses,created_at&order=created_at.desc';
 
   const style = document.createElement('style');
   style.textContent = '.cp-wrap{display:grid;gap:18px}' +
@@ -5233,14 +5233,13 @@ window.TEVES_DEMO = (function () {
       (st === 'exp' ? '' : '<button type="button" class="ord-btn" data-act="toggle" data-code="' + esc(c.code) + '"' + (busy ? ' disabled' : '') + '>' + (c.active ? 'إيقاف' : 'تفعيل') + '</button>') +
       '<button type="button" class="ord-btn" data-act="edit" data-code="' + esc(c.code) + '"' + (busy ? ' disabled' : '') + '>تعديل</button>' +
       '<button type="button" class="ord-btn danger" data-act="del" data-code="' + esc(c.code) + '"' + (busy ? ' disabled' : '') + '>حذف</button></div>' +
-      '<div class="cp-time">' + esc(timeLine(c)) + ' | ' + (c.once_per_phone === false ? 'بدون حد للاستخدام' : 'مرة واحدة لكل رقم') + ' | ' + (c.max_uses == null ? 'أقصى عدد استخدامات: لا نهائي' : 'أقصى عدد استخدامات: ' + esc(c.max_uses)) + '</div>';
+      '<div class="cp-time">' + esc(timeLine(c)) + ' | مرة واحدة لكل رقم' + ' | ' + (c.max_uses == null ? 'أقصى عدد استخدامات: لا نهائي' : 'أقصى عدد استخدامات: ' + esc(c.max_uses)) + '</div>';
     if (editing === c.code) {
       h += '<div class="cp-edit">' +
         '<div class="cp-f"><label for="cpEKind">نوع الخصم</label>' + kindSelect('cpEKind').replace('value="' + c.kind + '"', 'value="' + c.kind + '" selected') + '</div>' +
         '<div class="cp-f"><label for="cpEVal">' + (c.kind === 'fixed' ? 'المبلغ بالجنيه' : 'النسبة %') + '</label><input id="cpEVal" type="text" inputmode="numeric" maxlength="6" value="' + esc(c.value) + '"></div>' +
         '<div class="cp-f cp-full"><label for="cpENum">مدة جديدة من دلوقتي</label><div class="cp-two"><input id="cpENum" type="text" inputmode="numeric" maxlength="7" placeholder="المدة (رقم)" disabled>' + unitSelect('cpEUnit', true) + '</div></div>' +
         '<div class="cp-f"><label for="cpEMax">أقصى عدد استخدامات</label><input id="cpEMax" type="text" inputmode="numeric" maxlength="5" placeholder="فاضي = لا نهائي" value="' + (c.max_uses == null ? '' : esc(c.max_uses)) + '"></div>' +
-        '<label class="cp-once"><input type="checkbox" id="cpEOnce"' + (c.once_per_phone === false ? '' : ' checked') + '><span>مرة واحدة لكل رقم</span></label>' +
         '<div class="cp-edit-acts cp-full"><button type="button" class="ord-btn primary" data-act="save"' + (busy ? ' disabled' : '') + '>حفظ</button><button type="button" class="ord-btn" data-act="cancel">إلغاء</button></div></div>';
     }
     return h + '</div>';
@@ -5257,14 +5256,13 @@ window.TEVES_DEMO = (function () {
     if (loading && !loaded) { view.innerHTML = '<div class="ord-empty">جار التحميل...</div>'; return; }
     if (failed && !loaded) { view.innerHTML = '<div class="ord-error" role="alert"><span>تعذر تحميل الكوبونات</span><button type="button" class="ord-btn" id="cpRetry">إعادة المحاولة</button></div>'; return; }
     if (!document.getElementById('cpList')) {
-      view.innerHTML = '<div class="cp-wrap"><div class="cp-head"><h3>كوبونات الخصم</h3><p>اكتب الكود ونوع الخصم (نسبة أو مبلغ ثابت) والمدة. العميل بيكتب الكود في العربة والخصم بيتحسب لوحده، والكوبون بيقف لوحده لما المدة تخلص.</p></div>' +
+      view.innerHTML = '<div class="cp-wrap"><div class="cp-head"><h3>كوبونات الخصم</h3><p>اكتب الكود ونوع الخصم (نسبة أو مبلغ ثابت) والمدة. العميل بيكتب الكود في العربة والخصم بيتحسب لوحده، والكوبون بيقف لوحده لما المدة تخلص. كل كوبون بيتستخدم مرة واحدة لكل رقم موبايل، وده ثابت مش إعداد.</p></div>' +
         '<div class="cp-form">' +
         '<div class="cp-f cp-full"><label for="cpCode">كود الكوبون</label><input id="cpCode" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" maxlength="20" placeholder="مثال: TEVES20"></div>' +
         '<div class="cp-f"><label for="cpKind">نوع الخصم</label>' + kindSelect('cpKind') + '</div>' +
         '<div class="cp-f"><label for="cpPct">قيمة الخصم</label><input id="cpPct" type="text" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="النسبة % (من 1 إلى 95)"></div>' +
         '<div class="cp-f cp-full"><label for="cpNum">المدة</label><div class="cp-two"><input id="cpNum" type="text" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="مثال: 7">' + unitSelect('cpUnit', false) + '</div></div>' +
         '<div class="cp-f"><label for="cpMax">أقصى عدد استخدامات</label><input id="cpMax" type="text" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="فاضي = لا نهائي"></div>' +
-        '<label class="cp-once"><input type="checkbox" id="cpOnce" checked><span>مرة واحدة لكل رقم</span></label>' +
         '<button type="button" class="ord-btn primary cp-full" id="cpAdd">إضافة الكوبون</button></div>' +
         '<div class="cp-msg" id="cpMsg" role="status"></div><div id="cpList"></div></div>';
     }
@@ -5300,7 +5298,6 @@ window.TEVES_DEMO = (function () {
     const code = digits(document.getElementById('cpCode').value).replace(/\s+/g, '').toUpperCase();
     const kind = document.getElementById('cpKind').value;
     const unit = document.getElementById('cpUnit').value;
-    const once = document.getElementById('cpOnce').checked;
     const maxRaw = (document.getElementById('cpMax').value || '').replace(/[^0-9]/g, '');
     const maxUses = maxRaw ? parseInt(maxRaw, 10) : null;
     if (maxUses !== null && (maxUses < 1 || maxUses > 99999)) { note = '!أقصى عدد استخدامات لازم يكون رقم من 1 لـ 99999'; return setMsg(); }
@@ -5317,7 +5314,7 @@ window.TEVES_DEMO = (function () {
     if (list.some((c) => c.code === code)) { note = '!الكود ده موجود قبل كده'; return setMsg(); }
     busy = true; note = ''; render();
     try {
-      await rpc('create_coupon', { p_code: code, p_kind: kind, p_value: vc.value, p_minutes: minutes, p_once: once, p_max: maxUses });
+      await rpc('create_coupon', { p_code: code, p_kind: kind, p_value: vc.value, p_minutes: minutes, p_once: true, p_max: maxUses });
       note = 'تم إضافة الكوبون';
       ['cpCode', 'cpPct', 'cpNum', 'cpMax'].forEach((id) => { document.getElementById(id).value = ''; });
       A().showToast('تم إنشاء الكوبون ' + code);
@@ -5347,7 +5344,6 @@ window.TEVES_DEMO = (function () {
     if (busy) return;
     const kind = document.getElementById('cpEKind').value;
     const unit = document.getElementById('cpEUnit').value;
-    const once = document.getElementById('cpEOnce').checked;
     const eMaxRaw = (document.getElementById('cpEMax').value || '').replace(/[^0-9]/g, '');
     const eMax = eMaxRaw ? parseInt(eMaxRaw, 10) : null;
     if (eMax !== null && (eMax < 1 || eMax > 99999)) { note = '!أقصى عدد استخدامات لازم يكون رقم من 1 لـ 99999'; return setMsg(); }
@@ -5362,7 +5358,7 @@ window.TEVES_DEMO = (function () {
     }
     busy = true; note = ''; render();
     try {
-      await rpc('update_coupon', { p_code: code, p_kind: kind, p_value: vc.value, p_expiry_mode: mode, p_minutes: minutes, p_once: once, p_max: eMax });
+      await rpc('update_coupon', { p_code: code, p_kind: kind, p_value: vc.value, p_expiry_mode: mode, p_minutes: minutes, p_once: true, p_max: eMax });
       note = 'تم تعديل الكوبون'; editing = null;
       A().showToast('تم تعديل الكوبون ' + code);
     } catch (e) { note = '!لم يتم الحفظ: ' + e.message; A().showToast('تعذر تعديل الكوبون: ' + e.message); }
