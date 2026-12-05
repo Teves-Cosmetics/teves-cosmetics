@@ -1389,7 +1389,7 @@
       <button class="slider-arrow next" type="button" onclick="scrollProducts(1)" aria-label="المنتجات التالية">→</button>
       <button class="slider-arrow prev" type="button" onclick="scrollProducts(-1)" aria-label="المنتجات السابقة">←</button>
       <div class="product-grid" id="productGrid">
-      <article class="product app-card reveal" data-category="skincare" onclick="openProduct('face')"><div class="product-img p1"></div><div class="app-card-body"><h3 class="app-name">Natural Face Care</h3><div class="app-price-row"><div class="app-prices"><span class="app-price">السعر يُضاف لاحقًا</span><s class="app-old"></s></div><button class="app-add" type="button" aria-label="إضافة إلى عربة التسوق" onclick="event.stopPropagation(); addToCart('face'); if (window.teves_toast) teves_toast('أُضيفت إلى عربة التسوق', {label:'اضغطي لعرض السلة', fn:function(){ if (window.toggleCart) window.toggleCart(true); }});"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button></div></div></article>
+      <article class="product app-card reveal" data-category="skincare" onclick="openProduct('face')"><div class="product-img p1"></div><div class="app-card-body"><h3 class="app-name">Natural Face Care</h3><div class="app-price-row"><div class="app-prices"><span class="app-price">السعر يُضاف لاحقًا</span><s class="app-old"></s></div><button class="app-add" type="button" aria-label="إضافة إلى عربة التسوق" onclick="event.stopPropagation(); addToCart('face'); if (window.teves_toast) teves_toast('أضيفت لعربة التسوق', {fn:function(){ if (window.toggleCart) window.toggleCart(true); }});"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button></div></div></article>
       </div>
     </div>
   </div>
@@ -2099,7 +2099,7 @@ try {
     const pct = hasDisc ? Math.round(((p.originalPrice - p.price) / p.originalPrice) * 100) : 0;
     const priceTxt = noPrice ? '\u0627\u0644\u0633\u0639\u0631 \u064a\u064f\u0636\u0627\u0641 \u0644\u0627\u062d\u0642\u064b\u0627' : fmtNum(p.price) + ' \u062c.\u0645';
     const oldTxt = hasDisc ? fmtNum(p.originalPrice) + ' \u062c.\u0645' : '';
-    return `<article class="product app-card reveal" data-category="${escapeValue(p.categoryKey)}" onclick="openProduct('${escapeValue(id)}')"><div class="product-img ${escapeValue(p.image)}"${p.imageUrl ? ` style="background-image:url('${escapeValue(p.imageUrl)}')"` : ''}>${best ? '<span class="badge-best" aria-label="الأكثر مبيعاً"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 2.2l2.9 6.5 7.1.7-5.3 4.8 1.5 7L12 17.3 5.8 21.2l1.5-7L2 9.4l7.1-.7z" fill="#b89a68" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round"/></svg></span>' : ''}</div><div class="app-card-body"><h3 class="app-name">${escapeValue(p.name)}</h3><div class="app-price-row"><div class="app-prices"><span class="app-price">${escapeValue(priceTxt)}</span><s class="app-old">${escapeValue(oldTxt)}</s></div>${hasDisc ? `<span class="app-disc">\u062e\u0635\u0645 ${pct}%</span>` : ''}<button class="app-add" type="button" aria-label="\u0625\u0636\u0627\u0641\u0629 \u0625\u0644\u0649 \u0639\u0631\u0628\u0629 \u0627\u0644\u062a\u0633\u0648\u0642" onclick="event.stopPropagation(); addToCart('${escapeValue(id)}'); if (window.teves_toast) teves_toast('\u0623\u064f\u0636\u064a\u0641\u062a \u0625\u0644\u0649 \u0639\u0631\u0628\u0629 \u0627\u0644\u062a\u0633\u0648\u0642', {label:'\u0627\u0636\u063a\u0637\u064a \u0644\u0639\u0631\u0636 \u0627\u0644\u0633\u0644\u0629', fn:function(){ if (window.toggleCart) window.toggleCart(true); }});">${ADD_SVG}</button></div></div></article>`;
+    return `<article class="product app-card reveal" data-category="${escapeValue(p.categoryKey)}" onclick="openProduct('${escapeValue(id)}')"><div class="product-img ${escapeValue(p.image)}"${p.imageUrl ? ` style="background-image:url('${escapeValue(p.imageUrl)}')"` : ''}>${best ? '<span class="badge-best" aria-label="الأكثر مبيعاً"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 2.2l2.9 6.5 7.1.7-5.3 4.8 1.5 7L12 17.3 5.8 21.2l1.5-7L2 9.4l7.1-.7z" fill="#b89a68" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round"/></svg></span>' : ''}</div><div class="app-card-body"><h3 class="app-name">${escapeValue(p.name)}</h3><div class="app-price-row"><div class="app-prices"><span class="app-price">${escapeValue(priceTxt)}</span><s class="app-old">${escapeValue(oldTxt)}</s></div>${hasDisc ? `<span class="app-disc">\u062e\u0635\u0645 ${pct}%</span>` : ''}<button class="app-add" type="button" aria-label="\u0625\u0636\u0627\u0641\u0629 \u0625\u0644\u0649 \u0639\u0631\u0628\u0629 \u0627\u0644\u062a\u0633\u0648\u0642" onclick="event.stopPropagation(); addToCart('${escapeValue(id)}'); if (window.teves_toast) teves_toast('\u0623\u0636\u064a\u0641\u062a \u0644\u0639\u0631\u0628\u0629 \u0627\u0644\u062a\u0633\u0648\u0642', {fn:function(){ if (window.toggleCart) window.toggleCart(true); }});">${ADD_SVG}</button></div></div></article>`;
   }
 
   function renderBest(entries) {
@@ -2407,7 +2407,7 @@ try {
     const m = document.createElement('span'); m.className = 'tt-msg'; m.textContent = msg; t.appendChild(m);
     const hide = () => { clearTimeout(t._h); t.classList.remove('show'); };
     if (act) {
-      const c = document.createElement('span'); c.className = 'tt-cta'; c.textContent = act.label || ''; t.appendChild(c);
+      if (act.label) { const c = document.createElement('span'); c.className = 'tt-cta'; c.textContent = act.label; t.appendChild(c); }
       t.setAttribute('role', 'button'); t.setAttribute('tabindex', '0');
       t.onclick = () => { hide(); try { act.fn(); } catch (e) { /* ignore */ } };
       t.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hide(); try { act.fn(); } catch (err) { /* ignore */ } } };
@@ -2417,7 +2417,7 @@ try {
     }
     requestAnimationFrame(() => t.classList.add('show'));
     clearTimeout(t._h);
-    t._h = setTimeout(() => t.classList.remove('show'), act ? 4500 : 2600);
+    t._h = setTimeout(() => t.classList.remove('show'), act ? 5500 : 2600);
   }
   window.teves_toast = toast;
 
