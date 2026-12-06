@@ -1578,6 +1578,7 @@ img.tv-img.tv-img-on{opacity:1}
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="10.5" x2="15.4" y2="6.5"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/></svg>
           </button>
         </div>
+        <p class="tv-pp-short" id="ppShort" hidden></p>
         <div class="tv-pp-details" id="ppDetails"></div>
         <div class="tv-offer" id="ppOffer" hidden>
           <div class="tv-offer-body">
@@ -1636,21 +1637,16 @@ img.tv-img.tv-img-on{opacity:1}
       <div class="tv-rel-grid" id="ppRelated"></div>
       <button class="tv-rel-more" type="button" id="ppMore" hidden>عرض المزيد</button>
     </div>
-  </div>
-</section>
-
-<section class="section tv-pol-page" id="policyPage" hidden>
-  <div class="tv-pp-inner">
-    <button class="tv-pp-back" id="polBack" type="button" aria-label="رجوع">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
-      <span>رجوع</span>
-    </button>
-    <div class="tv-pol-card">
-      <h1 id="polTitle"></h1>
-      <p>قيد التحديث.</p>
+    <div class="tv-pp-policies" id="ppPolicies">
+      <div class="tv-pp-pol"><h3>سياسة الشحن</h3><p>قيد التحديث.</p></div>
+      <div class="tv-pp-pol"><h3>الاستبدال والاسترجاع</h3><p>قيد التحديث.</p></div>
+      <div class="tv-pp-pol"><h3>الخصوصية</h3><p>قيد التحديث.</p></div>
+      <div class="tv-pp-pol"><h3>الشروط والأحكام</h3><p>قيد التحديث.</p></div>
     </div>
   </div>
 </section>
+
+
 
 <section class="hero" id="home">
   <div class="tv-ticker" id="tvTicker" hidden aria-label="عروض الجمعة البيضاء"></div>
@@ -1716,6 +1712,7 @@ img.tv-img.tv-img-on{opacity:1}
 
 <section class="section reviews" id="reviews" hidden><div class="leaf-shadow ls-r1" aria-hidden="true"><svg viewBox="0 0 200 320" xmlns="http://www.w3.org/2000/svg"><path d="M100 318 C 88 250 84 160 106 12" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="119.2" cy="269.0" rx="26.0" ry="10.1" fill="currentColor" transform="rotate(42.6 96.1 269.0)"/><ellipse cx="72.6" cy="232.3" rx="24.1" ry="9.3" fill="currentColor" transform="rotate(-45.4 94.0 232.3)"/><ellipse cx="112.6" cy="195.6" rx="22.2" ry="8.6" fill="currentColor" transform="rotate(47.3 92.9 195.6)"/><ellipse cx="75.1" cy="158.9" rx="20.4" ry="7.9" fill="currentColor" transform="rotate(-48.0 93.1 158.9)"/><ellipse cx="111.2" cy="122.2" rx="18.5" ry="7.2" fill="currentColor" transform="rotate(47.4 94.8 122.2)"/><ellipse cx="83.0" cy="85.4" rx="16.6" ry="6.4" fill="currentColor" transform="rotate(-45.6 97.7 85.4)"/><ellipse cx="114.7" cy="48.7" rx="14.7" ry="5.7" fill="currentColor" transform="rotate(42.8 101.6 48.7)"/></svg></div>
   <div class="container">
+    <div class="cat-divider" aria-hidden="true"><span></span></div>
     <div class="section-head reveal"><div><span class="eyebrow">CUSTOMER LOVE</span><h2>آراء عملائنا</h2></div><p>تجارب فعلية من عميلاتنا بعد استخدام منتجات Teves.</p></div>
     <div class="reviews-grid" id="reviewsGrid"></div>
     <div class="reviews-more"><button class="btn btn-cart-style" id="reviewsMore" type="button" hidden>عرض المزيد</button></div>
@@ -1723,6 +1720,7 @@ img.tv-img.tv-img-on{opacity:1}
 </section>
 
 <section class="section social" id="contact">
+  <div class="container"><div class="cat-divider" aria-hidden="true"><span></span></div></div>
   <div class="container social-grid">
     <div class="social-intro reveal"><div class="leaf-shadow ls-s1" aria-hidden="true"><svg viewBox="0 0 200 320" xmlns="http://www.w3.org/2000/svg"><path d="M100 318 C 88 250 84 160 106 12" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="119.2" cy="269.0" rx="26.0" ry="10.1" fill="currentColor" transform="rotate(42.6 96.1 269.0)"/><ellipse cx="72.6" cy="232.3" rx="24.1" ry="9.3" fill="currentColor" transform="rotate(-45.4 94.0 232.3)"/><ellipse cx="112.6" cy="195.6" rx="22.2" ry="8.6" fill="currentColor" transform="rotate(47.3 92.9 195.6)"/><ellipse cx="75.1" cy="158.9" rx="20.4" ry="7.9" fill="currentColor" transform="rotate(-48.0 93.1 158.9)"/><ellipse cx="111.2" cy="122.2" rx="18.5" ry="7.2" fill="currentColor" transform="rotate(47.4 94.8 122.2)"/><ellipse cx="83.0" cy="85.4" rx="16.6" ry="6.4" fill="currentColor" transform="rotate(-45.6 97.7 85.4)"/><ellipse cx="114.7" cy="48.7" rx="14.7" ry="5.7" fill="currentColor" transform="rotate(42.8 101.6 48.7)"/></svg></div><span class="eyebrow">STAY CONNECTED</span><h2>تابعي عالم Teves</h2><p>المحتوى الجديد، المنتجات، والتحديثات الرسمية، تابعي صفحات Teves الرسمية على منصات التواصل</p><a class="social-cta" target="_blank" rel="noopener noreferrer" data-setting="facebook_group_url" href="https://www.facebook.com/share/g/18Nfdqtuzd/?mibextid=NSMWBT"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2-.1-2 0-3.4 1.2-3.4 3.5V11H8.5v3h2.4v7z"/></svg>مجتمع Teves ladies الرسمي على فيسبوك</a><div class="social-alt"><a target="_blank" rel="noopener noreferrer" data-setting="facebook_page_url" href="https://www.facebook.com/share/14niUVBrLTy/"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2-.1-2 0-3.4 1.2-3.4 3.5V11H8.5v3h2.4v7z"/></svg>صفحة Teves الرسمية على فيسبوك</a><a target="_blank" rel="noopener noreferrer" data-setting="tiktok_url" href="https://www.tiktok.com/@vegan.cosmetics8?is_from_webapp=1&sender_device=pc"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>صفحة Teves الرسمية على TikTok</a></div></div>
   </div>
@@ -1878,15 +1876,6 @@ img.tv-img.tv-img-on{opacity:1}
         </div>
       </div>
       <div>
-        <h4>السياسات</h4>
-        <div class="footer-links" id="footerPolicies">
-          <a href="#policy/shipping" data-policy="shipping">سياسة الشحن</a>
-          <a href="#policy/returns" data-policy="returns">الاستبدال والاسترجاع</a>
-          <a href="#policy/privacy" data-policy="privacy">الخصوصية</a>
-          <a href="#policy/terms" data-policy="terms">الشروط والأحكام</a>
-        </div>
-      </div>
-      <div>
         <div class="footer-info">
            <span>Natural Luxury Perfect Care</span>
           <span>فخامة الطبيعة في كل قطرة.</span>
@@ -1900,6 +1889,16 @@ img.tv-img.tv-img-on{opacity:1}
     </div>
   </div>
 </footer>
+
+<section class="section tv-pol-page" id="policyPage" hidden>
+  <div class="tv-pp-inner">
+    <div class="tv-pol-card">
+      <h1 id="polTitle"></h1>
+      <p>قيد التحديث.</p>
+    </div>
+  </div>
+</section>
+
 
 <script>
   const header=document.getElementById('header'), menuBtn=document.getElementById('menuBtn'), navLinks=document.getElementById('navLinks');
@@ -2411,6 +2410,8 @@ try {
       image: p.image_class || 'p1',
       imageUrl: safeUrl(p.image_url),
       description: (window.tvStripBig ? window.tvStripBig(p.short_description || p.description || '') : String(p.short_description || p.description || '').replace(/\[\[\/?b\]\]/g, '')),
+      shortText: (window.tvStripBig ? window.tvStripBig(p.short_description || '') : String(p.short_description || '').replace(/\[\[\/?b\]\]/g, '')),
+      fullDesc: String(p.description || ''),
       details: Array.isArray(p.details) ? p.details : [],
       suitableFor: p.suitable_for || '',
       notSuitableFor: p.not_suitable_for || '',
@@ -4078,6 +4079,7 @@ setTimeout(function(){ go(false); }, 500);
   var currentSlug = null;
   var relAll = [];
   var relShown = 0;
+  var relManualN = 0;
   var qty = 1;
   var REL_STEP = 6;
   function relCols() {
@@ -4237,6 +4239,7 @@ setTimeout(function(){ go(false); }, 500);
     var tvCatName = tvCatNames[tvCatKey] || tvCatRaw;
     $('ppCat').textContent = tvCatName ? ('من قسم ' + tvCatName + '..') : '';
     $('ppName').textContent = p.name || '';
+    var _sh = $('ppShort'); if (_sh) { _sh.textContent = p.shortText || ''; _sh.hidden = !p.shortText; }
     document.title = (p.name || 'منتج') + ' | Teves Cosmetics';
 
     
@@ -4249,9 +4252,10 @@ setTimeout(function(){ go(false); }, 500);
 
     
     var blocks = [];
-    if (p.description) {
-      var _bh = window.tvBigLineHTML ? window.tvBigLineHTML(p.description) : null;
-      blocks.push('<div class="tv-pp-block"><h3>الوصف</h3><p>' + (_bh !== null ? _bh : esc(window.tvStripBig ? window.tvStripBig(p.description) : p.description)) + '</p></div>');
+    var _fd = p.fullDesc || (p.shortText ? '' : p.description);
+    if (_fd) {
+      var _bh = window.tvBigLineHTML ? window.tvBigLineHTML(_fd) : null;
+      blocks.push('<div class="tv-pp-block"><h3>الوصف</h3><p>' + (_bh !== null ? _bh : esc(window.tvStripBig ? window.tvStripBig(_fd) : _fd)) + '</p></div>');
     }
     $('ppDetails').innerHTML = blocks.join('');
     $('ppDetails').hidden = blocks.length === 0;
@@ -4309,12 +4313,14 @@ setTimeout(function(){ go(false); }, 500);
         });
         if (hit && !seen[hit[0]] && hit[0] !== p.slug) { seen[hit[0]] = 1; out.push(hit); }
       });
-      return out;
+      relManualN = out.length;
+      var rest = all.filter(function (e) { return !seen[e[0]]; }).sort(byBest);
+      return out.concat(rest);
     }
     if (mode === 'all') return all;
-    var same = all.filter(function (e) { return e[1].categoryKey === p.categoryKey; }).sort(byBest);
-    var other = all.filter(function (e) { return e[1].categoryKey !== p.categoryKey; }).sort(byBest);
-    return same.concat(other);
+    var bestOnes = all.filter(function (e) { return e[1].bestOrder != null; }).sort(byBest);
+    var rest = all.filter(function (e) { return e[1].bestOrder == null; });
+    return bestOnes.concat(rest);
   }
 
   function relCard(id, p) {
@@ -4342,8 +4348,9 @@ setTimeout(function(){ go(false); }, 500);
   }
 
   function renderRelated(p) {
+    relManualN = 0;
     relAll = relatedFor(p);
-    relShown = Math.min(relCols() * 3, relAll.length);
+    relShown = (p.relatedMode === 'manual' && relManualN > 0) ? relManualN : Math.min(relCols() * 3, relAll.length);
     paintRelated();
   }
 
@@ -4884,6 +4891,86 @@ setTimeout(function(){ go(false); }, 500);
 
 <style>
 #productPage .tv-pp-buy .tv-pp-price{margin:0 0 12px;justify-content:flex-start}
+</style>
+<style id="tv-v43">
+@media(min-width:900px){
+  #productPage .tv-pp-img{margin-left:56px;margin-right:0}
+}
+#policyPage{padding:96px 0 28px!important;min-height:0!important}
+body.tv-sub footer{margin-top:0!important}
+.tv-pp-short{font-size:14.5px;line-height:1.9;color:#6b5a5a;margin:0 0 12px}
+</style>
+<style>.tv-rel-grid .app-card .product-img{background-size:cover!important;background-position:center!important}</style>
+<style id="tv-v47">
+html:has(body.tv-sub){scroll-behavior:auto!important;background:#1d0703}
+body.tv-sub{background:#1d0703}
+body.tv-sub main{background:var(--cream)}
+#policyPage{min-height:calc(100vh - 400px)!important}
+body.tv-sub .reveal,body.tv-sub footer *{opacity:1!important;transform:none!important;transition:none!important;animation:none!important}
+#policyPage .tv-pol-card{animation:none!important}
+</style>
+<script id="tv-inline-policy">
+(function(){
+  function pg(){return document.getElementById('policyPage');}
+  function openInline(slug){
+    var el=pg(); if(!el) return;
+    var link=document.querySelector('[data-policy="'+slug+'"]');
+    var title=link?link.textContent.trim():'';
+    var t=document.getElementById('polTitle'); if(t&&title) t.textContent=title;
+    var ft=document.querySelector('footer'); if(ft&&ft.parentNode&&el.nextElementSibling!==ft) ft.parentNode.insertBefore(el,ft);
+    el.hidden=false; el.classList.add('tv-page-on','tv-inline');
+    var top=el.getBoundingClientRect().top+(window.scrollY||0)-70;
+    window.scrollTo({top:top<0?0:top,behavior:'smooth'});
+  }
+  window.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('[data-policy]');
+    if(a){e.preventDefault();e.stopImmediatePropagation();openInline(a.getAttribute('data-policy'));}
+  },true);
+}());
+</script>
+<style id="tv-inline-policy-css">
+#policyPage.tv-inline{padding:44px 0 56px!important;min-height:0!important;scroll-margin-top:70px;background:var(--cream)}
+#policyPage.tv-inline .tv-pol-card{margin:0}
+#policyPage.tv-inline .tv-pol-card h1{font-size:24px;margin:0 0 10px}
+</style>
+<script>
+(function(){
+  function targetOf(a){
+    var h = a.getAttribute('href') || '';
+    if(!/^#[A-Za-z][A-Za-z0-9_-]*$/.test(h)) return null;
+    var id = h.slice(1);
+    if(id === 'cart') return null;
+    var el = document.getElementById(id);
+    if(!el || el.hidden) return null;
+    return el;
+  }
+  document.addEventListener('click', function(e){
+    var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if(!a || a.classList.contains('hero-cta')) return;
+    var el = targetOf(a);
+    if(!el) return;
+    e.preventDefault();
+    if(document.body.classList.contains('menu-open')){
+      document.body.classList.remove('menu-open');
+      var mb = document.getElementById('menuBtn');
+      if(mb){ mb.setAttribute('aria-expanded','false'); mb.textContent = '\u2630'; }
+    }
+    var head = document.querySelector('.header');
+    var gap = (head ? head.getBoundingClientRect().height : 68) + 12;
+    var y = el.getBoundingClientRect().top + window.pageYOffset - gap;
+    if(y < 0) y = 0;
+    try { window.scrollTo({ top: y, behavior: 'smooth' }); } catch(err){ window.scrollTo(0, y); }
+    try { history.replaceState(history.state, '', a.getAttribute('href')); } catch(err){}
+  }, true);
+})();
+</script>
+<style id="tv-v53">
+.tv-pp-policies{margin:40px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(min-width:900px){.tv-pp-policies{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tv-pp-pol{background:#fffdf9;border:1px solid rgba(184,154,104,.28);border-radius:18px;padding:18px 16px}
+.tv-pp-pol h3{font-size:15px;color:var(--bean,#5e002d);margin:0 0 8px}
+.tv-pp-pol p{font-size:13.5px;line-height:1.9;color:#4b3b3b;margin:0}
+#reviews.section{padding-top:0}
 </style>
 </body>
 </html>
