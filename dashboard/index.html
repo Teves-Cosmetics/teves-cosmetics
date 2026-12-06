@@ -643,8 +643,8 @@
 
     .card-drag-handle {
       position: absolute;
-      top: 12px;
-      right: 12px;
+      bottom: 12px;
+      left: 12px;
       background: rgba(255, 255, 255, 0.92);
       backdrop-filter: blur(4px);
       color: var(--bean);
@@ -746,8 +746,8 @@
 
     .card-check {
       position: absolute;
-      bottom: 10px;
-      left: 10px;
+      top: 12px;
+      right: 12px;
       width: 26px;
       height: 26px;
       margin: 0;
@@ -5074,7 +5074,11 @@ window.TEVES_DEMO = (function () {
     '.tk-pv .tv-ticker.tv-dir-ltr .tv-band-back .tv-track{animation-direction:normal}' +
     '.tk-pv .tv-ticker.tv-dir-ltr .tv-band-front .tv-track{animation-direction:reverse}' +
     '@keyframes tkTick{from{transform:translateX(-50%)}to{transform:translateX(0)}}' +
-    '.tk-pv-off{text-align:center;color:var(--muted);font-size:12.5px;padding:22px 0}';
+    '.tk-pv-off{text-align:center;color:var(--muted);font-size:12.5px;padding:22px 0}' +
+    '.tk-colors{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-top:14px;justify-content:space-between}' +
+    '.tk-color{width:70px;height:44px;padding:3px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer}' +
+    '.tk-def{border:1px dashed var(--gold);border-radius:var(--radius-sm);background:#fffdf9;color:var(--wine);font-family:inherit;font-weight:700;font-size:13px;padding:10px 16px;cursor:pointer;height:44px}' +
+    '.tk-pv .tv-ticker .tv-band .tv-item:after{background:var(--tv-dot,#b89a68)}';
   document.head.appendChild(style);
 
   const card = document.createElement('section');
@@ -5088,6 +5092,9 @@ window.TEVES_DEMO = (function () {
     '<input type="text" id="tkText" class="tk-text" maxlength="120" placeholder="' + DEFAULT_TEXT + '" value="">' +
     '<label class="tk-lbl" for="tkDir">اتجاه الحركة</label>' +
     '<select id="tkDir" class="tk-text"><option value="rtl">عربي</option><option value="ltr">إنجليزي</option></select>' +
+    '<div class="tk-colors"><div><label class="tk-lbl" for="tkColorBack">لون الشريط اللي ورا</label><input type="color" id="tkColorBack" class="tk-color" value="#b89a68"></div>' +
+    '<div><label class="tk-lbl" for="tkColorFront">لون الشريط اللي قدام</label><input type="color" id="tkColorFront" class="tk-color" value="#5e002d"></div>' +
+    '<button type="button" class="tk-def" id="tkColorDef">الألوان الافتراضية</button></div>' +
     '<button type="button" class="tk-add" id="tkRetry" hidden>إعادة المحاولة</button>' +
     '<div class="tk-row"><span class="tk-count" id="tkCount"></span><button type="button" class="tk-save" id="tkSave">حفظ</button></div>' +
     '<div class="tk-msg" id="tkMsg" role="status"></div>';
@@ -5098,6 +5105,25 @@ window.TEVES_DEMO = (function () {
   const en = $('tkEnabled'), msg = $('tkMsg'), save = $('tkSave'), st = $('tkState');
   const errEl = $('tkErr'), retry = $('tkRetry'), input = $('tkText'), dirSel = $('tkDir');
   const pv = $('tkPv'), pvOff = $('tkPvOff');
+  const cBack = $('tkColorBack'), cFront = $('tkColorFront'), cDef = $('tkColorDef');
+  const DEF_BACK = '#b89a68', DEF_FRONT = '#5e002d';
+  function hexColor(v, def) { v = String(v == null ? '' : v).trim(); return /^#[0-9a-f]{6}$/i.test(v) ? v : def; }
+  function lumOf(h) {
+    const r = parseInt(h.slice(1, 3), 16) / 255, g = parseInt(h.slice(3, 5), 16) / 255, b = parseInt(h.slice(5, 7), 16) / 255;
+    const f = (c) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+  }
+  const INK_DARK = '#5e002d', INK_LIGHT = '#faf6f2';
+  function inkOn(h) {
+    const L = lumOf(h), a = lumOf(INK_DARK), b = lumOf(INK_LIGHT);
+    const cDark = (Math.max(L, a) + 0.05) / (Math.min(L, a) + 0.05);
+    const cLight = (Math.max(L, b) + 0.05) / (Math.min(L, b) + 0.05);
+    return cDark >= cLight ? INK_DARK : INK_LIGHT;
+  }
+  function bandColor(i) {
+    const raw = i % 2 === 0 ? (cBack && cBack.value) : (cFront && cFront.value);
+    return hexColor(raw, i % 2 === 0 ? DEF_BACK : DEF_FRONT);
+  }
   const esc = (v) => (A() ? A().esc(v) : String(v == null ? '' : v));
   const clean = (v) => String(v == null ? '' : v).replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, MAX);
   let text = '';
@@ -5123,6 +5149,10 @@ window.TEVES_DEMO = (function () {
     ['tv-band-back', 'tv-band-front'].forEach((cls) => {
       const band = document.createElement('div');
       band.className = 'tv-band ' + cls;
+      const bg = bandColor(cls === 'tv-band-back' ? 0 : 1);
+      band.style.background = bg;
+      band.style.color = inkOn(bg);
+      band.style.setProperty('--tv-dot', inkOn(bg));
       const track = document.createElement('div');
       track.className = 'tv-track';
       for (let h = 0; h < 2; h++) {
@@ -5163,6 +5193,13 @@ window.TEVES_DEMO = (function () {
   retry.addEventListener('click', () => { retry.hidden = true; errEl.hidden = true; say(''); loaded = false; load(); });
   input.addEventListener('input', (e) => { text = e.target.value; say(''); sync(); });
   if (dirSel) dirSel.addEventListener('change', () => { say(''); sync(); });
+  if (cBack) cBack.addEventListener('input', () => { say(''); sync(); });
+  if (cFront) cFront.addEventListener('input', () => { say(''); sync(); });
+  if (cDef) cDef.addEventListener('click', () => {
+    if (cBack) cBack.value = DEF_BACK;
+    if (cFront) cFront.value = DEF_FRONT;
+    say(''); sync();
+  });
 
   let loaded = false;
   async function load() {
@@ -5173,6 +5210,8 @@ window.TEVES_DEMO = (function () {
       const m = {}; (rows || []).forEach((r) => { if (r && r.key) m[r.key] = r.value; });
       en.checked = !/^(false|0|off|no)$/i.test(String(m.ticker_enabled == null ? 'true' : m.ticker_enabled).trim());
       if (dirSel) dirSel.value = String(m.ticker_dir || 'rtl').toLowerCase() === 'ltr' ? 'ltr' : 'rtl';
+      if (cBack) cBack.value = hexColor(m.ticker_color_back, DEF_BACK);
+      if (cFront) cFront.value = hexColor(m.ticker_color_front, DEF_FRONT);
       const first = (v) => {
         try {
           const p = JSON.parse(v);
@@ -5212,7 +5251,9 @@ window.TEVES_DEMO = (function () {
           { key: 'ticker_ribbons', value: JSON.stringify(list) },
           { key: 'ticker_lines', value: JSON.stringify(list) },
           { key: 'ticker_text', value: t },
-          { key: 'ticker_dir', value: (dirSel && dirSel.value === 'ltr') ? 'ltr' : 'rtl' }
+          { key: 'ticker_dir', value: (dirSel && dirSel.value === 'ltr') ? 'ltr' : 'rtl' },
+          { key: 'ticker_color_back', value: hexColor(cBack && cBack.value, DEF_BACK) },
+          { key: 'ticker_color_front', value: hexColor(cFront && cFront.value, DEF_FRONT) }
         ])
       });
       say(t ? 'تم الحفظ. الشريط ' + (en.checked ? 'ظاهر' : 'مخفي') + ' في الموقع على الشريطين.' : 'تم الحفظ. مفيش نص، فالشريط مش هيظهر في الموقع.');
@@ -5995,6 +6036,7 @@ window.TEVES_DEMO = (function () {
     return m + ' دقيقة';
   }
   let autoFilled = false;
+  let durMode = null, durModeTouched = false;
   function couponLife(code) {
     const c = coupons.find((x) => x.code === code);
     if (!c) return { c: null };
@@ -6002,12 +6044,51 @@ window.TEVES_DEMO = (function () {
     const ms = Date.parse(c.expires_at) - Date.now();
     return { c: c, has: true, ms: ms, expired: ms <= 0, mins: Math.max(1, Math.ceil(ms / 60000)) };
   }
-  function syncDuration() {
+  let durWarned = false;
+  function durSay(t, err) {
+    const m = document.getElementById('wlMsg');
+    if (!m) return;
+    m.textContent = t;
+    m.className = 'cp-msg' + (err ? ' err' : '');
+  }
+  function clampDur() {
     const sel = document.getElementById('wlCoupon');
     const num = document.getElementById('wlNum'), unit = document.getElementById('wlUnit'), hint = document.getElementById('wlDurHint');
     if (!sel || !num || !unit) return;
     const L = couponLife(sel.value);
-    if (L.has && !L.expired) {
+    if (!(L.has && !L.expired)) return;
+    const n = parseInt(digits(num.value), 10);
+    if (!n || !UNITS[unit.value]) return;
+    if (n * UNITS[unit.value] > L.mins) {
+      const sp = splitMinutes(L.mins);
+      num.value = sp.num; unit.value = sp.unit;
+      if (hint) hint.textContent = 'قللتها لمدة الكوبون: باقي ' + left(L.ms) + ' على انتهائه.';
+      durWarned = true;
+      durSay('المدة متزيدش عن مدة الكوبون. خليتها ' + left(L.ms) + '.', true);
+    } else if (durWarned) {
+      durWarned = false;
+      durSay('', false);
+    }
+  }
+  function syncDuration() {
+    const sel = document.getElementById('wlCoupon');
+    const modeSel = document.getElementById('wlDurMode');
+    const num = document.getElementById('wlNum'), unit = document.getElementById('wlUnit'), hint = document.getElementById('wlDurHint');
+    if (!sel || !num || !unit) return;
+    const L = couponLife(sel.value);
+    const canCoupon = !!(L.has && !L.expired);
+    if (modeSel) {
+      const opt = modeSel.querySelector('option[value="coupon"]');
+      if (opt) { opt.disabled = !canCoupon; opt.hidden = !canCoupon; }
+      if (!canCoupon) durMode = 'manual';
+      if (durMode !== 'coupon' && durMode !== 'manual') durMode = canCoupon ? 'coupon' : 'manual';
+      modeSel.value = durMode;
+    }
+    if (canCoupon && durMode === 'manual') {
+      num.readOnly = false; unit.disabled = false; num.removeAttribute('aria-readonly');
+      clampDur();
+      if (hint) hint.textContent = 'أقصى مدة مسموحة ' + left(L.ms) + '، لأن الكوبون بينتهي بعدها.';
+    } else if (L.has && !L.expired) {
       const sp = splitMinutes(L.mins);
       num.value = sp.num; unit.value = sp.unit; autoFilled = true;
       num.readOnly = true; unit.disabled = true; num.setAttribute('aria-readonly', 'true');
@@ -6032,7 +6113,7 @@ window.TEVES_DEMO = (function () {
   function readForm() {
     const g = (id) => document.getElementById(id);
     return { enabled: g('wlOn').checked, title: g('wlTitle').value, body: g('wlBody').value, coupon: g('wlCoupon').value === '__new__' ? (draft && draft.coupon ? draft.coupon : '') : g('wlCoupon').value,
-      num: g('wlNum').value, unit: g('wlUnit').value, freq: g('wlFreq').value };
+      num: g('wlNum').value, unit: g('wlUnit').value, freq: g('wlFreq').value, mode: (document.getElementById('wlDurMode') || {}).value || 'manual' };
   }
   function stateOf(d) {
     if (!d.enabled) return ['مش ظاهرة: الرسالة متوقفة', false];
@@ -6078,7 +6159,7 @@ window.TEVES_DEMO = (function () {
       '<div><label class="wl-l" for="wlBody">نص الرسالة</label><textarea id="wlBody" maxlength="400" placeholder="اكتب أي جملة، أو سيبها فاضية">' + esc(d.body) + '</textarea>' +
       '<div class="wl-hint">اختياري. لو سيبتها فاضية، الكوبون هيظهر لوحده من غير كلام.</div></div>' +
       '<div><label class="wl-l" for="wlCoupon">الكوبون</label><select id="wlCoupon">' + opts + '</select><div class="wl-hint">اختياري. سيبها "من غير كوبون" لو الرسالة كلام بس. لو اخترت كوبون واتوقف أو انتهى الرسالة مش بتظهر خالص.</div></div>' +
-      '<div><label class="wl-l" for="wlNum">المدة (من لحظة الحفظ)</label><div class="wl-two"><input type="text" id="wlNum" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="المدة (رقم)" value="' + esc(d.num) + '"><select id="wlUnit"><option value="min"' + (d.unit === 'min' ? ' selected' : '') + '>دقائق</option><option value="hour"' + (d.unit === 'hour' ? ' selected' : '') + '>ساعات</option><option value="day"' + (d.unit === 'day' ? ' selected' : '') + '>أيام</option></select></div>' +
+      '<div><label class="wl-l" for="wlDurMode">مدة ظهور الرسالة</label><select id="wlDurMode"><option value="coupon">نفس مدة الكوبون</option><option value="manual">مدة معينة</option></select><div class="wl-two" style="margin-top:8px"><input type="text" id="wlNum" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="المدة (رقم)" value="' + esc(d.num) + '"><select id="wlUnit"><option value="min"' + (d.unit === 'min' ? ' selected' : '') + '>دقائق</option><option value="hour"' + (d.unit === 'hour' ? ' selected' : '') + '>ساعات</option><option value="day"' + (d.unit === 'day' ? ' selected' : '') + '>أيام</option></select></div>' +
       '<div class="wl-hint" id="wlDurHint">سيب الرقم فاضي لو عايز الرسالة تفضل لحد ما توقفها. المدة بتبدأ من لحظة ما تضغط حفظ.</div></div>' +
       '<div><label class="wl-l" for="wlFreq">بتظهر</label><select id="wlFreq"><option value="once"' + (d.freq === 'once' ? ' selected' : '') + '>مرة واحدة لكل زائر</option><option value="always"' + (d.freq === 'always' ? ' selected' : '') + '>في كل زيارة</option></select></div>' +
       '<div class="wl-prev-h">معاينة (زي ما هتظهر في الموقع)</div><div class="wl-stage" id="wlPrev"></div>' +
@@ -6115,7 +6196,10 @@ window.TEVES_DEMO = (function () {
       if (minutes > MAX_MIN) { note = '!أقصى مدة 3650 يوم'; return render(); }
     }
     const L = couponLife(d.coupon);
-    if (L.has && !L.expired) { minutes = Math.min(MAX_MIN, Math.max(1, Math.ceil(L.ms / 60000))); }
+    if (L.has && !L.expired) {
+      const cap = Math.min(MAX_MIN, Math.max(1, Math.ceil(L.ms / 60000)));
+      minutes = (d.mode === 'coupon' || minutes == null) ? cap : Math.min(minutes, cap);
+    }
     busy = true; note = ''; draft = d; render();
     try {
       await A().request('/rest/v1/rpc/save_welcome', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
@@ -6145,7 +6229,10 @@ window.TEVES_DEMO = (function () {
     if (e.target.id === 'wlRetry') return load();
     if (e.target.id === 'wlSave') return save();
   });
-  view.addEventListener('input', (e) => { if (/^wl/.test(e.target.id || '')) { if (note) { note = ''; const m = document.getElementById('wlMsg'); if (m) m.textContent = ''; } updatePreview(); } });
+  view.addEventListener('input', (e) => {
+    if (e.target.id === 'wlNum') clampDur();
+    if (/^wl/.test(e.target.id || '')) { if (note) { note = ''; const m = document.getElementById('wlMsg'); if (m) m.textContent = ''; } updatePreview(); }
+  });
   function goNewCoupon() {
     const tab = document.querySelector('[data-v="coupons"]'); if (!tab) return;
     tab.click();
@@ -6162,7 +6249,9 @@ window.TEVES_DEMO = (function () {
   }
   view.addEventListener('change', (e) => {
     if (e.target.id === 'wlCoupon' && e.target.value === '__new__') { e.target.value = draft && draft.coupon ? draft.coupon : ''; return goNewCoupon(); }
-    if (e.target.id === 'wlCoupon') syncDuration();
+    if (e.target.id === 'wlCoupon') { if (!durModeTouched) durMode = null; syncDuration(); }
+    if (e.target.id === 'wlDurMode') { durMode = e.target.value; durModeTouched = true; syncDuration(); }
+    if (e.target.id === 'wlNum' || e.target.id === 'wlUnit') clampDur();
     if (/^wl/.test(e.target.id || '')) updatePreview();
   });
   document.addEventListener('teves:view', (e) => { if (e.detail === 'welcome') { if (!loaded) load(); else { render(); refreshCoupons(); } } });
