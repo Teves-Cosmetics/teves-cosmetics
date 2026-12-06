@@ -1289,6 +1289,7 @@
 .tvw-card .tvw-cta{margin-top:18px}
 .tvw-cta.tvw-locked{display:none}
 .tvw-cta.tvw-shown{animation:tvCtaIn .35s ease both}
+.tvw-cta.tvw-cta-done{background:#1b7a43;color:#fff}
 @keyframes tvCtaIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .tvw-copybox{display:block;width:100%;box-sizing:border-box;margin-top:10px;border:1px solid #b89a68;border-radius:12px;padding:10px;font:700 14px Cairo,system-ui,sans-serif;color:#5e002d;background:#fffdf9;text-align:center;direction:ltr}
 .tvw-close{position:absolute;top:12px;left:12px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(184,154,104,.7);background:#fffdf9;color:#5e002d;font:400 22px/1 Arial,sans-serif;cursor:pointer;display:grid;place-items:center;z-index:2}
@@ -2391,7 +2392,7 @@ try {
       categoryKey: String(p.category || '').toLowerCase(),
       image: p.image_class || 'p1',
       imageUrl: safeUrl(p.image_url),
-      description: window.tvStripBig(p.short_description || p.description || ''),
+      description: (window.tvStripBig ? window.tvStripBig(p.short_description || p.description || '') : String(p.short_description || p.description || '').replace(/\[\[\/?b\]\]/g, '')),
       details: Array.isArray(p.details) ? p.details : [],
       suitableFor: p.suitable_for || '',
       notSuitableFor: p.not_suitable_for || '',
@@ -2663,6 +2664,7 @@ try {
       }
       renderBest(Object.entries(products));
       window.openProduct = function (id) {
+        if (typeof window.tvGoProductPage === 'function') { window.tvGoProductPage(String(id)); return; }
         const p = products[id];
         if (!p) return;
         window.setCurrentProduct?.(id);
@@ -3714,8 +3716,8 @@ setTimeout(function(){ go(false); }, 500);
         cta.addEventListener('click', function () {
           const txt = String(d.code);
           const done = function () {
-            cta.textContent = 'تم نسخ الكود';
-            setTimeout(function () { cta.textContent = 'الحصول على كود الخصم'; }, 2000);
+            cta.textContent = 'لقد حصلت على الكوبون';
+            cta.classList.add('tvw-cta-done');
           };
           const fallback = function () {
             let box = card.querySelector('.tvw-copybox');
@@ -4529,6 +4531,7 @@ setTimeout(function(){ go(false); }, 500);
       set: function () {  }
     });
   } catch (e) {  }
+  try { window.tvGoProductPage = function (id) { return goProduct(String(id), true); }; } catch (e) {  }
 
   
   function boot() {
