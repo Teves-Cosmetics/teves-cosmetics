@@ -1889,6 +1889,7 @@ button.view-tab{border-radius:0}
 .lp-card.is-hidden-product .lp-img{filter:grayscale(.75) opacity(.75)}
 .lp-body{padding:12px;display:flex;flex-direction:column;gap:4px}
 .lp-name{margin:0;color:#5e002d;font-size:14px;font-weight:700;line-height:1.45;min-height:2.9em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-align:start}
+.lp-desc{margin:0;color:#6b5560;font-size:12px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-align:start}
 .lp-row{display:flex;align-items:center;gap:8px}
 .lp-prices{display:flex;flex-direction:column;line-height:1.3}
 .lp-price{color:#5e002d;font-size:16px;font-weight:800;white-space:nowrap}
@@ -2283,7 +2284,12 @@ button.view-tab{border-radius:0}
 
             <div class="form-group full">
               <label for="productDescription">الوصف المختصر</label>
-              <textarea id="productDescription" placeholder="وصف سريع وجذاب يظهر في بطاقة المنتج..."></textarea>
+              <textarea id="productDescription" placeholder="وصف سريع وجذاب يظهر في بطاقة المنتج وتحت اسم المنتج في صفحته..."></textarea>
+            </div>
+
+            <div class="form-group full">
+              <label for="productFullDescription">الوصف الكامل</label>
+              <textarea id="productFullDescription" placeholder="الوصف الكامل اللي يظهر في صفحة المنتج..."></textarea>
             </div>
 
             <div class="form-group full" id="relatedGroup">
@@ -2341,6 +2347,7 @@ button.view-tab{border-radius:0}
             <div class="lp-img" id="liveCardMedia"></div>
             <div class="lp-body">
               <h3 class="lp-name" id="liveCardTitle">اسم المنتج سيظهر هنا</h3>
+              <p class="lp-desc" id="liveCardDesc" hidden></p>
               <div class="lp-row">
                 <div class="lp-prices">
                   <span class="lp-price" id="liveCardPrice">0 ج.م</span>
@@ -2954,6 +2961,7 @@ window.TEVES_DEMO = (function () {
     reviews = revs || [];
     products = (prods || []).map((p) => ({
       ...p,
+      rawFull: p.description || '',
       description: p.short_description != null && p.short_description !== '' ? p.short_description : (p.description || ''),
       active: p.active !== false
     }));
@@ -3876,6 +3884,12 @@ window.TEVES_DEMO = (function () {
     box.hidden = !disc;
 
     $('liveCardTitle').textContent = name;
+    const descEl = $('liveCardDesc');
+    if (descEl) {
+      const d = $('productDescription').value.trim();
+      descEl.textContent = d || 'الوصف المختصر للمنتج';
+      descEl.hidden = !d;
+    }
     $('liveCardPrice').textContent = okPrice ? `${price.toFixed(0)} ج.م` : 'السعر يُضاف لاحقاً';
     const oldEl = $('liveCardOldPrice');
     oldEl.textContent = disc ? `${orig.toFixed(0)} ج.م` : '';
@@ -3935,7 +3949,10 @@ window.TEVES_DEMO = (function () {
     productCategorySelect.value = [...productCategorySelect.options].some((o) => o.value === p.category) ? p.category : '';
     $('productPrice').value = p.price == null ? '' : p.price;
     $('productOriginalPrice').value = p.original_price == null ? '' : p.original_price;
-    $('productDescription').value = p.description || '';
+    const sDesc = (p.short_description || '').trim();
+    const fDesc = (p.rawFull || '').trim();
+    $('productDescription').value = (sDesc && sDesc === fDesc) ? '' : (p.short_description || '');
+    $('productFullDescription').value = p.rawFull != null ? p.rawFull : '';
     $('productIndications').value = p.suitable_for || '';
     $('productContraindications').value = p.not_suitable_for || '';
     $('productUsage').value = p.usage || '';
@@ -3983,6 +4000,7 @@ window.TEVES_DEMO = (function () {
         original_price: v.orig,
         active: $('productVisible').checked,
         short_description: $('productDescription').value.trim(),
+        description: $('productFullDescription').value.trim(),
         suitable_for: $('productIndications').value.trim(),
         not_suitable_for: $('productContraindications').value.trim(),
         usage: $('productUsage').value.trim(),
@@ -6938,6 +6956,7 @@ window.TEVES_DEMO = (function () {
     var q = ($('relSearch') && $('relSearch').value || '').trim().toLowerCase();
     var cur = currentProduct();
     var list = allProducts.filter(function (p) {
+      if (p.active === false) return false;
       if (cur && String(p.id) === String(cur.id)) return false;
       if (relIds.indexOf(String(p.id)) !== -1) return false;
       if (q && String(p.name || '').toLowerCase().indexOf(q) === -1) return false;
@@ -7592,5 +7611,11 @@ window.TEVES_DEMO = (function () {
 })();
 </script>
 
+<style>
+@media(min-width:701px){
+  .toolbar .filters-bar{grid-template-columns:minmax(0,1fr) minmax(0,140px) minmax(0,140px) minmax(0,240px)!important;min-width:0!important;max-width:100%!important;overflow:hidden}
+  .toolbar .filters-bar select,.toolbar .filters-bar .search-wrapper{min-width:0!important;max-width:100%!important}
+}
+</style>
 </body>
 </html>
