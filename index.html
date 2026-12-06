@@ -1637,11 +1637,11 @@ img.tv-img.tv-img-on{opacity:1}
       <div class="tv-rel-grid" id="ppRelated"></div>
       <button class="tv-rel-more" type="button" id="ppMore" hidden>عرض المزيد</button>
     </div>
-    <div class="tv-pp-policies" id="ppPolicies">
-      <div class="tv-pp-pol"><h3>سياسة الشحن</h3><p>قيد التحديث.</p></div>
-      <div class="tv-pp-pol"><h3>الاستبدال والاسترجاع</h3><p>قيد التحديث.</p></div>
-      <div class="tv-pp-pol"><h3>الخصوصية</h3><p>قيد التحديث.</p></div>
-      <div class="tv-pp-pol"><h3>الشروط والأحكام</h3><p>قيد التحديث.</p></div>
+    <div class="tv-pp-policies" id="ppPolicies" hidden>
+      <div class="tv-pp-pol" data-pkey="policy_shipping" hidden><h3>سياسة الشحن</h3><p></p></div>
+      <div class="tv-pp-pol" data-pkey="policy_returns" hidden><h3>الاستبدال والاسترجاع</h3><p></p></div>
+      <div class="tv-pp-pol" data-pkey="policy_privacy" hidden><h3>الخصوصية</h3><p></p></div>
+      <div class="tv-pp-pol" data-pkey="policy_terms" hidden><h3>الشروط والأحكام</h3><p></p></div>
     </div>
   </div>
 </section>
@@ -2568,6 +2568,28 @@ try {
       free: dark ? '#8fe9b3' : '#1b7a43'
     };
   }
+  function tvEsc(v) { return String(v == null ? '' : v).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+  function renderPolicies(s) {
+    var box = document.getElementById('ppPolicies');
+    if (!box) return;
+    var list = [];
+    var raw = s && s.site_policies != null ? String(s.site_policies) : '';
+    if (raw.trim()) { try { var arr = JSON.parse(raw); if (Array.isArray(arr)) list = arr; } catch (e) {} }
+    if (!list.length) {
+      var FALLBACK = [['policy_shipping', 'سياسة الشحن'], ['policy_returns', 'الاستبدال والاسترجاع'], ['policy_privacy', 'الخصوصية'], ['policy_terms', 'الشروط والأحكام']];
+      list = FALLBACK.map(function (k) { return { t: k[1], b: s && s[k[0]] != null ? String(s[k[0]]) : '' }; });
+    }
+    var html = '';
+    list.forEach(function (it) {
+      var t = it && it.t != null ? String(it.t).trim() : '';
+      var b = it && it.b != null ? String(it.b).replace(/\r\n/g, '\n').trim() : '';
+      if (!b) return;
+      html += '<div class="tv-pp-pol"><h3>' + tvEsc(t) + '</h3><p>' + tvEsc(b) + '</p></div>';
+    });
+    box.innerHTML = html;
+    box.hidden = !html;
+  }
+
   function applySettings(rows) {
     const s = {};
     (rows || []).forEach((r) => { if (r && r.key) s[r.key] = r.value; });
@@ -2586,6 +2608,7 @@ try {
       window.TEVES_TICKER = { enabled: s.ticker_enabled, text: s.ticker_text, ribbons: tvRibbons, lines: tvLines };
       if (window.teves_setTicker) window.teves_setTicker(window.TEVES_TICKER);
     }
+    try { renderPolicies(s); } catch (eP) {}
     const links = { facebook_group_url: s.facebook_group_url, facebook_page_url: s.facebook_page_url, tiktok_url: s.tiktok_url };
     Object.keys(links).forEach((k) => {
       const v = links[k];
@@ -4969,7 +4992,7 @@ body.tv-sub .reveal,body.tv-sub footer *{opacity:1!important;transform:none!impo
 @media(min-width:900px){.tv-pp-policies{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .tv-pp-pol{background:#fffdf9;border:1px solid rgba(184,154,104,.28);border-radius:18px;padding:18px 16px}
 .tv-pp-pol h3{font-size:15px;color:var(--bean,#5e002d);margin:0 0 8px}
-.tv-pp-pol p{font-size:13.5px;line-height:1.9;color:#4b3b3b;margin:0}
+.tv-pp-pol p{font-size:13.5px;line-height:1.9;color:#4b3b3b;margin:0;white-space:pre-line}
 #reviews.section{padding-top:0}
 </style>
 </body>
