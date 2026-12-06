@@ -7,6 +7,7 @@
   <meta name="robots" content="noindex, nofollow">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; base-uri 'self'; object-src 'none'; frame-src 'none'; connect-src 'self' https://*.supabase.co; form-action 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co; media-src 'none'; worker-src 'none';">
   <title>Teves | لوحة التحكم الاحترافية</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%23ffffff'%20stroke='%23E8DCCB'%20stroke-width='2'/%3E%3Ctext%20x='32'%20y='45'%20font-family='Georgia%2Cserif'%20font-size='38'%20font-weight='700'%20fill='%235E002D'%20text-anchor='middle'%3ET%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
@@ -3929,7 +3930,7 @@ window.TEVES_DEMO = (function () {
 
   productForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (busy) return;
+    if (busy) { showToast('استنى ثانية وجرب تاني'); return; }
     const v = validateForm();
     if (!v.ok) return;
     const id = $('productId').value;
@@ -3998,7 +3999,8 @@ window.TEVES_DEMO = (function () {
         try { await storageRemove(u); } catch (err) { showToast(err.message); }
       }
       uploadedPaths = [];
-      productDialog.close();
+      try { productDialog.close(); } catch (closeErr) {}
+      if (productDialog.open) { try { productDialog.removeAttribute('open'); } catch (x) {} }
       showToast(id ? 'تم تحديث المنتج بنجاح' : 'تمت إضافة المنتج بنجاح');
     } catch (err) {
       for (const up of uploadedPaths) { try { await storageRemove(up); } catch (x) {  } }
@@ -5634,7 +5636,7 @@ window.TEVES_DEMO = (function () {
       '<label class="sh-switch"><input type="checkbox" id="shBarOn"' + (keepOn ? ' checked' : '') + '><span class="sh-track"></span><span id="shBarOnState">' + (keepOn ? 'ظاهر' : 'مخفي') + '</span></label>' +
       '<div class="sh-help">لو قفلتها، شريط الشحن المجاني مش هيظهر خالص في الموقع، ومش هياخد أي مساحة في أعلى الصفحة.</div></div>' +
       '<div class="sh-field"><div class="sh-lbl">لون الشريط</div>' +
-      '<div class="sh-color"><input type="color" id="shBarPick" value="' + esc(keepHex) + '" aria-label="لون الشريط"><input type="text" id="shBarColor" class="sh-hex" maxlength="7" autocomplete="off" spellcheck="false" value="' + esc(keepHex) + '"></div>' +
+      '<div class="sh-color"><button type="button" id="shBarPick" data-tvpick-target="shBarColor" data-hex="' + esc(keepHex) + '" aria-label="لون الشريط" style="width:44px;height:36px;border-radius:10px;border:1px solid rgba(94,0,45,.25);background:' + esc(keepHex) + ';cursor:pointer;padding:0"></button><input type="text" id="shBarColor" class="sh-hex" maxlength="7" autocomplete="off" spellcheck="false" value="' + esc(keepHex) + '"></div>' +
       '<div class="sh-help">اختار اللون من المربع أو اكتب الكود بنفسك. الافتراضي ' + esc(DEFAULT_BAR) + '.</div></div>' +
       '<div class="sh-field"><div class="sh-lbl">معاينة الشريط</div>' +
       '<div class="sh-prev" id="shPrev"><div class="sh-prev-inner"><div class="sh-prev-text" id="shPrevText"></div><div class="sh-prev-track"><div class="sh-prev-fill" id="shPrevFill" style="width:40%"></div></div><span class="sh-prev-badge" id="shPrevBadge"></span></div></div>' +
@@ -5686,14 +5688,14 @@ window.TEVES_DEMO = (function () {
     if (f !== '' && (!/^\d{1,6}$/.test(f) || Number(f) < 1 || Number(f) > 100000)) { note = '!حد الشحن المجاني لازم يكون رقم من 1 إلى 100000'; return render(); }
     if (!hex) { note = '!لون الشريط لازم يكون كود لون صح زي #3A2118'; return render(); }
     const hx = document.getElementById('shBarColor'); if (hx) hx.value = hex;
-    const pk = document.getElementById('shBarPick'); if (pk) pk.value = hex;
+    const pk = document.getElementById('shBarPick'); if (pk) { pk.value = hex; pk.style.background = hex; pk.setAttribute('data-hex', hex); }
     write(v === '' ? '' : String(Number(v)), f === '' ? '' : String(Number(f)), b, a, on, hex, 'تم حفظ إعدادات الشحن، والشريط ' + (on ? 'ظاهر' : 'مخفي') + ' بلون ' + hex);
   }
   view.addEventListener('click', (e) => {
     if (e.target.id === 'shRetry') return load();
     if (e.target.id === 'shSave') return saveAll();
     if (e.target.id === 'shClear') {
-      A().customConfirm('مسح سعر الشحن', 'مش هيظهر سعر شحن في العربة، والعميل مش هيدفع حاجة على الشحن.', 'مسح السعر')
+      A().customConfirm('هل تريد إلغاء مبلغ الشحن المجاني؟', 'مش هيظهر سعر شحن في العربة، والعميل مش هيدفع حاجة على الشحن.', 'إلغاء')
         .then((ok) => {
           if (!ok) return;
           const onEl = document.getElementById('shBarOn');
@@ -5712,7 +5714,7 @@ window.TEVES_DEMO = (function () {
   view.addEventListener('input', (e) => {
     const id = e.target && e.target.id;
     if (id === 'shBarPick') { const h = normHex(e.target.value); if (h) { const f = document.getElementById('shBarColor'); if (f) f.value = h; } updatePreview(); }
-    else if (id === 'shBarColor') { const h = normHex(e.target.value); if (h) { const p = document.getElementById('shBarPick'); if (p) p.value = h; } updatePreview(); }
+    else if (id === 'shBarColor') { const h = normHex(e.target.value); if (h) { const p = document.getElementById('shBarPick'); if (p) { p.value = h; p.style.background = h; p.setAttribute('data-hex', h); } } updatePreview(); }
     else if (id === 'shFree') { updatePreview(); }
   });
   view.addEventListener('change', (e) => {
@@ -6919,7 +6921,7 @@ window.TEVES_DEMO = (function () {
   }
 
   
-  var KINDS = { percent: 'خصم نسبة %', amount: 'خصم مبلغ', bundle: 'خدي كام وعليهم إيه', gift: 'منتج هدية' };
+  var KINDS = { percent: 'خصم نسبة مئوية على المنتج', amount: 'خصم مبلغ ثابت على المنتج', bundle: 'خدي عدد معين وعليهم مجاني', gift: 'هدية مع المنتج' };
 
   function offerSummary(o) {
     var parts = [];
@@ -6929,7 +6931,7 @@ window.TEVES_DEMO = (function () {
     if (o.kind === 'gift') parts.push('هدية: ' + (o.reward_slug || '—'));
     if (o.include_slugs && o.include_slugs.length) parts.push('مع ' + o.include_slugs.length + ' منتج');
     if (o.ends_at) parts.push('لحد ' + String(o.ends_at).slice(0, 10));
-    if (o.max_orders) parts.push('أقصى ' + o.max_orders + ' طلب (' + (o.claimed_count || 0) + ')');
+    if (o.max_orders) parts.push('لأول ' + o.max_orders + ' عميل (' + (o.claimed_count || 0) + ')');
     return parts.join(' · ');
   }
 
@@ -6949,9 +6951,8 @@ window.TEVES_DEMO = (function () {
         '<div class="tv-off-top"><span class="tv-off-name">' + esc(o.title || 'عرض') + '</span>' +
         '<span class="tv-off-badge' + (o.status === 'paused' ? ' paused' : '') + '">' + (o.status === 'paused' ? 'موقوف' : 'نشط') + '</span></div>' +
         '<div class="tv-off-meta">' + esc(KINDS[o.kind] || o.kind) + ' — ' + esc(offerSummary(o)) + '</div>' +
-        '<div class="tv-off-acts"><button type="button" data-edit="1">تعديل</button>' +
-        '<button type="button" data-toggle="1">' + (o.status === 'paused' ? 'تشغيل' : 'إيقاف') + '</button>' +
-        '<button type="button" class="danger" data-del="1">حذف</button></div></div>';
+        '<div class="tv-off-acts"><button type="button" data-edit="1">فتح العرض</button>' +
+        '<button type="button" data-toggle="1">' + (o.status === 'paused' ? 'تشغيل العرض' : 'إيقاف العرض') + '</button></div></div>';
     }).join('');
     box.innerHTML = '<div class="tv-off-list">' + (list || '<div class="tv-off-note">مفيش عرض على المنتج ده. لو مفيش عرض نشط، مفيش حاجة بتظهر في الموقع.</div>') + '</div>' +
       '<div class="tv-off-acts" style="margin:0 0 8px"><button type="button" id="offerNew">+ عرض جديد</button></div>' +
@@ -6974,15 +6975,15 @@ window.TEVES_DEMO = (function () {
       '<label>نوع العرض<select id="ofKind">' + Object.keys(KINDS).map(function (k) {
         return '<option value="' + k + '"' + (o.kind === k ? ' selected' : '') + '>' + KINDS[k] + '</option>';
       }).join('') + '</select></label>' +
-      '<div class="f2 tv-of-f" data-kinds="percent,amount"><label>قيمة الخصم<input id="ofValue" type="text" inputmode="decimal" value="' + esc(o.discount_value == null ? '' : o.discount_value) + '"></label></div>' +
+      '<div class="f2 tv-of-f" data-kinds="percent,amount"><label><span id="ofValueLabel">قيمة الخصم</span><input id="ofValue" type="text" inputmode="decimal" value="' + esc(o.discount_value == null ? '' : o.discount_value) + '"></label></div>' +
       '<div class="f2 tv-of-f" data-kinds="bundle"><label>الكمية المطلوبة<input id="ofReq" type="number" min="1" value="' + esc(o.required_qty || 1) + '"></label>' +
       '<label>عدد الوحدات المجانية<input id="ofRew" type="number" min="0" value="' + esc(o.reward_qty || 0) + '"></label></div>' +
-      '<div class="tv-of-f" data-kinds="gift"><label>منتج الهدية<select id="ofGift"><option value="">— بدون —</option>' + prodOpts + '</select></label></div>' +
+      '<div class="tv-of-f" data-kinds="gift"><label>منتج الهدية<select id="ofGift"><option value="">— بدون —</option>' + prodOpts + '</select></label>' +
+      '<div class="f2"><label>عدد المنتج المطلوب<input id="ofGiftReq" type="number" min="1" value="' + esc(o.required_qty || 1) + '"></label>' +
+      '<label>عدد الهدية<input id="ofGiftRw" type="number" min="1" value="' + esc(o.reward_qty || 1) + '"></label></div></div>' +
       '<label>الكلام اللي فوق في بوكس العرض<input id="ofTitle" type="text" value="' + esc(o.title || '') + '" placeholder="عرض ليكي وبس"></label>' +
       '<label>وصف العرض اللي تحت<textarea id="ofDesc" rows="2">' + esc(o.description || '') + '</textarea></label>' +
-      '<p style="margin:-4px 0 8px;font-size:11.5px;color:#7a6a60">سيبه فاضي وهيشتغل الافتراضي</p>' +
-      '<div class="f2"><label>تبدأ من<input id="ofStart" type="datetime-local" value="' + esc(o.starts_at ? String(o.starts_at).slice(0, 16) : '') + '"></label>' +
-      '</div>' +
+      '<p id="ofDescHint" style="margin:-4px 0 10px;font-size:11.5px;color:#7a6a60;line-height:1.7"></p>' +
       '<label>لون البطاقة</label>' +
       '<input id="ofColor" type="hidden" value="' + esc(o.card_color || '#B89A68') + '">' +
       '<div style="display:flex;gap:8px;align-items:center;margin:-4px 0 12px;flex-wrap:wrap">' +
@@ -6990,7 +6991,12 @@ window.TEVES_DEMO = (function () {
           var on = String(o.card_color || '#B89A68').toLowerCase() === cc.toLowerCase();
           return '<button type="button" class="tv-sw" data-color="' + cc + '" style="width:30px;height:30px;border-radius:50%;border:2px solid ' + (on ? '#5E002D' : 'rgba(94,0,45,.2)') + ';background:' + cc + ';cursor:pointer;padding:0"></button>';
         }).join('') +
-        '<label style="display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:#5e002d">لون تاني<input id="ofColorCustom" type="color" value="' + esc(o.card_color || '#B89A68') + '" style="width:34px;height:30px;border:0;background:none;padding:0"></label>' +
+        '<label style="display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:#5e002d">لون تاني<input id="ofColorCustom" type="hidden" value="' + esc(o.card_color || '#B89A68') + '"><button type="button" id="ofColorPickBtn" data-tvpick-target="ofColorCustom" data-hex="' + esc(o.card_color || '#B89A68') + '" style="width:34px;height:30px;border-radius:9px;border:1px solid rgba(94,0,45,.25);background:' + esc(o.card_color || '#B89A68') + ';cursor:pointer;padding:0"></button></label>' +
+      '</div>' +
+      '<div style="display:flex;align-items:center;gap:10px;margin:-4px 0 12px;flex-wrap:wrap">' +
+        '<button type="button" id="ofColorOk" style="border:1px solid #5e002d;background:#fff;color:#5e002d;border-radius:10px;padding:7px 12px;font:700 12px Cairo,sans-serif;cursor:pointer">تأكيد اللون</button>' +
+        '<span id="ofColorPrev" style="width:28px;height:28px;border-radius:9px;border:1px solid rgba(94,0,45,.25);background:' + esc(o.card_color || '#B89A68') + '"></span>' +
+        '<span id="ofColorState" style="font:700 11.5px Cairo,sans-serif;color:#1b7a43"></span>' +
       '</div>' +
       '<label>مدة العرض: أيام / ساعات / دقايق</label>' +
       '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:-4px 0 12px">' +
@@ -6998,18 +7004,26 @@ window.TEVES_DEMO = (function () {
         '<input id="ofDurH" type="number" min="0" placeholder="ساعات" value="' + esc(durVals(o).h) + '">' +
         '<input id="ofDurM" type="number" min="0" placeholder="دقايق" value="' + esc(durVals(o).m) + '">' +
       '</div>' +
-      '<div class="f2"><label>أقصى عدد طلبات<input id="ofMax" type="number" min="0" value="' + esc(o.max_orders == null ? '' : o.max_orders) + '"></label>' +
-      '<label>الحالة<select id="ofStatus"><option value="active"' + (o.status !== 'paused' ? ' selected' : '') + '>نشط</option><option value="paused"' + (o.status === 'paused' ? ' selected' : '') + '>موقوف</option></select></label></div>' +
-      '<details><summary style="cursor:pointer;font-size:12px;font-weight:700;color:#5e002d">منتجات مشمولة مع العرض</summary><div style="max-height:150px;overflow:auto;margin-top:6px;display:grid;gap:4px">' + incChecks + '</div></details>' +
+      '<div class="f2"><label>عدد الناس اللي هيظهر لهم العرض<input id="ofMax" type="number" min="1" value="' + esc(o.max_orders == null ? '' : o.max_orders) + '"' + (o.max_orders == null ? ' disabled' : '') + '></label>' +
+      '<label style="display:flex;align-items:center;gap:8px;margin-top:24px"><input id="ofMaxOpen" type="checkbox"' + (o.max_orders == null ? ' checked' : '') + '><span style="font-size:12px;font-weight:700;color:#5e002d">عدد مفتوح</span></label></div>' +
       '<div class="acts"><button type="button" id="ofSave">' + (isNew ? 'إضافة العرض' : 'حفظ التعديل') + '</button><button type="button" class="ghost" id="ofCancel">إلغاء</button></div>' +
+      (isNew ? '' : '<div style="margin-top:10px;padding-top:10px;border-top:1px dashed #eee2d8"><button type="button" id="ofDelete" style="width:100%;border:1px solid rgba(179,38,30,.35);background:#fff;color:#b3261e;border-radius:10px;padding:9px 12px;font:700 12px Cairo,sans-serif;cursor:pointer">حذف العرض نهائيًا</button></div>') +
       '</div>';
     if ($('ofGift')) $('ofGift').value = o.reward_slug || '';
     syncOfferFields();
+    var mo = $('ofMaxOpen');
+    if (mo) mo.addEventListener('change', function () {
+      var m = $('ofMax');
+      if (m) { m.disabled = mo.checked; if (mo.checked) m.value = ''; }
+    });
     document.querySelectorAll('.tv-sw').forEach(function (b) {
       b.addEventListener('click', function () {
         var cc = b.getAttribute('data-color');
         var hid = $('ofColor'); if (hid) hid.value = cc;
         var cu = $('ofColorCustom'); if (cu) cu.value = cc;
+        var pb = $('ofColorPickBtn'); if (pb) { pb.style.background = cc; pb.setAttribute('data-hex', cc); }
+        var pv = $('ofColorPrev'); if (pv) pv.style.background = cc;
+        var st = $('ofColorState'); if (st) st.textContent = '';
         document.querySelectorAll('.tv-sw').forEach(function (x) { x.style.borderColor = 'rgba(94,0,45,.2)'; });
         b.style.borderColor = '#5E002D';
       });
@@ -7017,8 +7031,34 @@ window.TEVES_DEMO = (function () {
     var cuEl = $('ofColorCustom');
     if (cuEl) cuEl.addEventListener('input', function () {
       var hid = $('ofColor'); if (hid) hid.value = cuEl.value;
+      var pv = $('ofColorPrev'); if (pv) pv.style.background = cuEl.value;
+      var st = $('ofColorState'); if (st) st.textContent = '';
       document.querySelectorAll('.tv-sw').forEach(function (x) { x.style.borderColor = 'rgba(94,0,45,.2)'; });
     });
+    var cok = $('ofColorOk');
+    if (cok) cok.addEventListener('click', function (e) {
+      e.preventDefault();
+      var hid = $('ofColor'), cu = $('ofColorCustom'), pv = $('ofColorPrev'), st = $('ofColorState');
+      if (cu && cu.value) { if (hid) hid.value = cu.value; if (pv) pv.style.background = cu.value; }
+      if (st) st.textContent = 'تم تأكيد اللون ✓';
+    });
+    var del = $('ofDelete');
+    if (del) del.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (!o.id) return;
+      A().customConfirm('حذف العرض', 'هيتشال من الموقع ومن اللوحة نهائيًا. متأكد؟', 'حذف').then(function (ok) {
+        if (!ok) return;
+        busy = true;
+        req('/rest/v1/offers?id=eq.' + encodeURIComponent(o.id), { method: 'DELETE' })
+          .then(function () { toast('تم حذف العرض'); editing = null; return loadOffers(); })
+          .catch(function () { toast('تعذر الحذف'); })
+          .then(function () { busy = false; });
+      });
+    });
+    var vi = $('ofValue'); if (vi) vi.addEventListener('input', updateOfferHints);
+    var rq = $('ofReq'); if (rq) rq.addEventListener('input', updateOfferHints);
+    var rw = $('ofRew'); if (rw) rw.addEventListener('input', updateOfferHints);
+    var gf = $('ofGift'); if (gf) gf.addEventListener('change', updateOfferHints);
     var save = $('ofSave');
     if (save) save.addEventListener('click', function () { saveOffer(isNew ? null : o.id); });
     var cancel = $('ofCancel');
@@ -7032,6 +7072,38 @@ window.TEVES_DEMO = (function () {
       var ks = (el.getAttribute('data-kinds') || '').split(',');
       el.style.display = ks.indexOf(kind) !== -1 ? '' : 'none';
     });
+    var lbl = $('ofValueLabel');
+    if (lbl) lbl.textContent = kind === 'amount' ? 'قيمة الخصم (جنيه)' : 'نسبة الخصم %';
+    updateOfferHints();
+  }
+
+  function offerProductName() {
+    var name = 'اسم المنتج';
+    allProducts.forEach(function (p) { if (String(p.slug) === String(slug)) name = p.name || name; });
+    return name;
+  }
+
+  function updateOfferHints() {
+    var hint = $('ofDescHint');
+    if (!hint) return;
+    var k = $('ofKind') ? $('ofKind').value : 'percent';
+    var v = $('ofValue') ? String($('ofValue').value || '').trim() : '';
+    var name = offerProductName();
+    var def = '';
+    if (k === 'percent') def = 'خصم ' + (v || '...') + '% على ' + name;
+    else if (k === 'amount') def = 'خصم ' + (v || '...') + ' جنيه على ' + name;
+    else if (k === 'bundle') {
+      var rq = Number($('ofReq') ? $('ofReq').value : 1) || 1;
+      var rw = Number($('ofRew') ? $('ofRew').value : 0) || 0;
+      def = 'خدي ' + rq + ' ' + name + ' وعليهم ' + rw + ' مجانًا';
+    } else if (k === 'gift') {
+      var g = $('ofGift');
+      var gn = (g && g.selectedIndex > 0) ? g.options[g.selectedIndex].text : 'منتج الهدية';
+      var gr = Number($('ofGiftReq') ? $('ofGiftReq').value : 1) || 1;
+      var gw = Number($('ofGiftRw') ? $('ofGiftRw').value : 1) || 1;
+      def = 'خدي ' + gr + ' ' + name + ' وخدي ' + gw + ' ' + gn + ' مجانًا';
+    }
+    hint.textContent = 'لو سيبته فاضي، الموقع هيكتب لوحده: ' + def;
   }
 
   function durVals(o) {
@@ -7054,14 +7126,13 @@ window.TEVES_DEMO = (function () {
       card_color: v('ofColor') || '#B89A68',
       description: v('ofDesc').trim() || null,
       discount_value: v('ofValue') === '' ? null : Number(v('ofValue')),
-      required_qty: Math.max(1, Number(v('ofReq')) || 1),
-      include_slugs: inc,
+      required_qty: kind === 'gift' ? Math.max(1, Number(v('ofGiftReq')) || 1) : Math.max(1, Number(v('ofReq')) || 1),
       reward_slug: kind === 'gift' ? (v('ofGift') || null) : null,
-      reward_qty: kind === 'bundle' ? Math.max(0, Number(v('ofRew')) || 0) : (kind === 'gift' ? 1 : 0),
-      starts_at: v('ofStart') ? new Date(v('ofStart')).toISOString() : null,
+      reward_qty: kind === 'bundle' ? Math.max(0, Number(v('ofRew')) || 0) : (kind === 'gift' ? Math.max(1, Number(v('ofGiftRw')) || 1) : 0),
+      starts_at: (editing && editing.id && editing.starts_at) ? editing.starts_at : null,
       ends_at: durMs > 0 ? new Date(Date.now() + durMs).toISOString() : null,
-      max_orders: v('ofMax') === '' ? null : Math.max(0, Number(v('ofMax')) || 0),
-      status: v('ofStatus'),
+      max_orders: (($('ofMaxOpen') && $('ofMaxOpen').checked) || v('ofMax') === '') ? null : Math.max(1, Number(v('ofMax')) || 1),
+      status: (editing && editing.status) ? editing.status : 'active',
       updated_at: new Date().toISOString()
     };
     if (kind === 'percent' || kind === 'amount') {
@@ -7234,6 +7305,8 @@ window.TEVES_DEMO = (function () {
     if (!el) return;
     if (el.closest('[data-tvconfirm]')) return;
     if (el.hasAttribute('data-tvnoask')) return;
+    if (el.id === 'shClear') return;
+    if (el.id === 'saveProductBtn') return;
     var txt = (el.textContent || '').trim();
     if (!txt) return;
     var hit = false;
@@ -7262,69 +7335,192 @@ window.TEVES_DEMO = (function () {
 <script>
 
 (function () {
-  function strip(s) { return String(s == null ? '' : s).replace(/\[\[\/?b\]\]/g, ''); }
-  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function ta() { return document.getElementById('productDescription'); }
+  function strip(s) { return String(s == null ? '' : s).replace(/\[\[\/?b\]\]/g, ''); }
 
-  function render() {
-    var t = ta(), box = document.getElementById('tvBigPanel');
-    if (!t || !box) return;
-    var ls = String(t.value || '').split('\n');
-    var html = '';
-    for (var i = 0; i < ls.length; i++) {
-      var raw = ls[i];
-      var txt = strip(raw).trim();
-      if (!txt) continue;
-      var on = /^\s*\[\[b\]\]/.test(raw);
-      html += '<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px dashed #eee">' +
-        '<div style="flex:1;font-family:Cairo,sans-serif;font-size:12px;line-height:1.6;color:' + (on ? '#5e002d' : '#6b5a50') + ';' + (on ? 'font-weight:800;font-size:14px;' : '') + '">' + esc(txt) + '</div>' +
-        '<button type="button" data-tvbig="' + i + '" style="white-space:nowrap;border:1px solid ' + (on ? '#5e002d' : '#d8c8be') + ';background:' + (on ? '#5e002d' : '#fff') + ';color:' + (on ? '#fff' : '#5e002d') + ';border-radius:10px;padding:5px 10px;font:700 11px Cairo,sans-serif;cursor:pointer">' + (on ? 'شيل التكبير' : 'كبّر السطر ده') + '</button>' +
-        '</div>';
-    }
-    box.innerHTML = html || '<div style="font:400 12px Cairo,sans-serif;color:#9a8a80;padding:4px 0">اكتب الوصف الأول، وبعدها كل سطر هيظهر هنا وتقدر تكبّره.</div>';
+  function say(txt) {
+    var m = document.getElementById('tvBigMsg');
+    if (!m) return;
+    m.textContent = txt;
+    m.style.display = 'inline-block';
+    clearTimeout(m._t);
+    m._t = setTimeout(function () { m.style.display = 'none'; }, 5000);
   }
 
-  function toggle(i) {
-    var t = ta();
-    if (!t) return;
-    var ls = String(t.value || '').split('\n');
-    if (ls[i] == null) return;
-    if (/^\s*\[\[b\]\]/.test(ls[i])) ls[i] = strip(ls[i]);
-    else ls[i] = '[[b]]' + strip(ls[i]).trim() + '[[/b]]';
-    t.value = ls.join('\n');
+  function bigSel() {
+    var t = ta(); if (!t) return;
+    var s = t.selectionStart, e = t.selectionEnd;
+    var v = String(t.value || '');
+    if (s == null || e == null || s === e || !v.slice(s, e).trim()) { say('حددي الكلام اللي عايزاه يكبر'); try { t.focus(); } catch (x) {} return; }
+    var inner = strip(v.slice(s, e));
+    t.value = v.slice(0, s) + '[[b]]' + inner + '[[/b]]' + v.slice(e);
     t.dispatchEvent(new Event('input', { bubbles: true }));
-    render();
+    try { t.focus(); t.setSelectionRange(s + 5, s + 5 + inner.length); } catch (x) {}
+  }
+
+  function unbigSel() {
+    var t = ta(); if (!t) return;
+    var v = String(t.value || '');
+    var s = t.selectionStart, e = t.selectionEnd;
+    var a = (s == null || e == null || s === e) ? 0 : s;
+    var b = (s == null || e == null || s === e) ? v.length : e;
+    t.value = v.slice(0, a) + v.slice(a, b).replace(/\[\[\/?b\]\]/g, '') + v.slice(b);
+    t.dispatchEvent(new Event('input', { bubbles: true }));
+    try { t.focus(); } catch (x) {}
   }
 
   function mount() {
-    var t = ta();
-    if (!t || document.getElementById('tvBigPanel')) return;
-    var wrap = document.createElement('div');
-    wrap.style.cssText = 'margin-top:8px;border:1px solid #eee2d8;background:#fffdfb;border-radius:12px;padding:10px 12px';
-    wrap.innerHTML = '<div style="font:700 12px Cairo,sans-serif;color:#5e002d;margin-bottom:4px">السطور اللي عايزها تبان أكبر</div>' +
-      '<div style="font:400 11px Cairo,sans-serif;color:#8a7a70;margin-bottom:6px">دوس "كبّر السطر ده" على أي سطر، هيظهر في الموقع بخط أكبر وأسمك وبلون نبيتي. باقي الوصف زي ما هو.</div>' +
-      '<div id="tvBigPanel"></div>';
-    t.parentNode.appendChild(wrap);
-    render();
+    var t = ta(); if (!t) return;
+    if (document.getElementById('tvBigBar')) return;
+    var bar = document.createElement('div');
+    bar.id = 'tvBigBar';
+    bar.style.cssText = 'display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px';
+    bar.innerHTML =
+      '<button type="button" id="tvBigDo" style="white-space:nowrap;border:1px solid #5e002d;border-radius:10px;padding:7px 12px;font:700 12px Cairo,sans-serif;cursor:pointer;background:#5e002d;color:#fff">كبّر الكلام</button>' +
+      '<button type="button" id="tvBigUndo" style="white-space:nowrap;border:1px solid #5e002d;border-radius:10px;padding:7px 12px;font:700 12px Cairo,sans-serif;cursor:pointer;background:#fff;color:#5e002d">شيل التكبير</button>' +
+      '<span style="font:400 11px Cairo,sans-serif;color:#8a7a70">حدد الكلام في الوصف الأول وبعدها دوس كبّر الكلام</span>' +
+      '<span id="tvBigMsg" style="display:none;background:#fff1f1;border:1px solid #f0c8c8;color:#a11;border-radius:10px;padding:6px 10px;font:700 12px Cairo,sans-serif"></span>';
+    t.parentNode.insertBefore(bar, t);
+    document.getElementById('tvBigDo').addEventListener('click', function (e) { e.preventDefault(); bigSel(); });
+    document.getElementById('tvBigUndo').addEventListener('click', function (e) { e.preventDefault(); unbigSel(); });
   }
 
-  document.addEventListener('click', function (e) {
-    var b = e.target && e.target.closest ? e.target.closest('[data-tvbig]') : null;
-    if (b) { e.preventDefault(); toggle(parseInt(b.getAttribute('data-tvbig'), 10)); }
-  }, true);
-
-  document.addEventListener('input', function (e) {
-    if (e.target && e.target.id === 'productDescription') render();
-  }, true);
-
-  function boot() {
-    mount();
-    setTimeout(boot, 700);
-  }
+  function boot() { mount(); setTimeout(boot, 700); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();
 
+</script>
+
+<script>
+(function () {
+  if (window.tvPickColor) return;
+  var presets = ['#B89A68','#5E002D','#1b7a43','#9A2B4F','#C0392B','#D98324','#E8C7A0','#FAF6F2','#8a6a3a','#3A2118','#2E6F95','#4B3F72'];
+  var H = 0, S = 0, L = 0, cb = null, cur = '#B89A68';
+
+  function hsl2hex(h, s, l) {
+    s /= 100; l /= 100;
+    var c = (1 - Math.abs(2 * l - 1)) * s;
+    var x = c * (1 - Math.abs((h / 60) % 2 - 1));
+    var m = l - c / 2, r = 0, g = 0, b = 0;
+    if (h < 60) { r = c; g = x; } else if (h < 120) { r = x; g = c; }
+    else if (h < 180) { g = c; b = x; } else if (h < 240) { g = x; b = c; }
+    else if (h < 300) { r = x; b = c; } else { r = c; b = x; }
+    function f(v) { var n = Math.round((v + m) * 255); n = Math.max(0, Math.min(255, n)); return ('0' + n.toString(16)).slice(-2); }
+    return '#' + f(r) + f(g) + f(b);
+  }
+  function hex2hsl(hex) {
+    var m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ''));
+    if (!m) return [0, 0, 50];
+    var r = parseInt(m[1].slice(0, 2), 16) / 255, g = parseInt(m[1].slice(2, 4), 16) / 255, b = parseInt(m[1].slice(4, 6), 16) / 255;
+    var mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn, h = 0, s = 0, l = (mx + mn) / 2;
+    if (d) {
+      s = d / (1 - Math.abs(2 * l - 1));
+      if (mx === r) h = 60 * (((g - b) / d) % 6); else if (mx === g) h = 60 * ((b - r) / d + 2); else h = 60 * ((r - g) / d + 4);
+      if (h < 0) h += 360;
+    }
+    return [Math.round(h), Math.round(s * 100), Math.round(l * 100)];
+  }
+
+  var ov, box, prev, hexIn, rH, rS, rL;
+  function build() {
+    if (ov) return;
+    ov = document.createElement('div');
+    ov.id = 'tvcpOv';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:99999;display:none;place-items:center;background:rgba(20,10,15,.45);padding:16px';
+    box = document.createElement('div');
+    box.style.cssText = 'width:min(340px,94vw);background:#fff;border-radius:18px;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.3);direction:rtl;font-family:Cairo,sans-serif';
+    box.innerHTML =
+      '<div style="font:800 15px Cairo,sans-serif;color:#5e002d;margin:0 0 10px">اختار اللون</div>' +
+      '<div style="display:flex;align-items:center;gap:10px;margin:0 0 12px">' +
+        '<span id="tvcpPrev" style="width:46px;height:46px;border-radius:12px;border:1px solid rgba(94,0,45,.25);display:block"></span>' +
+        '<input id="tvcpHex" type="text" maxlength="7" autocomplete="off" spellcheck="false" style="flex:1;border:1px solid #e6d8cc;border-radius:10px;padding:10px;font:700 13px Cairo,sans-serif;text-align:center">' +
+      '</div>' +
+      '<div id="tvcpPre" style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px"></div>' +
+      '<div style="font:700 11.5px Cairo,sans-serif;color:#7a6a60;margin:0 0 4px">الدرجة</div>' +
+      '<input id="tvcpH" type="range" min="0" max="360" step="1" style="width:100%;height:26px;margin:0 0 10px;-webkit-appearance:none;border-radius:8px;background:linear-gradient(to left,#ff0000,#ffff00,#00ff00,#00ffff,#0000ff,#ff00ff,#ff0000)">' +
+      '<div style="font:700 11.5px Cairo,sans-serif;color:#7a6a60;margin:0 0 4px">التشبع</div>' +
+      '<input id="tvcpS" type="range" min="0" max="100" step="1" style="width:100%;height:26px;margin:0 0 10px;-webkit-appearance:none;border-radius:8px">' +
+      '<div style="font:700 11.5px Cairo,sans-serif;color:#7a6a60;margin:0 0 4px">الإضاءة</div>' +
+      '<input id="tvcpL" type="range" min="0" max="100" step="1" style="width:100%;height:26px;margin:0 0 14px;-webkit-appearance:none;border-radius:8px">' +
+      '<div style="display:flex;gap:8px">' +
+        '<button type="button" id="tvcpOk" style="flex:1;border:0;border-radius:12px;padding:11px;background:#5e002d;color:#fff;font:800 13px Cairo,sans-serif;cursor:pointer">تم</button>' +
+        '<button type="button" id="tvcpNo" style="flex:1;border:1px solid #e6d8cc;border-radius:12px;padding:11px;background:#fff;color:#5e002d;font:800 13px Cairo,sans-serif;cursor:pointer">إلغاء</button>' +
+      '</div>';
+    ov.appendChild(box);
+    document.body.appendChild(ov);
+    prev = box.querySelector('#tvcpPrev');
+    hexIn = box.querySelector('#tvcpHex');
+    rH = box.querySelector('#tvcpH'); rS = box.querySelector('#tvcpS'); rL = box.querySelector('#tvcpL');
+    var pre = box.querySelector('#tvcpPre');
+    presets.forEach(function (c) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('data-c', c);
+      b.style.cssText = 'width:30px;height:30px;border-radius:50%;border:1px solid rgba(94,0,45,.2);background:' + c + ';cursor:pointer;padding:0';
+      pre.appendChild(b);
+    });
+    pre.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-c]');
+      if (!b) return;
+      apply(b.getAttribute('data-c'));
+    });
+    [rH, rS, rL].forEach(function (r) {
+      r.addEventListener('input', function () {
+        H = Number(rH.value); S = Number(rS.value); L = Number(rL.value);
+        apply(hsl2hex(H, S, L), true);
+      });
+    });
+    hexIn.addEventListener('change', function () {
+      var v = hexIn.value.trim();
+      if (!/^#?[0-9a-f]{6}$/i.test(v)) { hexIn.value = cur; return; }
+      if (v.charAt(0) !== '#') v = '#' + v;
+      apply(v);
+    });
+    box.querySelector('#tvcpNo').addEventListener('click', function () { close(); });
+    box.querySelector('#tvcpOk').addEventListener('click', function () {
+      var v = cur; close(); if (cb) { var f = cb; cb = null; f(v); }
+    });
+    ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
+  }
+
+  function apply(hex, fromSlider) {
+    cur = String(hex || '').toLowerCase();
+    prev.style.background = cur;
+    hexIn.value = cur;
+    var h = hex2hsl(cur);
+    if (!fromSlider) { H = h[0]; S = h[1]; L = h[2]; rH.value = H; rS.value = S; rL.value = L; }
+    rS.style.background = 'linear-gradient(to left,#808080,' + hsl2hex(H, 100, Math.max(20, Math.min(80, L))) + ')';
+    rL.style.background = 'linear-gradient(to left,#000,' + hsl2hex(H, S, 50) + ',#fff)';
+  }
+
+  function close() { if (ov) ov.style.display = 'none'; }
+
+  window.tvPickColor = function (hex, done) {
+    build();
+    cb = done || null;
+    apply(/^#?[0-9a-f]{6}$/i.test(String(hex || '')) ? (String(hex).charAt(0) === '#' ? hex : '#' + hex) : '#B89A68');
+    ov.style.display = 'grid';
+  };
+
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-tvpick-target]') : null;
+    if (!b) return;
+    e.preventDefault();
+    var t = document.getElementById(b.getAttribute('data-tvpick-target'));
+    var start = (t && (t.value || t.getAttribute('data-hex'))) || b.getAttribute('data-hex') || '#B89A68';
+    window.tvPickColor(start, function (hex) {
+      if (t) {
+        t.value = hex;
+        t.setAttribute('data-hex', hex);
+        t.dispatchEvent(new Event('input', { bubbles: true }));
+        t.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      b.style.background = hex;
+      b.setAttribute('data-hex', hex);
+    });
+  }, true);
+})();
 </script>
 </body>
 </html>
