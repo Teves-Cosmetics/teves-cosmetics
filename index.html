@@ -3819,32 +3819,22 @@ setTimeout(function(){ go(false); }, 500);
       if (d.code) {
         cta.addEventListener('click', function () {
           const txt = String(d.code);
-          const showMsg = function (t, ok) {
-            let m = card.querySelector('.tvw-copied');
-            if (!m) { m = el('div', 'tvw-copied'); card.appendChild(m); }
-            m.textContent = t;
-            if (ok) m.classList.remove('tvw-copied-err'); else m.classList.add('tvw-copied-err');
-          };
           const done = function () {
-            cta.textContent = 'تم النسخ';
+            cta.textContent = 'تم نسخ الكوبون';
             cta.classList.add('tvw-cta-done');
-            showMsg('تم نسخ الكوبون', true);
           };
           const fallback = function () {
-            let box = card.querySelector('.tvw-copybox');
-            if (!box) {
-              box = el('input', 'tvw-copybox');
-              box.type = 'text'; box.readOnly = true; box.value = txt;
-              card.appendChild(box);
-            }
-            box.focus();
-            try { box.select(); box.setSelectionRange(0, txt.length); } catch (e) {}
+            const ta = document.createElement('textarea');
+            ta.value = txt;
+            ta.setAttribute('readonly', '');
+            ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;pointer-events:none';
+            document.body.appendChild(ta);
+            ta.focus();
+            try { ta.select(); ta.setSelectionRange(0, txt.length); } catch (e) {}
             let ok = false;
             try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
-            if (ok) { done(); return; }
-            cta.textContent = 'تم تحديد الكود';
-            cta.classList.add('tvw-cta-done');
-            showMsg('الكود محدد، اضغط نسخ', false);
+            if (ta.parentNode) ta.parentNode.removeChild(ta);
+            if (ok) done();
           };
           if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(txt).then(done).catch(fallback);
