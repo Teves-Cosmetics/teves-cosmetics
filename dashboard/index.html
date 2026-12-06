@@ -6816,8 +6816,12 @@ window.TEVES_DEMO = (function () {
   var css = document.createElement('style');
   css.textContent = [
     '.rel-modes{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}',
-    '.rel-opt{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:700;cursor:pointer;background:#fffdf9;color:#5e002d}',
-    '.rel-opt input{accent-color:#5e002d;margin:0}',
+    '.rel-opt{position:relative;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(94,0,45,.16);border-radius:999px;padding:9px 16px;font-size:12.5px;font-weight:700;cursor:pointer;background:#fffdf9;color:#7a6a60;transition:background .18s,border-color .18s,color .18s,box-shadow .18s}',
+    '.rel-opt input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;appearance:none;-webkit-appearance:none;outline:none}',
+    '.rel-opt span{pointer-events:none}',
+    '.rel-opt:hover{border-color:rgba(94,0,45,.38);color:#5e002d}',
+    '.rel-opt.on{background:#5e002d;border-color:#5e002d;color:#fffdf9;box-shadow:0 8px 18px -8px rgba(94,0,45,.6)}',
+    '.rel-opt.on:hover{color:#fffdf9}',
     '.rel-manual{display:grid;gap:10px}',
     '.rel-manual input[type=text]{width:100%}',
     '.rel-pick{max-height:190px;overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fffdf9;padding:6px}',
@@ -6868,7 +6872,11 @@ window.TEVES_DEMO = (function () {
 
   
   function paintModes() {
-    document.querySelectorAll('input[name="relMode"]').forEach(function (r) { r.checked = r.value === relMode; });
+    document.querySelectorAll('input[name="relMode"]').forEach(function (r) {
+      r.checked = r.value === relMode;
+      var lab = r.closest('.rel-opt');
+      if (lab) lab.classList.toggle('on', r.checked);
+    });
     if ($('relManual')) $('relManual').hidden = relMode !== 'manual';
   }
 
@@ -6966,10 +6974,10 @@ window.TEVES_DEMO = (function () {
       '<label>نوع العرض<select id="ofKind">' + Object.keys(KINDS).map(function (k) {
         return '<option value="' + k + '"' + (o.kind === k ? ' selected' : '') + '>' + KINDS[k] + '</option>';
       }).join('') + '</select></label>' +
-      '<div class="f2"><label>قيمة الخصم<input id="ofValue" type="text" inputmode="decimal" value="' + esc(o.discount_value == null ? '' : o.discount_value) + '"></label></div>' +
-      '<div class="f2"><label>الكمية المطلوبة<input id="ofReq" type="number" min="1" value="' + esc(o.required_qty || 1) + '"></label>' +
-      '<label>عدد الوحدات المجانية (bundle)<input id="ofRew" type="number" min="0" value="' + esc(o.reward_qty || 0) + '"></label></div>' +
-      '<label>منتج الهدية (gift)<select id="ofGift"><option value="">— بدون —</option>' + prodOpts + '</select></label>' +
+      '<div class="f2 tv-of-f" data-kinds="percent,amount"><label>قيمة الخصم<input id="ofValue" type="text" inputmode="decimal" value="' + esc(o.discount_value == null ? '' : o.discount_value) + '"></label></div>' +
+      '<div class="f2 tv-of-f" data-kinds="bundle"><label>الكمية المطلوبة<input id="ofReq" type="number" min="1" value="' + esc(o.required_qty || 1) + '"></label>' +
+      '<label>عدد الوحدات المجانية<input id="ofRew" type="number" min="0" value="' + esc(o.reward_qty || 0) + '"></label></div>' +
+      '<div class="tv-of-f" data-kinds="gift"><label>منتج الهدية<select id="ofGift"><option value="">— بدون —</option>' + prodOpts + '</select></label></div>' +
       '<label>الكلام اللي فوق في بوكس العرض<input id="ofTitle" type="text" value="' + esc(o.title || '') + '" placeholder="عرض ليكي وبس"></label>' +
       '<label>وصف العرض اللي تحت<textarea id="ofDesc" rows="2">' + esc(o.description || '') + '</textarea></label>' +
       '<p style="margin:-4px 0 8px;font-size:11.5px;color:#7a6a60">سيبه فاضي وهيشتغل الافتراضي</p>' +
@@ -6996,6 +7004,7 @@ window.TEVES_DEMO = (function () {
       '<div class="acts"><button type="button" id="ofSave">' + (isNew ? 'إضافة العرض' : 'حفظ التعديل') + '</button><button type="button" class="ghost" id="ofCancel">إلغاء</button></div>' +
       '</div>';
     if ($('ofGift')) $('ofGift').value = o.reward_slug || '';
+    syncOfferFields();
     document.querySelectorAll('.tv-sw').forEach(function (b) {
       b.addEventListener('click', function () {
         var cc = b.getAttribute('data-color');
@@ -7014,6 +7023,15 @@ window.TEVES_DEMO = (function () {
     if (save) save.addEventListener('click', function () { saveOffer(isNew ? null : o.id); });
     var cancel = $('ofCancel');
     if (cancel) cancel.addEventListener('click', function () { editing = null; paintOffers(); });
+  }
+
+  function syncOfferFields() {
+    var k = $('ofKind'); if (!k) return;
+    var kind = k.value;
+    document.querySelectorAll('#offerForm .tv-of-f').forEach(function (el) {
+      var ks = (el.getAttribute('data-kinds') || '').split(',');
+      el.style.display = ks.indexOf(kind) !== -1 ? '' : 'none';
+    });
   }
 
   function durVals(o) {
@@ -7079,6 +7097,7 @@ window.TEVES_DEMO = (function () {
 
   
   document.addEventListener('change', function (e) {
+    if (e.target && e.target.id === 'ofKind') { syncOfferFields(); return; }
     var r = e.target.closest && e.target.closest('input[name="relMode"]');
     if (r) { relMode = r.value; paintModes(); paintPick(); }
   });
