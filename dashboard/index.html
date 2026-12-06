@@ -4560,7 +4560,7 @@ window.TEVES_DEMO = (function () {
   
   const tabs = document.createElement('div');
   tabs.className = 'view-tabs'; tabs.id = 'viewTabs'; tabs.hidden = true;
-  tabs.innerHTML = '<button type="button" class="view-tab on" data-v="products">المنتجات</button><button type="button" class="view-tab" data-v="orders">الطلبات <span class="new-count" id="newCount" hidden>0</span></button><button type="button" class="view-tab" data-v="customers">العملاء</button><button type="button" class="view-tab" data-v="coupons">الكوبونات</button><button type="button" class="view-tab" data-v="shipping">الشحن</button><button type="button" class="view-tab" data-v="welcome">الإعلانات والرسالة</button><button type="button" class="view-tab" data-v="stats">الاحصائيات</button><button type="button" class="view-tab" data-v="siterev">آراء العملاء</button>';
+  tabs.innerHTML = '<button type="button" class="view-tab on" data-v="products">المنتجات</button><button type="button" class="view-tab" data-v="orders">الطلبات <span class="new-count" id="newCount" hidden>0</span></button><button type="button" class="view-tab" data-v="customers">العملاء</button><button type="button" class="view-tab" data-v="coupons">الكوبونات</button><button type="button" class="view-tab" data-v="shipping">الشحن</button><button type="button" class="view-tab" data-v="welcome">الإعلانات والرسالة</button><button type="button" class="view-tab" data-v="stats">الاحصائيات</button><button type="button" class="view-tab" data-v="siterev">آراء العملاء</button><button type="button" class="view-tab" data-v="policies">السياسات</button>';
   const ordersView = document.createElement('section');
   ordersView.id = 'ordersView'; ordersView.hidden = true;
   const siteRevView = document.createElement('section');
@@ -4575,8 +4575,10 @@ window.TEVES_DEMO = (function () {
   customersView.id = 'customersView'; customersView.hidden = true;
   const statsView = document.createElement('section');
   statsView.id = 'statsView'; statsView.hidden = true;
+  const policiesView = document.createElement('section');
+  policiesView.id = 'policiesView'; policiesView.hidden = true;
   tabs.style.alignItems = 'center'; 
-  panel.prepend(tabs); panel.appendChild(ordersView); panel.appendChild(siteRevView); panel.appendChild(couponsView); panel.appendChild(shippingView); panel.appendChild(welcomeView); panel.appendChild(customersView); panel.appendChild(statsView);
+  panel.prepend(tabs); panel.appendChild(ordersView); panel.appendChild(siteRevView); panel.appendChild(couponsView); panel.appendChild(shippingView); panel.appendChild(welcomeView); panel.appendChild(customersView); panel.appendChild(statsView); panel.appendChild(policiesView);
 
   function blinkSave() {
     document.querySelectorAll('.ord-save').forEach((b) => { b.classList.remove('blink'); void b.offsetWidth; b.classList.add('blink'); });
@@ -4594,6 +4596,7 @@ window.TEVES_DEMO = (function () {
       else if (c === welcomeView) c.hidden = v !== 'welcome';
       else if (c === customersView) c.hidden = v !== 'customers';
       else if (c === statsView) c.hidden = v !== 'stats';
+      else if (c === policiesView) c.hidden = v !== 'policies';
       else if (v !== 'products') { if (c.dataset.wasHidden === undefined) c.dataset.wasHidden = c.hidden ? '1' : ''; c.hidden = true; }
       else if (c.dataset.wasHidden !== undefined) { c.hidden = c.dataset.wasHidden === '1'; delete c.dataset.wasHidden; }
     });
@@ -7617,5 +7620,144 @@ window.TEVES_DEMO = (function () {
   .toolbar .filters-bar select,.toolbar .filters-bar .search-wrapper{min-width:0!important;max-width:100%!important}
 }
 </style>
+
+<style>
+.pol-wrap{max-width:980px;margin:0 auto}
+.pol-card{background:#fff;border:1px solid rgba(94,0,45,.12);border-radius:20px;padding:22px}
+.pol-head{font-size:19px;font-weight:800;color:#5e002d;margin:0 0 6px}
+.pol-help{font-size:13px;color:#7d5f6d;line-height:1.9;margin:0 0 18px}
+.pol-row{border:1px solid rgba(94,0,45,.12);border-radius:16px;padding:14px;margin:0 0 12px;background:#fffdf9}
+.pol-row-top{display:flex;gap:8px;align-items:center;margin:0 0 10px}
+.pol-row-top input{flex:1;min-width:0;border:1px solid rgba(94,0,45,.2);border-radius:12px;padding:10px 12px;font:inherit;font-size:14px;font-weight:700;color:#5e002d;background:#fff;text-align:start}
+.pol-row textarea{width:100%;min-height:130px;border:1px solid rgba(94,0,45,.2);border-radius:12px;padding:12px;font:inherit;font-size:13.5px;line-height:1.9;color:#3d2a33;background:#fff;resize:vertical;text-align:start}
+.pol-row-top input:focus,.pol-row textarea:focus{outline:none;border-color:#b89a68;box-shadow:0 0 0 3px rgba(184,154,104,.18)}
+.pol-del{border:1px solid rgba(150,30,50,.25);background:#fff;color:#961e32;border-radius:12px;width:40px;height:40px;font-size:18px;cursor:pointer;flex:none}
+.pol-del:hover{background:#961e32;color:#fff}
+.pol-actions{display:flex;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap}
+.pol-actions .ord-btn{min-width:160px}
+.pol-empty{font-size:13px;color:#7d5f6d;padding:10px 0}
+</style>
+<script>
+(function () {
+  'use strict';
+  var KEY = 'site_policies';
+  var FALLBACK = [
+    ['policy_shipping', 'سياسة الشحن'],
+    ['policy_returns', 'الاستبدال والاسترجاع'],
+    ['policy_privacy', 'الخصوصية'],
+    ['policy_terms', 'الشروط والأحكام']
+  ];
+  var tries = 0;
+  function esc(v) { return String(v == null ? '' : v).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+  function boot() {
+    var host = document.getElementById('policiesView');
+    var A = window.TevesAdmin;
+    if (!host || !A) { if (++tries < 900) setTimeout(boot, 100); return; }
+    host.innerHTML = '<div class="pol-wrap"><div class="pol-card">' +
+      '<div class="pol-head">السياسات</div>' +
+      '<div class="pol-help">اكتب اسم السياسة ونصها. تقدر تغيّر الاسم، تضيف سياسة جديدة، أو تمسح سياسة. أي سياسة نصها فاضي مش هتظهر في الموقع، ولو كلهم فاضيين القسم كله مش هيظهر.</div>' +
+      '<div id="polList"></div>' +
+      '<div class="pol-actions">' +
+      '<button type="button" class="ord-btn" id="polAdd">إضافة سياسة جديدة</button>' +
+      '<button type="button" class="ord-btn primary" id="polSave">حفظ السياسات</button>' +
+      '</div>' +
+      '<div class="cp-msg" id="polMsg" role="status"></div>' +
+      '</div></div>';
+    var listEl = document.getElementById('polList');
+    var msg = document.getElementById('polMsg');
+    var items = [];
+    function setMsg(t, err) { if (!msg) return; msg.textContent = t || ''; msg.className = 'cp-msg' + (err ? ' err' : ''); }
+    function render() {
+      if (!items.length) { listEl.innerHTML = '<div class="pol-empty">مفيش سياسات. اضغط إضافة سياسة جديدة.</div>'; return; }
+      listEl.innerHTML = items.map(function (it, i) {
+        return '<div class="pol-row" data-i="' + i + '">' +
+          '<div class="pol-row-top"><input type="text" data-f="t" value="' + esc(it.t) + '" placeholder="اسم السياسة" spellcheck="false">' +
+          '<button type="button" class="pol-del" data-del="' + i + '" aria-label="مسح">×</button></div>' +
+          '<textarea data-f="b" spellcheck="false" placeholder="نص السياسة...">' + esc(it.b) + '</textarea>' +
+          '</div>';
+      }).join('');
+    }
+    function readBack() {
+      listEl.querySelectorAll('.pol-row').forEach(function (row) {
+        var i = Number(row.getAttribute('data-i'));
+        if (!items[i]) return;
+        var t = row.querySelector('[data-f="t"]');
+        var b = row.querySelector('[data-f="b"]');
+        items[i].t = t ? t.value : '';
+        items[i].b = b ? b.value : '';
+      });
+    }
+    function load() {
+      setMsg('بجيب السياسات...');
+      A.request('/rest/v1/site_settings?select=key,value&key=in.(site_policies,policy_shipping,policy_returns,policy_privacy,policy_terms)')
+        .then(function (r) { return r.json(); })
+        .then(function (rows) {
+          var map = {};
+          (rows || []).forEach(function (x) { if (x && x.key) map[x.key] = x.value; });
+          var arr = [];
+          var raw = map[KEY] == null ? '' : String(map[KEY]);
+          if (raw.trim()) { try { var p = JSON.parse(raw); if (Array.isArray(p)) arr = p; } catch (e) {} }
+          if (!arr.length) {
+            arr = FALLBACK.map(function (k) { return { t: k[1], b: map[k[0]] == null ? '' : String(map[k[0]]) }; });
+          }
+          items = arr.map(function (it) { return { t: it && it.t != null ? String(it.t) : '', b: it && it.b != null ? String(it.b) : '' }; });
+          render();
+          setMsg('');
+        })
+        .catch(function (e) { setMsg('تعذر تحميل السياسات: ' + e.message, true); });
+    }
+    function save() {
+      readBack();
+      var clean = items.map(function (it) { return { t: String(it.t || '').trim(), b: String(it.b || '').replace(/\r\n/g, '\n').trim() }; })
+        .filter(function (it) { return it.t || it.b; });
+      var btn = document.getElementById('polSave');
+      if (btn) { btn.disabled = true; btn.textContent = 'بيتحفظ...'; }
+      setMsg('');
+      A.request('/rest/v1/site_settings?on_conflict=key', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=representation' },
+        body: JSON.stringify([{ key: KEY, value: JSON.stringify(clean) }])
+      }).then(function () {
+        items = clean;
+        render();
+        setMsg('تم الحفظ.');
+        if (A.showToast) A.showToast('تم حفظ السياسات');
+      }).catch(function (e) {
+        setMsg('لم يتم الحفظ: ' + e.message, true);
+        if (A.showToast) A.showToast('تعذر حفظ السياسات');
+      }).then(function () {
+        if (btn) { btn.disabled = false; btn.textContent = 'حفظ السياسات'; }
+      });
+    }
+    host.addEventListener('click', function (e) {
+      var t = e.target;
+      if (!t) return;
+      if (t.id === 'polAdd') {
+        e.preventDefault();
+        readBack();
+        items.push({ t: 'سياسة جديدة', b: '' });
+        render();
+        var rows = listEl.querySelectorAll('.pol-row');
+        var last = rows[rows.length - 1];
+        var inp = last ? last.querySelector('[data-f="t"]') : null;
+        if (inp) { inp.focus(); inp.select(); }
+        return;
+      }
+      if (t.id === 'polSave') { e.preventDefault(); save(); return; }
+      if (t.getAttribute && t.getAttribute('data-del') !== null) {
+        e.preventDefault();
+        readBack();
+        var i = Number(t.getAttribute('data-del'));
+        items.splice(i, 1);
+        render();
+      }
+    });
+    document.addEventListener('teves:view', function (e) { if (e.detail === 'policies') { try { load(); } catch (err) {} } });
+    try { load(); } catch (err0) {}
+  }
+  boot();
+})();
+</script>
+
 </body>
 </html>
