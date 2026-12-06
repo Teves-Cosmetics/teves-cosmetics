@@ -302,6 +302,18 @@
     }
 
     
+    .stat-card.stat-clickable {
+      cursor: pointer;
+      transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+    }
+    .stat-card.stat-clickable:hover {
+      transform: translateY(-2px);
+      border-color: var(--gold);
+    }
+    .stat-card.stat-active {
+      border-color: var(--wine) !important;
+      box-shadow: 0 0 0 2px rgba(94, 0, 45, 0.16);
+    }
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -679,12 +691,17 @@
     }
 
     .card.is-hidden-product {
-      border-style: dashed;
-      background: #faf7f4;
+      border: 1.5px dashed #7a635b;
+      background: #ddd1ca;
+      box-shadow: inset 0 0 0 1px rgba(44, 8, 1, 0.08);
     }
 
     .card.is-hidden-product .card-media {
-      filter: grayscale(0.75) opacity(0.75);
+      filter: grayscale(1) brightness(0.65) contrast(1.06);
+    }
+
+    .card.is-hidden-product .card-body {
+      background: #ddd1ca;
     }
 
     .card-media {
@@ -869,8 +886,11 @@
     }
 
     tr.is-hidden-row td {
-      opacity: 0.72;
-      background: #faf7f4;
+      background: #ddd1ca;
+      color: #4a3a35;
+    }
+    tr.is-hidden-row .table-thumb img {
+      filter: grayscale(1) brightness(0.68);
     }
 
     input[type="checkbox"] {
@@ -1886,7 +1906,7 @@ button.view-tab{border-radius:0}
 <style>
 .lp-card{position:relative;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:#fff}
 .lp-img{aspect-ratio:1/1;height:auto;background:#faf6f2 center/contain no-repeat;position:relative;transition:filter .25s ease}
-.lp-card.is-hidden-product .lp-img{filter:grayscale(.75) opacity(.75)}
+.lp-card.is-hidden-product{background:#ddd1ca!important;border:1.5px dashed #7a635b!important}.lp-card.is-hidden-product .lp-img{filter:grayscale(1) brightness(.65)}
 .lp-body{padding:12px;display:flex;flex-direction:column;gap:4px}
 .lp-name{margin:0;color:#5e002d;font-size:14px;font-weight:700;line-height:1.45;min-height:2.9em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-align:start}
 .lp-desc{margin:0;color:#6b5560;font-size:12px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-align:start}
@@ -1941,7 +1961,7 @@ button.view-tab{border-radius:0}
     <section id="dashboardPanel" hidden>
       
       <div class="stats-grid">
-        <div class="stat-card">
+        <div class="stat-card stat-clickable" id="statCardTotal" role="button" tabindex="0" title="عرض كل المنتجات">
           <div class="stat-icon wine">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
           </div>
@@ -1951,7 +1971,7 @@ button.view-tab{border-radius:0}
           </div>
         </div>
 
-        <div class="stat-card">
+        <div class="stat-card stat-clickable" id="statCardVisible" role="button" tabindex="0" title="عرض المنتجات الظاهرة فقط">
           <div class="stat-icon green">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
           </div>
@@ -1971,7 +1991,7 @@ button.view-tab{border-radius:0}
           </div>
         </div>
 
-        <div class="stat-card">
+        <div class="stat-card stat-clickable" id="statCardDiscounts" role="button" tabindex="0" title="عرض المنتجات التي عليها خصومات فقط">
           <div class="stat-icon green">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
           </div>
@@ -2986,6 +3006,9 @@ window.TEVES_DEMO = (function () {
     $('statTotalCategories').textContent = categories.length;
     $('statActiveDiscounts').textContent = products.filter(hasDiscount).length;
     if ($('statTotalReviews')) $('statTotalReviews').textContent = reviews.length;
+    if ($('statCardVisible')) $('statCardVisible').classList.toggle('stat-active', visibilityFilter.value === 'visible' && sortFilter.value !== 'discounts');
+    if ($('statCardDiscounts')) $('statCardDiscounts').classList.toggle('stat-active', sortFilter.value === 'discounts' && visibilityFilter.value === 'all');
+    if ($('statCardTotal')) $('statCardTotal').classList.toggle('stat-active', visibilityFilter.value === 'all' && sortFilter.value === 'default' && categoryFilter.value === 'all');
   }
 
   function getCategoryName(slug) {
@@ -4094,6 +4117,31 @@ window.TEVES_DEMO = (function () {
   categoryFilter.addEventListener('change', renderProducts);
   visibilityFilter.addEventListener('change', renderProducts);
   sortFilter.addEventListener('change', renderProducts);
+  function bindStatCardFilter(el, onPick) {
+    if (!el) return;
+    el.addEventListener('click', onPick);
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPick(); }
+    });
+  }
+  bindStatCardFilter($('statCardTotal'), () => {
+    categoryFilter.value = 'all';
+    visibilityFilter.value = 'all';
+    sortFilter.value = 'default';
+    renderProducts();
+  });
+  bindStatCardFilter($('statCardVisible'), () => {
+    const active = visibilityFilter.value === 'visible' && sortFilter.value !== 'discounts';
+    visibilityFilter.value = active ? 'all' : 'visible';
+    sortFilter.value = 'default';
+    renderProducts();
+  });
+  bindStatCardFilter($('statCardDiscounts'), () => {
+    const active = sortFilter.value === 'discounts' && visibilityFilter.value === 'all';
+    visibilityFilter.value = 'all';
+    sortFilter.value = active ? 'default' : 'discounts';
+    renderProducts();
+  });
 
   
   
@@ -7328,7 +7376,7 @@ window.TEVES_DEMO = (function () {
 
 (function () {
   'use strict';
-  var WORDS = ['حفظ', 'إيقاف', 'ايقاف', 'حذف', 'شيل', 'مسح', 'رجّع', 'استرجاع'];
+  var WORDS = ['إيقاف', 'ايقاف', 'حذف', 'شيل', 'مسح', 'رجّع', 'استرجاع'];
   var skip = false;
 
   function dialog(text) {
@@ -7390,7 +7438,7 @@ window.TEVES_DEMO = (function () {
     var askText = isDelete ? 'هل تريد الحذف؟ الإجراء ده نهائي.'
       : isClear ? 'هل تريد مسح الصورة؟'
       : isRestore ? 'هل تريد الاسترجاع؟ التعديلات الحالية هتتغير.'
-      : 'هل تريد حفظ التعديلات؟ هتظهر للعميل في الموقع.';
+      : 'هل تريد إيقاف هذا العنصر؟';
     dialog(askText).then(function (ok) {
       if (!ok) return;
       skip = true;
