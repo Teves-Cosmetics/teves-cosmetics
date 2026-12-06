@@ -1059,6 +1059,8 @@ window.TEVES_PH_STYLE="background-image:url(\'" + window.TEVES_PH + "\');backgro
 .tv-band-back .tv-item:after{background:#5e002d}
 .tv-band-front .tv-item:after{background:#b89a68}
 .tv-band-back .tv-track{animation-direction:reverse}
+.tv-ticker.tv-dir-ltr .tv-band-back .tv-track{animation-direction:normal}
+.tv-ticker.tv-dir-ltr .tv-band-front .tv-track{animation-direction:reverse}
 @media(min-width:981px){.tv-ticker{top:84px}}
 @media(max-width:980px){.tv-ticker{top:70px}}
 @media(prefers-reduced-motion:reduce){.tv-band .tv-track{animation:none}}
@@ -1850,6 +1852,7 @@ img.tv-img.tv-img-on{opacity:1}
     <button class="btn btn-primary order-confirm-btn" id="checkoutButton" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span id="checkoutLabel">تأكيد الطلب</span></button>
     <div id="orderError" class="error-bar" role="alert" hidden><span>تعذر تأكيد الطلب، حاول مرة أخرى</span><button type="button" class="btn btn-outline" id="orderRetry">إعادة المحاولة</button></div>
   </div>
+  </div>
 </aside>
 
 <footer>
@@ -2606,7 +2609,7 @@ try {
       if (typeof s.ticker_lines === 'string' && s.ticker_lines.trim()) { try { var tp = JSON.parse(s.ticker_lines); if (Array.isArray(tp)) tvLines = tp; } catch (e) { tvLines = undefined; } }
       var tvRibbons;
       if (typeof s.ticker_ribbons === 'string' && s.ticker_ribbons.trim()) { try { var tr = JSON.parse(s.ticker_ribbons); if (Array.isArray(tr)) tvRibbons = tr; } catch (e2) { tvRibbons = undefined; } }
-      window.TEVES_TICKER = { enabled: s.ticker_enabled, text: s.ticker_text, ribbons: tvRibbons, lines: tvLines };
+      window.TEVES_TICKER = { enabled: s.ticker_enabled, text: s.ticker_text, ribbons: tvRibbons, lines: tvLines, dir: s.ticker_dir };
       if (window.teves_setTicker) window.teves_setTicker(window.TEVES_TICKER);
     }
     try { renderPolicies(s); } catch (eP) {}
@@ -3501,6 +3504,7 @@ setTimeout(function(){ go(false); }, 500);
     return out;
   }
   var state = {
+    dir: String(cfg.dir || 'rtl').toLowerCase() === 'ltr' ? 'ltr' : 'rtl',
     enabled: cfg.enabled !== false && cfg.enabled !== 'false' && !/^(false|0|off|no)$/i.test(String(cfg.enabled == null ? '' : cfg.enabled).trim()),
     explicit: cfg.ribbons !== undefined || cfg.lines !== undefined,
     ribbons: norm(cfg.ribbons !== undefined ? cfg.ribbons : cfg.lines, cfg.text || (hasInitialCfg ? DEFAULT_TEXT : ''))
@@ -3537,6 +3541,7 @@ setTimeout(function(){ go(false); }, 500);
     var texts = state.ribbons.filter(function (t) { return !!t; });
     if (!state.enabled || !texts.length) { el.hidden = true; el.replaceChildren(); return; }
     el.hidden = false;
+    el.classList.toggle('tv-dir-ltr', state.dir === 'ltr');
     lastWidth = el.clientWidth || window.innerWidth || 0;
     var n = texts.length;
     var bh = n <= 2 ? 30 : Math.max(20, Math.round(30 - (n - 2) * 2));
@@ -3563,11 +3568,13 @@ setTimeout(function(){ go(false); }, 500);
     try { localStorage.setItem(CACHE_KEY, JSON.stringify(c)); } catch (e) {}
     var prevEnabled = state.enabled;
     var prevRibbons = state.ribbons.join('|');
+    var prevDir = state.dir;
     if (c.enabled !== undefined && c.enabled !== null) state.enabled = !(c.enabled === false || /^(false|0|off|no)$/i.test(String(c.enabled).trim()));
     if (c.ribbons !== undefined) { state.explicit = true; state.ribbons = norm(c.ribbons, null); }
     else if (c.lines !== undefined) { state.explicit = true; state.ribbons = norm(c.lines, null); }
     else if (typeof c.text === 'string') { state.ribbons = norm(null, one(c.text) || DEFAULT_TEXT); }
-    if (prevEnabled === state.enabled && prevRibbons === state.ribbons.join('|') && el.children.length > 0) return;
+    if (c.dir !== undefined && c.dir !== null) state.dir = String(c.dir).toLowerCase() === 'ltr' ? 'ltr' : 'rtl';
+    if (prevEnabled === state.enabled && prevRibbons === state.ribbons.join('|') && prevDir === state.dir && el.children.length > 0) return;
     build();
   };
   window.teves_tickerReady = function () {
