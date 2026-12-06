@@ -1173,6 +1173,7 @@ window.TEVES_PH_STYLE="background-image:url(\'" + window.TEVES_PH + "\');backgro
 
 
 .page-shipping-bar{position:sticky;top:68px;z-index:40;padding:10px 0;background:#3A2118;border-top:1px solid rgba(184,154,104,.55);border-bottom:1px solid rgba(184,154,104,.65);box-shadow:0 10px 26px rgba(58,33,24,.32)}
+.page-shipping-bar.tv-bar-wait{visibility:hidden}
 .page-shipping-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;cursor:pointer}
 .page-shipping-bar .free-shipping-text{margin:0;text-align:start;font-size:14px;flex:1 1 240px}
 .page-shipping-bar .free-shipping-track{flex:1 1 100%;max-width:none;order:3;height:12px;margin-top:2px}
@@ -1661,7 +1662,7 @@ img.tv-img.tv-img-on{opacity:1}
   <div class="hero-note"><div><b>100%</b>منتجات طبيعية</div><div><b>EGY</b>منتج مصري</div><div><b>Teves</b>عناية مثالية</div></div>
 </section>
 
-<div class="page-shipping-bar" id="pageFreeShippingBox" role="region" aria-label="شريط الشحن المجاني"><div class="container page-shipping-inner" onclick="toggleCart(true)"><div class="free-shipping-text" id="pageFreeShippingText">متبقي لك <strong>1250 جنيه</strong> على الشحن المجاني</div><div class="free-shipping-track" role="progressbar" aria-label="التقدم نحو الشحن المجاني" aria-valuemin="0" aria-valuemax="1250" aria-valuenow="0" id="pageFreeShippingProgress"><div class="free-shipping-fill" id="pageFreeShippingFill"></div></div><span class="page-shipping-badge" id="pageFreeShippingBadge">شحن مجاني عند 1250 ج</span></div></div>
+<div class="page-shipping-bar tv-bar-wait" id="pageFreeShippingBox" role="region" aria-label="شريط الشحن المجاني"><div class="container page-shipping-inner" onclick="toggleCart(true)"><div class="free-shipping-text" id="pageFreeShippingText">متبقي لك <strong>1250 جنيه</strong> على الشحن المجاني</div><div class="free-shipping-track" role="progressbar" aria-label="التقدم نحو الشحن المجاني" aria-valuemin="0" aria-valuemax="1250" aria-valuenow="0" id="pageFreeShippingProgress"><div class="free-shipping-fill" id="pageFreeShippingFill"></div></div><span class="page-shipping-badge" id="pageFreeShippingBadge">شحن مجاني عند 1250 ج</span></div></div>
 
 <section class="section best-sellers" id="bestSellers" hidden><div class="leaf-shadow ls-b1" aria-hidden="true"><svg viewBox="0 0 200 320" xmlns="http://www.w3.org/2000/svg"><path d="M100 318 C 88 250 84 160 106 12" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="119.2" cy="269.0" rx="26.0" ry="10.1" fill="currentColor" transform="rotate(42.6 96.1 269.0)"/><ellipse cx="72.6" cy="232.3" rx="24.1" ry="9.3" fill="currentColor" transform="rotate(-45.4 94.0 232.3)"/><ellipse cx="112.6" cy="195.6" rx="22.2" ry="8.6" fill="currentColor" transform="rotate(47.3 92.9 195.6)"/><ellipse cx="75.1" cy="158.9" rx="20.4" ry="7.9" fill="currentColor" transform="rotate(-48.0 93.1 158.9)"/><ellipse cx="111.2" cy="122.2" rx="18.5" ry="7.2" fill="currentColor" transform="rotate(47.4 94.8 122.2)"/><ellipse cx="83.0" cy="85.4" rx="16.6" ry="6.4" fill="currentColor" transform="rotate(-45.6 97.7 85.4)"/><ellipse cx="114.7" cy="48.7" rx="14.7" ry="5.7" fill="currentColor" transform="rotate(42.8 101.6 48.7)"/></svg></div>
   <div class="container">
@@ -2619,6 +2620,7 @@ try {
     (function () {
       var bar = document.getElementById('pageFreeShippingBox');
       if (!bar) return;
+      bar.classList.remove('tv-bar-wait');
       var rawOn = String(s.bar_enabled == null ? '' : s.bar_enabled).trim().toLowerCase();
       if (/^(false|0|off|no)$/.test(rawOn)) { bar.style.display = 'none'; return; }
       bar.style.display = '';
@@ -2694,6 +2696,8 @@ try {
       if (cats.status === 'fulfilled') renderFooterSections(cats.value);
       if (revs.status === 'fulfilled') renderReviews(revs.value);
       if (sets.status === 'fulfilled') { applySettings(sets.value); renderWall(sets.value); }
+      if (window.teves_tickerReady) { try { window.teves_tickerReady(); } catch (eTk) {} }
+      if (sets.status !== 'fulfilled') { var _tvb = document.getElementById('pageFreeShippingBox'); if (_tvb) _tvb.classList.remove('tv-bar-wait'); }
       if (prods.status !== 'fulfilled' || !Array.isArray(prods.value)) { showError(); renderFallback(); return; }
       const rows = prods.value.filter(p => p && safeSlug(p.slug));
       if (!rows.length) { renderFallback(); return; }
@@ -3464,6 +3468,8 @@ setTimeout(function(){ go(false); }, 500);
 (function () {
   var DEFAULT_TEXT = 'عروض وخصومات الجمعة البيضاء من Teves';
   var RIBBONS = 2;
+  var pending = true;
+  var applied = false;
   var cfg = window.TEVES_TICKER || {};
   var el = document.getElementById('tvTicker');
   if (!el) return;
@@ -3481,7 +3487,7 @@ setTimeout(function(){ go(false); }, 500);
     explicit: cfg.ribbons !== undefined || cfg.lines !== undefined,
     ribbons: norm(cfg.ribbons !== undefined ? cfg.ribbons : cfg.lines, cfg.text)
   };
-  if (!state.ribbons.join('') && !state.explicit) state.ribbons = norm([DEFAULT_TEXT], null);
+  if (!state.ribbons.join('') && !state.explicit) state.ribbons = [];
   function item(text) { var s = document.createElement('span'); s.className = 'tv-item'; s.textContent = text; return s; }
   function fill(track, texts) {
     track.replaceChildren();
@@ -3501,6 +3507,7 @@ setTimeout(function(){ go(false); }, 500);
     track.style.setProperty('--tv-dur', Math.max(8, (w * n) / 45) + 's');
   }
   function build() {
+    if (pending && !state.explicit) { el.hidden = true; el.replaceChildren(); return; }
     var texts = state.ribbons.filter(function (t) { return !!t; });
     if (!state.enabled || !texts.length) { el.hidden = true; el.replaceChildren(); return; }
     var n = texts.length;
@@ -3525,10 +3532,17 @@ setTimeout(function(){ go(false); }, 500);
   }
   window.teves_setTicker = function (c) {
     c = c || {};
+    applied = true; pending = false;
     if (c.enabled !== undefined && c.enabled !== null) state.enabled = !(c.enabled === false || /^(false|0|off|no)$/i.test(String(c.enabled).trim()));
     if (c.ribbons !== undefined) { state.explicit = true; state.ribbons = norm(c.ribbons, null); }
     else if (c.lines !== undefined) { state.explicit = true; state.ribbons = norm(c.lines, null); }
     else if (typeof c.text === 'string') { state.ribbons = norm(null, one(c.text) || DEFAULT_TEXT); }
+    build();
+  };
+  window.teves_tickerReady = function () {
+    if (applied) return;
+    pending = false;
+    if (!state.ribbons.join('')) state.ribbons = norm([DEFAULT_TEXT], null);
     build();
   };
   build();
@@ -4578,6 +4592,23 @@ setTimeout(function(){ go(false); }, 500);
     if (!a) return;
     e.preventDefault();
     goPolicy(a.getAttribute('data-policy'), true);
+  });
+
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a) return;
+    if (!document.body.classList.contains('tv-sub')) return;
+    var href = a.getAttribute('href') || '';
+    if (!/^#[A-Za-z][\w-]*$/.test(href)) return;
+    e.preventDefault();
+    var id = href.slice(1);
+    showHome(null);
+    try { history.replaceState({ tv: 'home', y: 0 }, '', location.pathname + location.search + href); } catch (err) {}
+    var el = document.getElementById(id);
+    var head = document.querySelector('.header');
+    var gap = (head ? head.getBoundingClientRect().height : 70) + 10;
+    var top = el ? Math.max(0, el.getBoundingClientRect().top + window.pageYOffset - gap) : 0;
+    window.scrollTo({ top: top, behavior: 'smooth' });
   });
 
   
