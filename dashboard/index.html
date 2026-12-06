@@ -744,6 +744,24 @@
       box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
     }
 
+    .card-check {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      width: 26px;
+      height: 26px;
+      margin: 0;
+      padding: 0;
+      background: rgba(255, 255, 255, 0.94);
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+      z-index: 3;
+    }
+
+    .card.is-selected {
+      box-shadow: 0 0 0 2px var(--wine), var(--shadow-sm);
+    }
+
     .hidden-ribbon {
       position: absolute;
       bottom: 10px;
@@ -903,8 +921,8 @@
     }
 
     input[type="checkbox"] {
-      width: 17px;
-      height: 17px;
+      width: 24px;
+      height: 24px;
       accent-color: var(--wine);
       cursor: pointer;
     }
@@ -1853,7 +1871,7 @@ button.view-tab{border-radius:0}
   .table-wrapper table{min-width:1064px}
   .table-wrapper th{padding:14px 16px;font-size:12px}
   .table-wrapper td{padding:14px 16px;font-size:13px;height:auto}
-  .table-wrapper thead th:nth-child(1){width:40px!important}
+  .table-wrapper thead th:nth-child(1){width:54px!important}
   .table-wrapper thead th:nth-child(2){width:44px!important}
   .table-wrapper thead th:nth-child(3){width:auto!important;min-width:220px!important}
   .table-wrapper thead th:nth-child(4){width:145px!important}
@@ -1862,7 +1880,7 @@ button.view-tab{border-radius:0}
   .table-wrapper thead th:nth-child(7){width:120px!important}
   .table-wrapper thead th:nth-child(8){width:110px!important}
   .table-wrapper thead th:nth-child(9){width:210px!important}
-  .table-wrapper td:nth-child(2) input[type=checkbox]{width:20px;height:20px}
+  .table-wrapper td:nth-child(2) input[type=checkbox]{width:22px;height:22px}
   .table-prod-info{gap:12px}
   .table-thumb{width:48px;height:48px;border-radius:10px}
   .prod-name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal}
@@ -3099,9 +3117,9 @@ window.TEVES_DEMO = (function () {
       productsContainer.innerHTML = `
         <div class="table-wrapper"><table>
           <thead><tr>
-            <th style="width:36px;"></th>
-            <th style="width:38px;"><input type="checkbox" id="selectAllBox" ${allSelected ? 'checked' : ''}></th>
-            <th style="min-width:220px;">المنتج</th><th style="width:112px;">القسم</th><th style="width:112px;">السعر</th><th style="width:104px;">الخصم</th><th style="width:132px;text-align:center;">الظهور</th><th style="width:120px;text-align:center;">آراء العملاء</th>
+            <th style="width:44px;"></th>
+            <th style="width:64px;"><input type="checkbox" id="selectAllBox" ${allSelected ? 'checked' : ''}></th>
+            <th style="min-width:220px;">المنتج</th><th style="width:152px;">القسم</th><th style="width:112px;">السعر</th><th style="width:104px;">الخصم</th><th style="width:132px;text-align:center;">الظهور</th><th style="width:120px;text-align:center;">آراء العملاء</th>
             <th style="width:150px;text-align:left;">الإجراءات</th>
           </tr></thead>
           <tbody>
@@ -3147,9 +3165,11 @@ window.TEVES_DEMO = (function () {
       const disc = hasDiscount(p);
       const pct = disc ? Math.round(((p.original_price - p.price) / p.original_price) * 100) : 0;
       const isVis = p.active !== false;
+      const isSel = selectedProductIds.has(String(p.id));
       return `
-        <article class="card ${!isVis ? 'is-hidden-product' : ''}" data-prod-id="${esc(p.id)}" draggable="true">
+        <article class="card ${!isVis ? 'is-hidden-product' : ''} ${isSel ? 'is-selected' : ''}" data-prod-id="${esc(p.id)}" draggable="true">
           <div class="card-media">
+            <input type="checkbox" class="row-check card-check" title="تحديد المنتج" ${isSel ? 'checked' : ''}>
             <span class="drag-handle card-drag-handle" title="اسحب لتغيير ترتيب ظهور المنتج">⋮⋮</span>
             ${thumbHtml(p)}
             ${disc ? `<span class="discount-badge">خصم ${pct}%</span>` : ''}
@@ -3275,7 +3295,7 @@ window.TEVES_DEMO = (function () {
   function updateBulkBarUI() {
     const count = selectedProductIds.size;
     $('selectedCount').textContent = count;
-    bulkBar.hidden = count === 0 || viewMode !== 'table';
+    bulkBar.hidden = count === 0;
   }
 
   function toggleProductSelection(id, checked) {
@@ -5038,7 +5058,23 @@ window.TEVES_DEMO = (function () {
     '.tk-count{font-size:12px;color:var(--muted)}' +
     '.tk-save{border:0;border-radius:var(--radius-sm);background:var(--wine);color:#fff;font:700 14px inherit;font-family:inherit;padding:10px 22px;cursor:pointer}' +
     '.tk-save:disabled{opacity:.5;cursor:default}' +
-    '.tk-msg{font-size:13px;margin-top:8px;min-height:18px;color:var(--success)}.tk-msg.err{color:var(--danger)}';
+    '.tk-msg{font-size:13px;margin-top:8px;min-height:18px;color:var(--success)}.tk-msg.err{color:var(--danger)}' +
+    '.tk-pv{margin:0 0 14px;padding:0;border:0;background:transparent;overflow:hidden}' +
+    '.tk-pv .tv-ticker{position:relative;top:auto;left:auto;right:auto;height:116px;background:none;border:0;border-radius:0;box-shadow:none;overflow:visible;direction:ltr;pointer-events:none}' +
+    '.tk-pv .tv-ticker[hidden]{display:none}' +
+    '.tk-pv .tv-band{position:absolute;left:-4%;width:108%;top:42px;height:30px;overflow:hidden;box-shadow:0 6px 14px rgba(94,0,45,.18)}' +
+    '.tk-pv .tv-band-back{background:#b89a68;color:#5e002d;transform:rotate(3.2deg);z-index:1}' +
+    '.tk-pv .tv-band-front{background:#5e002d;color:#faf6f2;transform:rotate(-3.2deg);z-index:2;border-top:1px solid rgba(184,154,104,.8);border-bottom:1px solid rgba(184,154,104,.8)}' +
+    '.tk-pv .tv-track{display:flex;width:max-content;height:100%;align-items:center;animation:tkTick var(--tk-dur,40s) linear infinite;will-change:transform}' +
+    '.tk-pv .tv-item{direction:rtl;white-space:nowrap;font:600 13px/30px Cairo,system-ui,sans-serif;padding:0 14px;display:inline-flex;align-items:center;gap:28px}' +
+    '.tk-pv .tv-item:after{content:"";width:6px;height:6px;background:#b89a68;transform:rotate(45deg);flex:none}' +
+    '.tk-pv .tv-band-back .tv-item:after{background:#5e002d}' +
+    '.tk-pv .tv-band-front .tv-item:after{background:#b89a68}' +
+    '.tk-pv .tv-band-back .tv-track{animation-direction:reverse}' +
+    '.tk-pv .tv-ticker.tv-dir-ltr .tv-band-back .tv-track{animation-direction:normal}' +
+    '.tk-pv .tv-ticker.tv-dir-ltr .tv-band-front .tv-track{animation-direction:reverse}' +
+    '@keyframes tkTick{from{transform:translateX(-50%)}to{transform:translateX(0)}}' +
+    '.tk-pv-off{text-align:center;color:var(--muted);font-size:12.5px;padding:22px 0}';
   document.head.appendChild(style);
 
   const card = document.createElement('section');
@@ -5046,6 +5082,7 @@ window.TEVES_DEMO = (function () {
   card.innerHTML = '<div class="tk-head"><h3>شريط الإعلانات</h3>' +
     '<label class="tk-switch"><input type="checkbox" id="tkEnabled" checked><span class="tk-track"></span><span id="tkState">ظاهر</span></label></div>' +
     '<p class="tk-note">الشريطين اللي بيظهروا في أعلى الموقع. اكتب النص مرة واحدة بس، وهيظهر زي ما هو على الشريطين. من غير روابط أو أكواد، ولو النص فاضي الشريط مش هيظهر في الموقع.</p>' +
+    '<div class="tk-pv" id="tkPvWrap"><div class="tv-ticker" id="tkPv"></div><div class="tk-pv-off" id="tkPvOff" hidden>الشريط مخفي دلوقتي</div></div>' +
     '<div class="tk-err" id="tkErr" role="alert" hidden></div>' +
     '<label class="tk-lbl" for="tkText">نص الشريطين</label>' +
     '<input type="text" id="tkText" class="tk-text" maxlength="120" placeholder="' + DEFAULT_TEXT + '" value="">' +
@@ -5060,13 +5097,64 @@ window.TEVES_DEMO = (function () {
   const $ = (id) => document.getElementById(id);
   const en = $('tkEnabled'), msg = $('tkMsg'), save = $('tkSave'), st = $('tkState');
   const errEl = $('tkErr'), retry = $('tkRetry'), input = $('tkText'), dirSel = $('tkDir');
+  const pv = $('tkPv'), pvOff = $('tkPvOff');
   const esc = (v) => (A() ? A().esc(v) : String(v == null ? '' : v));
   const clean = (v) => String(v == null ? '' : v).replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, MAX);
   let text = '';
 
+  function buildPreview() {
+    if (!pv) return;
+    const on = en.checked;
+    const t = clean(text);
+    if (pvOff) pvOff.hidden = on;
+    if (!on || !t) { pv.hidden = true; pv.replaceChildren(); return; }
+    pv.hidden = false;
+    pv.classList.toggle('tv-dir-ltr', !!(dirSel && dirSel.value === 'ltr'));
+    pv.replaceChildren();
+    const probe = document.createElement('span');
+    probe.className = 'tv-item';
+    probe.textContent = t;
+    pv.appendChild(probe);
+    const itemW = probe.getBoundingClientRect().width || 220;
+    const boxW = pv.clientWidth || 700;
+    pv.replaceChildren();
+    const per = Math.max(3, Math.ceil(boxW / itemW) + 1);
+    const tracks = [];
+    ['tv-band-back', 'tv-band-front'].forEach((cls) => {
+      const band = document.createElement('div');
+      band.className = 'tv-band ' + cls;
+      const track = document.createElement('div');
+      track.className = 'tv-track';
+      for (let h = 0; h < 2; h++) {
+        const half = document.createElement('div');
+        half.style.display = 'flex';
+        for (let i = 0; i < per; i++) {
+          const it = document.createElement('span');
+          it.className = 'tv-item';
+          it.textContent = t;
+          half.appendChild(it);
+        }
+        track.appendChild(half);
+      }
+      band.appendChild(track);
+      pv.appendChild(band);
+      tracks.push(track);
+    });
+    requestAnimationFrame(() => {
+      tracks.forEach((tr) => {
+        const half = tr.firstElementChild;
+        const hw = half ? half.getBoundingClientRect().width : 0;
+        if (hw > 0) tr.style.setProperty('--tk-dur', Math.max(8, hw / 50).toFixed(2) + 's');
+      });
+    });
+  }
+
+  window.__tkRefreshPreview = buildPreview;
+
   function sync() {
     st.textContent = en.checked ? 'ظاهر' : 'مخفي';
     $('tkCount').textContent = clean(text) ? 'النص هيظهر على الشريطين' : 'مفيش نص، الشريط مش هيظهر';
+    buildPreview();
   }
   const say = (t, err) => { msg.textContent = t; msg.className = 'tk-msg' + (err ? ' err' : ''); };
   input.value = text;
@@ -5074,6 +5162,7 @@ window.TEVES_DEMO = (function () {
   en.addEventListener('change', sync);
   retry.addEventListener('click', () => { retry.hidden = true; errEl.hidden = true; say(''); loaded = false; load(); });
   input.addEventListener('input', (e) => { text = e.target.value; say(''); sync(); });
+  if (dirSel) dirSel.addEventListener('change', () => { say(''); sync(); });
 
   let loaded = false;
   async function load() {
@@ -6460,8 +6549,10 @@ window.TEVES_DEMO = (function () {
   function move() {
     var slot = document.getElementById('tickerSlot');
     var card = window.__tevesTickerCard || document.getElementById('tickerCard');
-    if (!slot || !card || card.parentNode === slot) return;
-    slot.appendChild(card);
+    if (!slot || !card) return;
+    if (card.parentNode !== slot) slot.appendChild(card);
+    var bar = document.getElementById('tkPvWrap');
+    if (bar && bar.parentNode !== slot) { slot.insertBefore(bar, card); if (window.__tkRefreshPreview) setTimeout(window.__tkRefreshPreview, 40); }
   }
   function boot() {
     var wv = document.getElementById('welcomeView');
