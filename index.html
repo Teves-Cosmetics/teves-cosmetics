@@ -1650,7 +1650,7 @@ img.tv-img.tv-img-on{opacity:1}
 
 
 <section class="hero" id="home">
-  <div class="tv-ticker" id="tvTicker" hidden aria-label="عروض الجمعة البيضاء"></div>
+  <div class="tv-ticker" id="tvTicker" aria-label="عروض الجمعة البيضاء"></div>
 
   <div class="container hero-content">
     <span class="eyebrow reveal">NATURAL BEAUTY • MADE IN EGYPT</span>
@@ -2687,16 +2687,21 @@ try {
   function load() {
     clearError();
     showSkeleton();
+    const setsPromise = api('site_settings?select=*');
+    setsPromise.then((setsRows) => {
+      applySettings(setsRows);
+      renderWall(setsRows);
+      if (window.teves_tickerReady) { try { window.teves_tickerReady(); } catch (eTk) {} }
+    }).catch(() => {});
     Promise.allSettled([
       api('products?select=*&active=eq.true&order=sort_order.asc,created_at.asc'),
       api('product_reviews?select=*&order=sort_order.asc'),
-      api('site_settings?select=*'),
+      setsPromise,
       api('categories?select=*&order=sort_order.asc,created_at.asc')
     ]).then(([prods, revs, sets, cats]) => {
       if (cats.status === 'fulfilled') renderFooterSections(cats.value);
       if (revs.status === 'fulfilled') renderReviews(revs.value);
-      if (sets.status === 'fulfilled') { applySettings(sets.value); renderWall(sets.value); }
-      if (window.teves_tickerReady) { try { window.teves_tickerReady(); } catch (eTk) {} }
+      if (sets.status !== 'fulfilled' && window.teves_tickerReady) { try { window.teves_tickerReady(); } catch (eTk) {} }
       if (sets.status !== 'fulfilled') { var _tvb = document.getElementById('pageFreeShippingBox'); if (_tvb) _tvb.classList.remove('tv-bar-wait'); }
       if (prods.status !== 'fulfilled' || !Array.isArray(prods.value)) { showError(); renderFallback(); return; }
       const rows = prods.value.filter(p => p && safeSlug(p.slug));
@@ -3467,10 +3472,23 @@ setTimeout(function(){ go(false); }, 500);
 
 (function () {
   var DEFAULT_TEXT = 'عروض وخصومات الجمعة البيضاء من Teves';
+  var CACHE_KEY = 'teves_ticker_cache_v1';
   var RIBBONS = 2;
-  var pending = true;
+  var SPEED_PX_PER_SEC = 50;
   var applied = false;
+  var lastWidth = 0;
   var cfg = window.TEVES_TICKER || {};
+  var hasInitialCfg = !!(cfg.text || cfg.ribbons || cfg.lines || cfg.enabled !== undefined);
+  if (!hasInitialCfg) {
+    try {
+      var cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+      if (cached && typeof cached === 'object' && (cached.text || cached.ribbons || cached.lines || cached.enabled !== undefined)) {
+        cfg = cached;
+        hasInitialCfg = true;
+      }
+    } catch (e) {}
+  }
+  var pending = !hasInitialCfg;
   var el = document.getElementById('tvTicker');
   if (!el) return;
   function one(t) { return String(t == null ? '' : t).replace(/\s+/g, ' ').trim().slice(0, 160); }
@@ -3483,19 +3501,27 @@ setTimeout(function(){ go(false); }, 500);
     return out;
   }
   var state = {
-    enabled: cfg.enabled !== false && cfg.enabled !== 'false',
+    enabled: cfg.enabled !== false && cfg.enabled !== 'false' && !/^(false|0|off|no)$/i.test(String(cfg.enabled == null ? '' : cfg.enabled).trim()),
     explicit: cfg.ribbons !== undefined || cfg.lines !== undefined,
-    ribbons: norm(cfg.ribbons !== undefined ? cfg.ribbons : cfg.lines, cfg.text)
+    ribbons: norm(cfg.ribbons !== undefined ? cfg.ribbons : cfg.lines, cfg.text || (hasInitialCfg ? DEFAULT_TEXT : ''))
   };
-  if (!state.ribbons.join('') && !state.explicit) state.ribbons = [];
+  if (!state.ribbons.join('') && !state.explicit && hasInitialCfg) state.ribbons = norm([DEFAULT_TEXT], null);
   function item(text) { var s = document.createElement('span'); s.className = 'tv-item'; s.textContent = text; return s; }
+  function updateDuration(track) {
+    var half = track.firstElementChild;
+    if (!half) return;
+    var hw = half.getBoundingClientRect().width;
+    if (hw > 0) {
+      track.style.setProperty('--tv-dur', (hw / SPEED_PX_PER_SEC).toFixed(3) + 's');
+    }
+  }
   function fill(track, texts) {
     track.replaceChildren();
     var probe = document.createElement('div'); probe.style.display = 'flex';
     texts.forEach(function (t) { probe.appendChild(item(t)); });
     track.appendChild(probe);
     var w = probe.getBoundingClientRect().width || 200;
-    var bw = track.parentNode.clientWidth || el.clientWidth || 360;
+    var bw = track.parentNode.clientWidth || el.clientWidth || window.innerWidth || 360;
     var n = Math.max(2, Math.ceil(bw / w) + 1);
     track.replaceChildren();
     for (var h = 0; h < 2; h++) {
@@ -3504,12 +3530,14 @@ setTimeout(function(){ go(false); }, 500);
       for (var i = 0; i < n; i++) { for (var j = 0; j < texts.length; j++) half.appendChild(item(texts[j])); }
       track.appendChild(half);
     }
-    track.style.setProperty('--tv-dur', Math.max(8, (w * n) / 45) + 's');
+    updateDuration(track);
   }
   function build() {
     if (pending && !state.explicit) { el.hidden = true; el.replaceChildren(); return; }
     var texts = state.ribbons.filter(function (t) { return !!t; });
     if (!state.enabled || !texts.length) { el.hidden = true; el.replaceChildren(); return; }
+    el.hidden = false;
+    lastWidth = el.clientWidth || window.innerWidth || 0;
     var n = texts.length;
     var bh = n <= 2 ? 30 : Math.max(20, Math.round(30 - (n - 2) * 2));
     var step = n <= 2 ? 0 : (62 - bh) / (n - 1);
@@ -3528,26 +3556,42 @@ setTimeout(function(){ go(false); }, 500);
       el.appendChild(band);
       fill(track, [text]);
     });
-    el.hidden = false;
   }
   window.teves_setTicker = function (c) {
     c = c || {};
     applied = true; pending = false;
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify(c)); } catch (e) {}
+    var prevEnabled = state.enabled;
+    var prevRibbons = state.ribbons.join('|');
     if (c.enabled !== undefined && c.enabled !== null) state.enabled = !(c.enabled === false || /^(false|0|off|no)$/i.test(String(c.enabled).trim()));
     if (c.ribbons !== undefined) { state.explicit = true; state.ribbons = norm(c.ribbons, null); }
     else if (c.lines !== undefined) { state.explicit = true; state.ribbons = norm(c.lines, null); }
     else if (typeof c.text === 'string') { state.ribbons = norm(null, one(c.text) || DEFAULT_TEXT); }
+    if (prevEnabled === state.enabled && prevRibbons === state.ribbons.join('|') && el.children.length > 0) return;
     build();
   };
   window.teves_tickerReady = function () {
     if (applied) return;
     pending = false;
     if (!state.ribbons.join('')) state.ribbons = norm([DEFAULT_TEXT], null);
-    build();
+    if (el.children.length === 0) build();
   };
   build();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(build);
-  var t; window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(build, 200); });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function () {
+      if (el.hidden) return;
+      var tracks = el.querySelectorAll('.tv-track');
+      if (!tracks.length) { build(); return; }
+      for (var i = 0; i < tracks.length; i++) updateDuration(tracks[i]);
+    });
+  }
+  var t; window.addEventListener('resize', function () {
+    clearTimeout(t);
+    t = setTimeout(function () {
+      var w = el.clientWidth || window.innerWidth || 0;
+      if (w && w !== lastWidth) build();
+    }, 200);
+  });
 })();
 
 
@@ -3828,8 +3872,8 @@ setTimeout(function(){ go(false); }, 500);
           reveal();
         }
         try {
-          const W = w.offsetWidth, H = w.offsetHeight;
-          if (!W || !H || !window.PointerEvent) { fallback(); return; }
+          const W = w.offsetWidth || 280, H = w.offsetHeight || 88;
+          if (!window.PointerEvent) { fallback(); return; }
           const dpr = Math.min(window.devicePixelRatio || 1, 2);
           cv = document.createElement('canvas'); cv.className = 'tvw-cv';
           cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
@@ -3940,7 +3984,7 @@ setTimeout(function(){ go(false); }, 500);
             setTimeout(check, 60);
           };
           cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-          fbTimer = setTimeout(fallback, 5000);
+          // لا يتم كشف الكوبون تلقائياً قبل الخربشة
         } catch (err) { cv = null; fallback(); }
       }
       let done = false;
@@ -4202,6 +4246,7 @@ setTimeout(function(){ go(false); }, 500);
     if (offerTimer) { clearInterval(offerTimer); offerTimer = null; }
   }
 
+  var restoreScrollToken = 0;
   function showHome(y) {
     currentSlug = null;
     stopCountdown();
@@ -4209,11 +4254,18 @@ setTimeout(function(){ go(false); }, 500);
     setPage(null);
     document.title = HOME_TITLE;
     if (typeof y === 'number') {
-      var html = document.documentElement;
-      var prev = html.style.scrollBehavior;
-      html.style.scrollBehavior = 'auto';
-      window.scrollTo(0, y);
-      html.style.scrollBehavior = prev;
+      var tok = ++restoreScrollToken;
+      var applyY = function () {
+        if (tok !== restoreScrollToken || document.body.classList.contains('tv-sub')) return;
+        var html = document.documentElement;
+        var prev = html.style.scrollBehavior;
+        html.style.scrollBehavior = 'auto';
+        try { window.scrollTo({ top: y, left: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, y); }
+        html.style.scrollBehavior = prev;
+      };
+      applyY();
+      if (window.requestAnimationFrame) requestAnimationFrame(applyY);
+      setTimeout(applyY, 50);
     }
   }
 
@@ -4249,7 +4301,7 @@ setTimeout(function(){ go(false); }, 500);
   }
 
   function tvSaveEntry() {
-    try { history.replaceState({ tv: 'home', y: window.scrollY || 0 }, '', location.href); } catch (e) {}
+    try { history.replaceState({ tv: 'home', y: currentSlug ? homeScrollY : (window.scrollY || 0) }, '', location.href); } catch (e) {}
   }
 
   function tvJumpTop() {
@@ -4620,8 +4672,9 @@ setTimeout(function(){ go(false); }, 500);
     }
     if (r.type === 'policy') { goPolicy(r.slug, false); return; }
     var st = history.state || {};
-    showHome(typeof st.y === 'number' ? st.y : null);
-    if (location.hash && location.hash !== '#' && !scrollToHashTarget(location.hash) && typeof st.y !== 'number') {
+    var targetY = typeof st.y === 'number' ? st.y : homeScrollY;
+    showHome(targetY);
+    if (location.hash && location.hash !== '#' && typeof st.y !== 'number' && !homeScrollY && !scrollToHashTarget(location.hash)) {
       tvJumpTop();
     }
   }
