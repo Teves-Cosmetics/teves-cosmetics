@@ -893,6 +893,15 @@
       filter: grayscale(1) brightness(0.68);
     }
 
+    table tr.is-hidden-row:hover td {
+      background: #ddd1ca;
+      color: #4a3a35;
+    }
+    .card.is-hidden-product:hover,
+    .card.is-hidden-product:hover .card-body {
+      background: #ddd1ca;
+    }
+
     input[type="checkbox"] {
       width: 17px;
       height: 17px;
@@ -1847,7 +1856,7 @@ button.view-tab{border-radius:0}
   .table-wrapper thead th:nth-child(1){width:40px!important}
   .table-wrapper thead th:nth-child(2){width:44px!important}
   .table-wrapper thead th:nth-child(3){width:auto!important;min-width:220px!important}
-  .table-wrapper thead th:nth-child(4){width:110px!important}
+  .table-wrapper thead th:nth-child(4){width:145px!important}
   .table-wrapper thead th:nth-child(5){width:110px!important}
   .table-wrapper thead th:nth-child(6){width:100px!important}
   .table-wrapper thead th:nth-child(7){width:120px!important}
@@ -5040,6 +5049,8 @@ window.TEVES_DEMO = (function () {
     '<div class="tk-err" id="tkErr" role="alert" hidden></div>' +
     '<label class="tk-lbl" for="tkText">نص الشريطين</label>' +
     '<input type="text" id="tkText" class="tk-text" maxlength="120" placeholder="' + DEFAULT_TEXT + '" value="">' +
+    '<label class="tk-lbl" for="tkDir">اتجاه الحركة</label>' +
+    '<select id="tkDir" class="tk-text"><option value="rtl">عربي</option><option value="ltr">إنجليزي</option></select>' +
     '<button type="button" class="tk-add" id="tkRetry" hidden>إعادة المحاولة</button>' +
     '<div class="tk-row"><span class="tk-count" id="tkCount"></span><button type="button" class="tk-save" id="tkSave">حفظ</button></div>' +
     '<div class="tk-msg" id="tkMsg" role="status"></div>';
@@ -5048,7 +5059,7 @@ window.TEVES_DEMO = (function () {
 
   const $ = (id) => document.getElementById(id);
   const en = $('tkEnabled'), msg = $('tkMsg'), save = $('tkSave'), st = $('tkState');
-  const errEl = $('tkErr'), retry = $('tkRetry'), input = $('tkText');
+  const errEl = $('tkErr'), retry = $('tkRetry'), input = $('tkText'), dirSel = $('tkDir');
   const esc = (v) => (A() ? A().esc(v) : String(v == null ? '' : v));
   const clean = (v) => String(v == null ? '' : v).replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, MAX);
   let text = '';
@@ -5072,6 +5083,7 @@ window.TEVES_DEMO = (function () {
       const rows = await res.json();
       const m = {}; (rows || []).forEach((r) => { if (r && r.key) m[r.key] = r.value; });
       en.checked = !/^(false|0|off|no)$/i.test(String(m.ticker_enabled == null ? 'true' : m.ticker_enabled).trim());
+      if (dirSel) dirSel.value = String(m.ticker_dir || 'rtl').toLowerCase() === 'ltr' ? 'ltr' : 'rtl';
       const first = (v) => {
         try {
           const p = JSON.parse(v);
@@ -5110,7 +5122,8 @@ window.TEVES_DEMO = (function () {
           { key: 'ticker_enabled', value: en.checked ? 'true' : 'false' },
           { key: 'ticker_ribbons', value: JSON.stringify(list) },
           { key: 'ticker_lines', value: JSON.stringify(list) },
-          { key: 'ticker_text', value: t }
+          { key: 'ticker_text', value: t },
+          { key: 'ticker_dir', value: (dirSel && dirSel.value === 'ltr') ? 'ltr' : 'rtl' }
         ])
       });
       say(t ? 'تم الحفظ. الشريط ' + (en.checked ? 'ظاهر' : 'مخفي') + ' في الموقع على الشريطين.' : 'تم الحفظ. مفيش نص، فالشريط مش هيظهر في الموقع.');
