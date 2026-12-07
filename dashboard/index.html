@@ -527,11 +527,28 @@
     }
 
     .bulk-controls {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      align-items: stretch;
+      width: 100%;
+    }
+    .bulk-controls > * { min-width: 0; margin: 0; }
+    .bulk-full { grid-column: 1 / -1; }
+    .bulk-field {
       display: flex;
       align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
+      gap: 8px;
+      min-width: 0;
     }
+    .bulk-lbl {
+      flex: 0 0 auto;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #5e002d;
+      white-space: nowrap;
+    }
+    .bulk-field select { flex: 1 1 auto; min-width: 0; }
 
     .bulk-group {
       display: inline-flex;
@@ -594,7 +611,10 @@
 
 
     .bulk-group select option{color:#2f0016;background:#fffdf9}
-    .bulk-controls button{border-radius:999px;font-weight:800;transition:background .15s ease,color .15s ease,border-color .15s ease}
+    .bulk-controls button{border-radius:999px;font-weight:800;transition:background .15s ease,color .15s ease,border-color .15s ease;height:42px;padding:0 12px;font-size:13px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}
+    .bulk-controls input[type=text],.bulk-controls select{height:42px;box-sizing:border-box;font-size:13px;padding:0 12px;width:100%}
+    .bulk-field select{width:auto}
+    .bulk-bar .bulk-controls{max-width:none}
     .bulk-controls .gold-btn{background:#5e002d!important;color:#fffdf9!important;border:1px solid #5e002d!important}
     .bulk-controls .gold-btn:hover{background:#75073a!important;border-color:#75073a!important}
     .bulk-controls .secondary{background:#fffdf9!important;color:#5e002d!important;border:1px solid rgba(94,0,45,.25)!important}
@@ -611,14 +631,8 @@
 
     @media (max-width: 700px) {
       .bulk-bar { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 10px; padding: 14px; }
-      .bulk-controls { flex-direction: column; align-items: stretch; gap: 8px; }
-      .bulk-group { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px; }
-      .bulk-group select { flex: 1 1 0; min-width: 0; width: auto; }
-      .bulk-group input { flex: 1 1 100%; width: 100%; min-width: 0; box-sizing: border-box; }
-      .bulk-group button { flex: 1 1 0; min-width: 0; padding: 8px 6px; font-size: 13px; white-space: nowrap; }
-      .bulk-controls > button { display: block; width: calc(100% - 18px); margin: 0 9px; padding: 9px 12px !important; font-size: 13px !important; }
-      .bulk-controls { display: grid; grid-template-columns: 1fr 1fr; }
-      .bulk-controls > .bulk-group { grid-column: 1 / -1; }
+      .bulk-controls { gap: 10px; }
+      .bulk-controls button { padding: 0 8px; font-size: 12.5px; }
     }
 
     
@@ -786,9 +800,24 @@
 
     .card-top-row {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
       gap: 8px;
+    }
+
+    .cat-pills {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .cat-pills .tag {
+      max-width: 100%;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      line-height: 1.45;
     }
 
     .tag {
@@ -2085,30 +2114,25 @@ button.view-tab{border-radius:0}
       <div class="bulk-bar" id="bulkBar" hidden>
         <div>تم تحديد <strong id="selectedCount">0</strong> منتج</div>
         <div class="bulk-controls">
-          
-          <div class="bulk-group">
-            <button type="button" class="gold-btn" id="bulkMoveBtn">نقل لأقسام…</button>
-          </div>
+          <button type="button" class="gold-btn bulk-full" id="bulkMoveBtn">نقل لأقسام…</button>
 
-          
-          <div class="bulk-group">
-            <select id="bulkDiscountMode" style="max-width:92px;">
+          <div class="bulk-field bulk-full">
+            <span class="bulk-lbl">نوع الخصم</span>
+            <select id="bulkDiscountMode">
               <option value="percent">نسبة</option>
               <option value="amount">رقم</option>
             </select>
-            <input type="text" inputmode="decimal" id="bulkDiscountInput" placeholder="خصم % (1 إلى 95)">
-            <button type="button" class="gold-btn" id="bulkApplyDiscountBtn">تطبيق الخصم</button>
-            <button type="button" class="secondary" id="bulkClearDiscountBtn" title="إلغاء الخصم عن المحدد">إزالة الخصم</button>
           </div>
+          <input type="text" inputmode="decimal" class="bulk-full" id="bulkDiscountInput" placeholder="خصم % (1 إلى 95)">
+          <button type="button" class="gold-btn" id="bulkApplyDiscountBtn">تطبيق الخصم</button>
+          <button type="button" class="secondary" id="bulkClearDiscountBtn" title="إلغاء الخصم عن المحدد">إزالة الخصم</button>
 
-          <div class="bulk-group">
-            <button type="button" class="secondary" id="bulkShowBtn">إظهار</button>
-            <button type="button" class="secondary" id="bulkHideBtn">إخفاء</button>
-          </div>
+          <button type="button" class="secondary" id="bulkShowBtn">إظهار</button>
+          <button type="button" class="secondary" id="bulkHideBtn">إخفاء</button>
 
-          <button type="button" class="secondary" id="bulkCancelBtn" style="padding:6px 12px; font-size:12px;">إلغاء التحديد</button>
+          <button type="button" class="secondary bulk-full" id="bulkCancelBtn">إلغاء التحديد</button>
           <div class="bulk-danger-row">
-            <button type="button" class="danger" id="bulkDeleteBtn" style="padding:6px 12px; font-size:12.5px;">حذف المحدد</button>
+            <button type="button" class="danger" id="bulkDeleteBtn">حذف المحدد</button>
           </div>
         </div>
       </div>
@@ -3088,6 +3112,18 @@ window.TEVES_DEMO = (function () {
     if ($('statCardTotal')) $('statCardTotal').classList.toggle('stat-active', visibilityFilter.value === 'all' && sortFilter.value === 'default' && categoryFilter.value === 'all');
   }
 
+  function productCategorySlugs(p) {
+    const list = [];
+    const base = String(p && p.category ? p.category : '').trim();
+    if (base) list.push(base);
+    (Array.isArray(p && p.extra_categories) ? p.extra_categories : []).forEach((k) => {
+      const s = String(k == null ? '' : k).trim();
+      if (s && list.indexOf(s) === -1) list.push(s);
+    });
+    if (!list.length) list.push('uncategorized');
+    return list;
+  }
+
   function getCategoryName(slug) {
     if (!slug || slug === 'uncategorized') return 'عام / غير مصنف';
     const found = categories.find((c) => c.slug === slug);
@@ -3277,7 +3313,7 @@ window.TEVES_DEMO = (function () {
           </div>
           <div class="card-body">
             <div class="card-top-row">
-              <span class="tag">${esc(getCategoryName(p.category))}</span>
+              <div class="cat-pills">${productCategorySlugs(p).map((s) => `<span class="tag">${esc(getCategoryName(s))}</span>`).join('')}</div>
               <label class="switch-wrap" title="إظهار أو إخفاء المنتج في المتجر">
                 <span class="switch"><input type="checkbox" class="vis-toggle" ${isVis ? 'checked' : ''}><span class="slider"></span></span>
                 <span class="vis-label ${isVis ? 'visible' : 'hidden-prod'}">${isVis ? 'ظاهر' : 'مخفي'}</span>
@@ -5139,7 +5175,7 @@ window.TEVES_DEMO = (function () {
 (function () {
   'use strict';
   const A = () => window.TevesAdmin;
-  const MAX = 8;
+  const MAX = 200;
   const actions = document.querySelector('.toolbar-actions');
   const list = document.getElementById('productsContainer');
   if (!actions || !list) return;
@@ -5160,7 +5196,7 @@ window.TEVES_DEMO = (function () {
   const eligible = () => A().products().filter((p) => p.active !== false);
 
   function enter() {
-    start = A().products().filter((p) => p.best_seller_order != null && p.active !== false).sort((a, b) => a.best_seller_order - b.best_seller_order).map((p) => p.id).slice(0, MAX);
+    start = A().products().filter((p) => p.best_seller_order != null && p.active !== false).sort((a, b) => a.best_seller_order - b.best_seller_order).map((p) => p.id);
     sel = start.slice(); on = true; failed = false;
     btn.textContent = 'إنهاء'; list.hidden = true; host.hidden = false; bar.hidden = false; render();
   }
@@ -5175,7 +5211,7 @@ window.TEVES_DEMO = (function () {
     host.innerHTML = '<div class="best-grid-admin">' + ordered.map((p) => card(p, true)).join('') + rest.map((p) => card(p, false)).join('') + '</div>' +
       (full ? '<p class="muted-sm">وصلت للحد الأقصى، امسح واحد قبل ما تضيف</p>' : '') +
       (failed ? '<div class="ord-error" role="alert"><span>تعذر الحفظ</span><button type="button" class="ord-btn" id="bestRetry">إعادة المحاولة</button></div>' : '');
-    bar.innerHTML = '<span>' + sel.length + ' من ' + MAX + '</span><button type="button" class="ord-btn primary" id="bestSave"' + (!changed() || saving ? ' disabled' : '') + '>' + (saving ? 'جارٍ الحفظ…' : 'حفظ') + '</button><button type="button" class="ord-btn" id="bestCancel"' + (saving ? ' disabled' : '') + '>إلغاء</button>';
+    bar.innerHTML = '<span>' + sel.length + ' مختار</span><button type="button" class="ord-btn primary" id="bestSave"' + (!changed() || saving ? ' disabled' : '') + '>' + (saving ? 'جارٍ الحفظ…' : 'حفظ') + '</button><button type="button" class="ord-btn" id="bestCancel"' + (saving ? ' disabled' : '') + '>إلغاء</button>';
   }
 
   async function save() {
