@@ -584,10 +584,10 @@
     }
 
     
-    .bulk-bar{background:linear-gradient(150deg,#5e002d 0%,#75073a 60%,#8a1046 100%);border:1px solid rgba(184,154,104,.55);box-shadow:0 16px 34px -20px rgba(94,0,45,.55)}
-    .bulk-bar>div:first-child{color:#f7ecdf;font-size:13px}
-    .bulk-bar strong{color:#e7c98a}
-    .bulk-group{background:rgba(255,255,255,.07);border:1px solid rgba(184,154,104,.45);border-radius:12px}
+    .bulk-bar{background:#fffdf9;border:1px solid rgba(184,154,104,.45);box-shadow:0 12px 28px -22px rgba(94,0,45,.45)}
+    .bulk-bar>div:first-child{color:#5e002d;font-size:13px;font-weight:800}
+    .bulk-bar strong{color:#b89a68}
+    .bulk-group{background:#faf6f2;border:1px solid rgba(184,154,104,.35);border-radius:14px}
     .bulk-group select,.bulk-group input{background:#fffdf9!important;color:#2f0016!important;-webkit-text-fill-color:#2f0016!important;border:1px solid #d9c6ad;border-radius:9px;font-weight:700}
     .bulk-group select:focus,.bulk-group input:focus{background:#ffffff!important;color:#2f0016!important;-webkit-text-fill-color:#2f0016!important;border-color:#b89a68;box-shadow:0 0 0 3px rgba(184,154,104,.25);outline:none}
     .bulk-group input::placeholder{color:#8d7c83!important;-webkit-text-fill-color:#8d7c83!important}
@@ -595,17 +595,19 @@
 
     .bulk-group select option{color:#2f0016;background:#fffdf9}
     .bulk-controls button{border-radius:999px;font-weight:800;transition:background .15s ease,color .15s ease,border-color .15s ease}
-    .bulk-controls .gold-btn{background:#b89a68!important;color:#3d0019!important;border:1px solid #b89a68!important}
-    .bulk-controls .gold-btn:hover{background:#e7c98a!important;border-color:#e7c98a!important}
-    .bulk-controls .secondary{background:transparent!important;color:#f7ecdf!important;border:1px solid rgba(184,154,104,.6)!important}
-    .bulk-controls .secondary:hover{background:rgba(255,253,249,.16)!important;color:#ffffff!important}
-    .bulk-controls .danger{background:rgba(255,253,249,.1)!important;color:#ffd9d9!important;border:1px solid rgba(255,140,140,.55)!important}
+    .bulk-controls .gold-btn{background:#5e002d!important;color:#fffdf9!important;border:1px solid #5e002d!important}
+    .bulk-controls .gold-btn:hover{background:#75073a!important;border-color:#75073a!important}
+    .bulk-controls .secondary{background:#fffdf9!important;color:#5e002d!important;border:1px solid rgba(94,0,45,.25)!important}
+    .bulk-controls .secondary:hover{background:#f7ecdf!important;border-color:rgba(94,0,45,.4)!important}
+    .bulk-controls .danger{background:#fdecec!important;color:#a01c1c!important;border:1px solid rgba(160,28,28,.35)!important}
     .bulk-controls .danger:hover{background:#a01c1c!important;color:#ffffff!important;border-color:#a01c1c!important}
+    .bulk-danger-row{margin-top:4px;padding-top:12px;border-top:1px solid rgba(184,154,104,.35);display:flex;grid-column:1/-1}
+    .bulk-danger-row .danger{width:100%}
     
     main input, main select, main textarea{color:#2f0016;caret-color:#5e002d}
     main input::placeholder, main textarea::placeholder{color:#9a8b91;opacity:1}
     main input:disabled, main select:disabled, main textarea:disabled{color:#6b5b62;-webkit-text-fill-color:#6b5b62}
-    .bulk-group input, .bulk-group select{color:#fff8ef!important;-webkit-text-fill-color:#fff8ef}
+    .bulk-group input, .bulk-group select{color:#2f0016!important;-webkit-text-fill-color:#2f0016}
 
     @media (max-width: 700px) {
       .bulk-bar { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 10px; padding: 14px; }
@@ -1770,6 +1772,8 @@ button{border-radius:999px}
 .danger:hover,.ord-btn.danger:hover:not(:disabled){background:#b42323;border-color:#b42323;color:#fff}
 .gold-btn{background:rgba(184,154,104,.14);color:#6f5424;border:1px solid rgba(184,154,104,.6)}
 .gold-btn:hover:not(:disabled){background:#b89a68;color:#5e002d}
+html{overflow-x:clip}
+.cp-form input[type="checkbox"],.cp-form input[type="radio"],.cp-edit input[type="checkbox"],.cp-edit input[type="radio"]{width:auto;min-width:0;padding:0;border:0}
 input:not([type="checkbox"]),select,textarea{background:#fff;border:1px solid var(--line);color:#5e002d;border-radius:14px}
 input:not([type="checkbox"]):focus,select:focus,textarea:focus{border-color:#b89a68;box-shadow:0 0 0 4px rgba(184,154,104,.22);background:#fff}
 .card,.toolbar,.stat-card,.table-wrapper,.top-banner,.login-box,.ord-stat,.wl-form{background:var(--paper);border:1px solid var(--line);box-shadow:var(--shadow-sm)}
@@ -2064,11 +2068,6 @@ button.view-tab{border-radius:0}
         </div>
 
         <div class="toolbar-actions">
-          <select id="discountModeSelect" title="طريقة عرض الخصم في بطاقات المنتجات" style="max-width: 200px;">
-            <option value="amount">قيمة الخصم</option>
-            <option value="percent">نسبة الخصم</option>
-          </select>
-          <span id="discountModePreview" class="muted" style="font-size:12px;font-weight:700;white-space:nowrap;"></span>
           <div class="view-toggle" title="تبديل طريقة العرض">
             <button type="button" id="gridViewBtn" class="active" aria-label="عرض الشبكة">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
@@ -2093,6 +2092,10 @@ button.view-tab{border-radius:0}
 
           
           <div class="bulk-group">
+            <select id="bulkDiscountMode" style="max-width:92px;">
+              <option value="percent">نسبة</option>
+              <option value="amount">رقم</option>
+            </select>
             <input type="text" inputmode="decimal" id="bulkDiscountInput" placeholder="خصم % (1 إلى 95)">
             <button type="button" class="gold-btn" id="bulkApplyDiscountBtn">تطبيق الخصم</button>
             <button type="button" class="secondary" id="bulkClearDiscountBtn" title="إلغاء الخصم عن المحدد">إزالة الخصم</button>
@@ -2103,8 +2106,10 @@ button.view-tab{border-radius:0}
             <button type="button" class="secondary" id="bulkHideBtn">إخفاء</button>
           </div>
 
-          <button type="button" class="danger" id="bulkDeleteBtn" style="padding:6px 12px; font-size:12.5px;">حذف المحدد</button>
-          <button type="button" class="secondary" id="bulkCancelBtn" style="padding:6px 12px; font-size:12px;">إلغاء</button>
+          <button type="button" class="secondary" id="bulkCancelBtn" style="padding:6px 12px; font-size:12px;">إلغاء التحديد</button>
+          <div class="bulk-danger-row">
+            <button type="button" class="danger" id="bulkDeleteBtn" style="padding:6px 12px; font-size:12.5px;">حذف المحدد</button>
+          </div>
         </div>
       </div>
 
@@ -2351,6 +2356,17 @@ button.view-tab{border-radius:0}
               <label for="productOriginalPrice">السعر قبل الخصم (اختياري)</label>
               <input id="productOriginalPrice" type="text" inputmode="decimal" autocomplete="off">
               <div class="field-error" id="productOriginalPriceError" hidden></div>
+            </div>
+
+            <div class="form-group full" id="discModeGroup">
+              <label for="productDiscountMode">شكل الخصم على كارت المنتج</label>
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <select id="productDiscountMode" style="max-width:190px;">
+                  <option value="amount">قيمة الخصم</option>
+                  <option value="percent">نسبة الخصم</option>
+                </select>
+                <span id="productDiscountPreview" class="muted" style="font-size:12px;font-weight:700;white-space:nowrap;"></span>
+              </div>
             </div>
 
             <div class="discount-preview-box" id="discountLivePreview" hidden>
@@ -3078,6 +3094,17 @@ window.TEVES_DEMO = (function () {
     return found ? found.name : slug;
   }
 
+  function discModeOf(p) {
+    const v = String(p && p.discount_display != null ? p.discount_display : '').trim().toLowerCase();
+    return v === 'percent' ? 'percent' : 'amount';
+  }
+  function discLabel(price, orig, mode) {
+    const now = Number(price), was = Number(orig);
+    if (!isFinite(now) || !isFinite(was) || !(was > now)) return '';
+    if (String(mode || '').toLowerCase() === 'percent') return 'خصم ' + Math.round(((was - now) / was) * 100) + '%';
+    return 'وفري ' + Math.round(was - now) + ' جنيه';
+  }
+
   function syncCategorySelects() {
     const currentFilter = categoryFilter.value || 'all';
     const known = new Set(categories.map((c) => c.slug));
@@ -3216,7 +3243,7 @@ window.TEVES_DEMO = (function () {
                 <span class="price" style="font-size:15px;">${esc(fmtMoney(p.price))}</span>
                 ${disc ? `<div class="old-price">${esc(fmtMoney(p.original_price))}</div>` : ''}
               </td>
-              <td>${disc ? `<span class="tag" style="background:var(--success-bg); color:var(--success);">خصم ${pct}%</span>` : '<span class="muted">—</span>'}</td>
+              <td>${disc ? `<span class="tag" style="background:var(--success-bg); color:var(--success);">${esc(discLabel(p.price, p.original_price, discModeOf(p)))}</span>` : '<span class="muted">—</span>'}</td>
               <td class="vis-cell">
                 <label class="switch-wrap" title="إظهار أو إخفاء المنتج في المتجر">
                   <span class="switch"><input type="checkbox" class="vis-toggle" ${isVis ? 'checked' : ''}><span class="slider"></span></span>
@@ -3245,7 +3272,7 @@ window.TEVES_DEMO = (function () {
             <input type="checkbox" class="row-check card-check" title="تحديد المنتج" ${isSel ? 'checked' : ''}>
             <span class="drag-handle card-drag-handle" title="اسحب لتغيير ترتيب ظهور المنتج">⋮⋮</span>
             ${thumbHtml(p)}
-            ${disc ? `<span class="discount-badge">خصم ${pct}%</span>` : ''}
+            ${disc ? `<span class="discount-badge">${esc(discLabel(p.price, p.original_price, discModeOf(p)))}</span>` : ''}
             ${!isVis ? '<span class="hidden-ribbon">مخفي عن المتجر</span>' : ''}
           </div>
           <div class="card-body">
@@ -3453,11 +3480,25 @@ window.TEVES_DEMO = (function () {
   $('bulkShowBtn').addEventListener('click', (e) => bulkVisibility(e.currentTarget, true));
   $('bulkHideBtn').addEventListener('click', (e) => bulkVisibility(e.currentTarget, false));
 
+  const bulkDiscModeSel = $('bulkDiscountMode');
+  function paintBulkDiscMode() {
+    const inp = $('bulkDiscountInput');
+    if (inp) inp.placeholder = bulkDiscModeSel.value === 'amount' ? 'خصم بالجنيه' : 'خصم % (1 إلى 95)';
+  }
+  if (bulkDiscModeSel) { bulkDiscModeSel.addEventListener('change', paintBulkDiscMode); paintBulkDiscMode(); }
+
   $('bulkApplyDiscountBtn').addEventListener('click', (e) => runBulk(e.currentTarget, async () => {
     const pctInput = $('bulkDiscountInput');
-    const pct = parseMoney(pctInput.value);
-    if (pct == null || Number.isNaN(pct) || pct < 1 || pct > 95) {
-      showToast('أدخل نسبة خصم صحيحة بين 1% و 95%');
+    const val = parseMoney(pctInput.value);
+    const mode = ($('bulkDiscountMode') && $('bulkDiscountMode').value === 'amount') ? 'amount' : 'percent';
+    if (mode === 'percent') {
+      if (val == null || Number.isNaN(val) || val < 1 || val > 95) {
+        showToast('أدخل نسبة خصم صحيحة بين 1% و 95%');
+        pctInput.focus();
+        return;
+      }
+    } else if (val == null || Number.isNaN(val) || val < 1) {
+      showToast('أدخل مبلغ خصم صحيح بالجنيه');
       pctInput.focus();
       return;
     }
@@ -3465,13 +3506,18 @@ window.TEVES_DEMO = (function () {
     const skipped = selectedProducts().length - sel.length;
     if (!sel.length) { showToast('المنتجات المحددة ليس لها سعر'); return; }
     
-    const updates = sel.map((p) => {
+    const updates = [];
+    let tooBig = 0;
+    sel.forEach((p) => {
       const base = hasDiscount(p) ? Number(p.original_price) : Number(p.price);
-      return { id: p.id, original_price: base, price: Math.max(1, Math.round(base * (1 - pct / 100))) };
+      const next = mode === 'percent' ? Math.round(base * (1 - val / 100)) : Math.round(base - val);
+      if (!(next >= 1) || next >= base) { tooBig++; return; }
+      updates.push({ id: p.id, original_price: base, price: next });
     });
+    if (!updates.length) { showToast(mode === 'amount' ? 'المبلغ أكبر من سعر المنتجات المحددة' : 'مفيش منتجات تتطبق عليها'); return; }
     await Promise.all(updates.map((u) => dbPatch('products', `id=eq.${encodeURIComponent(u.id)}`, { original_price: u.original_price, price: u.price })));
     pctInput.value = '';
-    showToast(`تم تطبيق خصم ${pct}% على ${sel.length} منتج` + (skipped ? ` وتخطي ${skipped} بدون سعر` : ''));
+    showToast((mode === 'percent' ? `تم تطبيق خصم ${val}% على ${updates.length} منتج` : `تم تطبيق خصم ${val} جنيه على ${updates.length} منتج`) + (skipped ? ` وتخطي ${skipped} بدون سعر` : '') + (tooBig ? ` وتخطي ${tooBig} المبلغ أكبر من سعره` : ''));
     selectedProductIds.clear();
     await loadData();
   }));
@@ -4044,11 +4090,13 @@ window.TEVES_DEMO = (function () {
     const oldEl = $('liveCardOldPrice');
     oldEl.textContent = disc ? `${orig.toFixed(0)} جنيه` : '';
     const discEl = $('liveCardDisc');
+    const dmode = (($('productDiscountMode') || {}).value === 'percent') ? 'percent' : 'amount';
     if (discEl) {
-      const dmode = (window.TEVES_DISCOUNT_MODE === 'percent' || (document.getElementById('discountModeSelect') || {}).value === 'percent') ? 'percent' : 'amount';
       discEl.textContent = dmode === 'percent' ? `خصم ${pct}%` : `وفري ${Math.round(orig - price)} جنيه`;
       discEl.hidden = !disc;
     }
+    const dprev = $('productDiscountPreview');
+    if (dprev) dprev.textContent = disc ? ('المعاينة: ' + (dmode === 'percent' ? `خصم ${pct}%` : `وفري ${Math.round(orig - price)} جنيه`)) : 'المعاينة: —';
     const hidEl = $('liveCardHidden');
     if (hidEl) hidEl.hidden = isVisible;
 
@@ -4061,7 +4109,7 @@ window.TEVES_DEMO = (function () {
     media.style.backgroundColor = '#faf6f2';
   }
 
-  ['productName', 'productDescription', 'productCategory', 'productPrice', 'productOriginalPrice', 'productVisible'].forEach((id) => {
+  ['productName', 'productDescription', 'productCategory', 'productPrice', 'productOriginalPrice', 'productVisible', 'productDiscountMode'].forEach((id) => {
     $(id).addEventListener('input', updateLiveCardPreview);
     $(id).addEventListener('change', updateLiveCardPreview);
   });
@@ -4077,6 +4125,7 @@ window.TEVES_DEMO = (function () {
     switchModalTab('basicTab');
     $('productId').value = '';
     $('productVisible').checked = true;
+    $('productDiscountMode').value = 'amount';
     $('formTitle').textContent = 'إضافة منتج جديد';
     setFieldError('productPrice', ''); setFieldError('productOriginalPrice', ''); setFieldError('productName', '');
     updateLiveCardPreview();
@@ -4112,6 +4161,7 @@ window.TEVES_DEMO = (function () {
     renderExtraCats();
     $('productPrice').value = p.price == null ? '' : p.price;
     $('productOriginalPrice').value = p.original_price == null ? '' : p.original_price;
+    $('productDiscountMode').value = discModeOf(p);
     const sDesc = (p.short_description || '').trim();
     const fDesc = (p.rawFull || '').trim();
     $('productDescription').value = (sDesc && sDesc === fDesc) ? '' : (p.short_description || '');
@@ -4169,6 +4219,9 @@ window.TEVES_DEMO = (function () {
         usage: $('productUsage').value.trim(),
         notes: $('productNotes').value.trim()
       };
+      if (window.tvDash && window.tvDash.supportedDiscount && window.tvDash.supportedDiscount()) {
+        payload.discount_display = ($('productDiscountMode').value === 'percent' ? 'percent' : 'amount');
+      }
       if (window.tvDash && window.tvDash.supported()) {
         payload.related_mode = window.tvDash.mode();
         payload.related_ids = window.tvDash.ids();
@@ -4777,6 +4830,21 @@ window.TEVES_DEMO = (function () {
   function blinkSave() {
     document.querySelectorAll('.ord-save').forEach((b) => { b.classList.remove('blink'); void b.offsetWidth; b.classList.add('blink'); });
   }
+  function resetHScroll() {
+    try {
+      const se = document.scrollingElement || document.documentElement;
+      if (se && se.scrollLeft) se.scrollLeft = 0;
+      if (window.scrollX) window.scrollTo(0, window.scrollY || 0);
+    } catch (e) {}
+    const all = document.body ? document.body.getElementsByTagName('*') : [];
+    for (let i = 0; i < all.length; i++) {
+      const el = all[i];
+      if (el.scrollWidth <= el.clientWidth + 1) continue;
+      const ox = getComputedStyle(el).overflowX;
+      if (ox === 'auto' || ox === 'scroll') { try { el.scrollLeft = 0; } catch (e) {} }
+    }
+  }
+
   function setView(v) {
     if (v === 'products' && dirty.size) { blinkSave(); return; }
     view = v;
@@ -4797,8 +4865,11 @@ window.TEVES_DEMO = (function () {
     updateCount();
     document.dispatchEvent(new CustomEvent('teves:view', { detail: v }));
     if (v === 'orders') { render(); if (!loaded) load(); }
+    resetHScroll();
   }
   tabs.addEventListener('click', (e) => { const t = e.target.closest('.view-tab'); if (t) setView(t.dataset.v); });
+  resetHScroll();
+  window.addEventListener('load', resetHScroll);
 
   
   function rangeSince() {
@@ -5863,8 +5934,8 @@ window.TEVES_DEMO = (function () {
   shStyle.textContent = '.sh-field{min-width:0;margin-top:2px}' +
     '.sh-lbl{font-size:13px;font-weight:800;color:var(--wine);margin:4px 0 6px}' +
     '.sh-help{font-size:11.5px;color:var(--muted);line-height:1.55;margin:6px 2px 0}' +
-    '.sh-switch{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-weight:700;color:var(--wine);font-size:13.5px}' +
-    '.sh-switch input{position:absolute;opacity:0;pointer-events:none}' +
+    '.sh-switch{position:relative;display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-weight:700;color:var(--wine);font-size:13.5px}' +
+    '.sh-switch input{position:absolute;inset-inline-start:0;top:50%;width:1px;height:1px;min-width:0;margin:0;padding:0;border:0;opacity:0;pointer-events:none}' +
     '.sh-track{width:44px;height:26px;border-radius:999px;background:var(--line);position:relative;transition:background .2s;flex:none}' +
     '.sh-track:after{content:"";position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2);transition:transform .2s}' +
     '.sh-switch input:checked + .sh-track{background:var(--wine)}' +
@@ -7220,7 +7291,7 @@ window.TEVES_DEMO = (function () {
   var esc = function (v) { return A() && A().esc ? A().esc(v) : String(v == null ? '' : v); };
   var toast = function (m) { if (A() && A().showToast) A().showToast(m); };
 
-  var supported = { related: false, offers: false, cats: false };
+  var supported = { related: false, offers: false, cats: false, discount: false };
   var relMode = 'best';
   var relIds = [];
   var offers = [];
@@ -7666,7 +7737,8 @@ window.TEVES_DEMO = (function () {
     return Promise.all([
       req('/rest/v1/products?select=related_mode&limit=1').then(function () { supported.related = true; }).catch(function () {}),
       req('/rest/v1/offers?select=id&limit=1').then(function () { supported.offers = true; }).catch(function () {}),
-      req('/rest/v1/products?select=extra_categories&limit=1').then(function () { supported.cats = true; }).catch(function () {})
+      req('/rest/v1/products?select=extra_categories&limit=1').then(function () { supported.cats = true; }).catch(function () {}),
+      req('/rest/v1/products?select=discount_display&limit=1').then(function () { supported.discount = true; }).catch(function () {})
     ]).then(function () {
       if ($('relatedGroup')) $('relatedGroup').hidden = false;
     });
@@ -7677,6 +7749,7 @@ window.TEVES_DEMO = (function () {
   window.tvDash = {
     supported: function () { return supported.related; },
     supportedCats: function () { return supported.cats; },
+    supportedDiscount: function () { return supported.discount; },
     mode: function () { return relMode; },
     ids: function () { return relIds.slice(); }
   };
@@ -8119,45 +8192,5 @@ window.TEVES_DEMO = (function () {
 })();
 </script>
 
-<script>
-/* tv-discount-mode: طريقة عرض الخصم في بطاقات المنتجات — اللوحة بتحفظها والموقع بيقراها */
-(function () {
-  'use strict';
-  var A = function () { return window.TevesAdmin; };
-  var sel = document.getElementById('discountModeSelect');
-  if (!sel) return;
-  var KEY = 'discount_display';
-  var pv = document.getElementById('discountModePreview');
-  function preview() { if (pv) pv.textContent = norm(sel.value) === 'percent' ? 'المعاينة: خصم 8%' : 'المعاينة: وفري 45 جنيه'; }
-  var busy = false;
-  function norm(v) { return String(v == null ? '' : v).trim().toLowerCase() === 'percent' ? 'percent' : 'amount'; }
-  function load() {
-    if (!A() || !A().request) return;
-    A().request('/rest/v1/site_settings?select=key,value&key=eq.' + KEY).then(function (r) { return r.json(); }).then(function (rows) {
-      var row = (rows || [])[0];
-      sel.value = norm(row && row.value);
-      preview();
-    }).catch(function () {});
-  }
-  function save() {
-    if (busy || !A() || !A().request) return;
-    var val = norm(sel.value);
-    busy = true;
-    A().request('/rest/v1/site_settings?on_conflict=key', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=representation' },
-      body: JSON.stringify([{ key: KEY, value: val }])
-    }).then(function () {
-      A().showToast(val === 'percent' ? 'الخصم في البطاقات هيظهر بالنسبة' : 'الخصم في البطاقات هيظهر بالمبلغ');
-    }).catch(function (e) {
-      A().showToast('تعذر حفظ طريقة عرض الخصم: ' + e.message);
-      load();
-    }).then(function () { busy = false; });
-  }
-  sel.addEventListener('change', function () { preview(); save(); });
-  window.addEventListener('teves:dashboard', function () { setTimeout(load, 700); });
-  setTimeout(load, 1200);
-})();
-</script>
 </body>
 </html>
