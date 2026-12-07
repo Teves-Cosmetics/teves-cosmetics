@@ -3274,7 +3274,7 @@ window.TEVES_DEMO = (function () {
                   <div class="prod-name">${esc(p.name)}</div>
                   <div class="prod-desc muted">${esc(p.description || '—')}</div>
                 </div></div></td>
-              <td><span class="tag tag-one">${esc(getCategoryName(p.category))}</span></td>
+              <td><div class="cat-pills">${productCategorySlugs(p).map((s) => `<span class="tag">${esc(getCategoryName(s))}</span>`).join('')}</div></td>
               <td>
                 <span class="price" style="font-size:15px;">${esc(fmtMoney(p.price))}</span>
                 ${disc ? `<div class="old-price">${esc(fmtMoney(p.original_price))}</div>` : ''}
