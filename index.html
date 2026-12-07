@@ -2420,6 +2420,7 @@ try {
         });
         return out.filter(Boolean);
       })(),
+      discountDisplay: (String(p.discount_display == null ? '' : p.discount_display).trim().toLowerCase() === 'percent' ? 'percent' : 'amount'),
       image: p.image_class || 'p1',
       imageUrl: safeUrl(p.image_url),
       description: (window.tvStripBig ? window.tvStripBig(p.short_description || p.description || '') : String(p.short_description || p.description || '').replace(/\[\[\/?b\]\]/g, '')),
@@ -2448,11 +2449,11 @@ try {
   
   
   const PH_ATTR = ' style="' + window.TEVES_PH_STYLE + '"';
-  function tvDiscLabel(price, originalPrice) {
+  function tvDiscLabel(price, originalPrice, mode) {
     if (price == null || price === '' || originalPrice == null || originalPrice === '') return '';
     const now = Number(price), was = Number(originalPrice);
     if (!isFinite(now) || !isFinite(was) || !(was > now)) return '';
-    if (window.TEVES_DISCOUNT_MODE === 'percent') {
+    if (String(mode == null ? '' : mode).trim().toLowerCase() === 'percent') {
       const pctOff = Math.round(((was - now) / was) * 100);
       return pctOff > 0 ? 'خصم ' + pctOff + '%' : '';
     }
@@ -2465,7 +2466,7 @@ try {
     const noPrice = p.price == null || p.price === '';
     const hasDisc = !noPrice && p.originalPrice != null && p.originalPrice > p.price;
     const pct = hasDisc ? Math.round(((p.originalPrice - p.price) / p.originalPrice) * 100) : 0;
-    const discTxt = tvDiscLabel(p.price, p.originalPrice);
+    const discTxt = tvDiscLabel(p.price, p.originalPrice, p.discountDisplay);
     const catAttr = (Array.isArray(p.categoryKeys) && p.categoryKeys.length ? p.categoryKeys : [p.categoryKey]).join(' ');
     const priceTxt = noPrice ? '\u0627\u0644\u0633\u0639\u0631 \u064a\u064f\u0636\u0627\u0641 \u0644\u0627\u062d\u0642\u064b\u0627' : fmtNum(p.price) + ' \u062c\u0646\u064a\u0647';
     const oldTxt = hasDisc ? fmtNum(p.originalPrice) + ' \u062c\u0646\u064a\u0647' : '';
@@ -3290,6 +3291,14 @@ try {
 
   
   
+  (function () {
+    if (document.getElementById('gal-row-css')) return;
+    var st = document.createElement('style'); st.id = 'gal-row-css';
+    st.textContent = '.gal-live:after{display:none!important}' +
+      '.gal-live .gal-track,.gal-live .gal-slide,.gal-live .gal-slide img{border-radius:0!important}';
+    document.head.appendChild(st);
+  })();
+
   function makePager(host, imgs, opts) {
     opts = opts || {};
     const n = imgs.length;
@@ -3299,14 +3308,20 @@ try {
       const slide = document.createElement('div'); slide.className = 'gal-slide';
       const im = document.createElement('img'); im.src = src; im.alt = opts.alt || ''; im.draggable = false; im.decoding = 'async';
       im.addEventListener('error', function () { if (!im._tvPh && window.TEVES_PH) { im._tvPh = 1; im.src = window.TEVES_PH; } });
+      if (im.decode) { try { im.decode().then(function () {}, function () {}); } catch (e) {} }
       slide.appendChild(im); track.appendChild(slide);
     });
+    track.style.position = 'absolute';
+    track.style.left = '0';
+    track.style.top = '0';
+    track.style.width = (n * 100) + '%';
+    Array.prototype.forEach.call(track.children, function (sl) { sl.style.flex = '0 0 ' + (100 / n) + '%'; });
     host.appendChild(track);
     let pos = 0;
     let pid = null, downX = 0, downY = 0, startPos = 0, decided = false, horiz = false, moved = false, vel = 0, lastX = 0, lastT = 0;
     const SLOP = 8;
 
-    function stepPx() { return track.clientWidth || host.clientWidth || 1; }
+    function stepPx() { return (track.clientWidth || (host.clientWidth * n)) / n || 1; }
     function apply(animate) {
       track.style.transition = animate ? 'transform .22s cubic-bezier(.22,.61,.36,1)' : 'none';
       track.style.transform = 'translate3d(' + (-pos * stepPx()) + 'px,0,0)';
@@ -3383,6 +3398,7 @@ try {
     holder.style.backgroundSize = 'contain';
     holder.style.backgroundRepeat = 'no-repeat';
     holder.style.backgroundPosition = 'center';
+    holder.classList.add('gal-live');
     
     if (product.price != null && product.originalPrice != null && product.originalPrice > product.price) {
       const b = document.createElement('span'); b.className = 'gal-disc';
@@ -4443,7 +4459,7 @@ setTimeout(function(){ go(false); }, 500);
     var noPrice = p.price == null || p.price === '';
     var hasDisc = !noPrice && p.originalPrice != null && Number(p.originalPrice) > Number(p.price);
     var pct = hasDisc ? Math.round(((Number(p.originalPrice) - Number(p.price)) / Number(p.originalPrice)) * 100) : 0;
-    var discTxt = tvDiscLabel(p.price, p.originalPrice);
+    var discTxt = tvDiscLabel(p.price, p.originalPrice, p.discountDisplay);
     return '<article class="app-card tv-rel-card" data-slug="' + esc(id) + '" onclick="openProduct(\'' + esc(id) + '\')">' +
       '<div class="product-img ' + esc(p.image || 'p1') + '"' + (p.imageUrl ? ' style="background-image:url(\'' + esc(p.imageUrl) + '\')"' : ' style="' + window.TEVES_PH_STYLE + '"') + '>' +
       (discTxt ? '<span class="app-disc">' + esc(discTxt) + '</span>' : '') + '</div>' +
