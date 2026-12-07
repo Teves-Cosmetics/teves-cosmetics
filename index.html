@@ -2313,6 +2313,9 @@ try {
       discountDisplay: (function () {
         const raw = String(p.discount_display == null ? '' : p.discount_display).trim().toLowerCase();
         if (raw === 'percent' || raw === 'amount') return raw;
+        const mapModes = window.TEVES_PRODUCT_DISCOUNT_MODES || {};
+        const fromMap = String(mapModes[p.slug] || mapModes[p.id] || '').trim().toLowerCase();
+        if (fromMap === 'percent' || fromMap === 'amount') return fromMap;
         return window.TEVES_DISCOUNT_MODE === 'percent' ? 'percent' : 'amount';
       })(),
       image: p.image_class || 'p1',
@@ -2544,6 +2547,13 @@ try {
     const s = {};
     (rows || []).forEach((r) => { if (r && r.key) s[r.key] = r.value; });
     window.TEVES_DISCOUNT_MODE = String(s.discount_display == null ? '' : s.discount_display).trim().toLowerCase() === 'percent' ? 'percent' : 'amount';
+    window.TEVES_PRODUCT_DISCOUNT_MODES = {};
+    if (typeof s.product_discount_modes === 'string' && s.product_discount_modes.trim()) {
+      try {
+        const pm = JSON.parse(s.product_discount_modes);
+        if (pm && typeof pm === 'object') window.TEVES_PRODUCT_DISCOUNT_MODES = pm;
+      } catch (ePm) {}
+    }
     const digits = (v) => String(v || '').replace(/[^\d]/g, '');
     const wa = digits(s.whatsapp_number || s.whatsapp);
     const insta = digits(s.instapay_number || s.instapay);
