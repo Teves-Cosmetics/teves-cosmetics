@@ -2725,6 +2725,7 @@ window.TEVES_DEMO = (function () {
   let categories = [];
   let products = [];
   let reviews = [];
+  let productDiscountModes = {};
   let selectedProductIds = new Set();
   let draggedProductId = null;
   let viewMode = localStorage.getItem(VIEW_MODE_KEY) || 'grid';
@@ -3091,19 +3092,33 @@ window.TEVES_DEMO = (function () {
   
   
   async function loadData() {
-    const [cats, prods, revs] = await Promise.all([
+    const [cats, prods, revs, discRows] = await Promise.all([
       dbSelect('categories', 'select=*&order=sort_order.asc,created_at.asc'),
       dbSelect('products', 'select=*&order=sort_order.asc,created_at.asc'),
-      dbSelect('product_reviews', 'select=*&order=sort_order.asc,created_at.asc')
+      dbSelect('product_reviews', 'select=*&order=sort_order.asc,created_at.asc'),
+      dbSelect('site_settings', 'select=key,value&key=eq.product_discount_modes').catch(() => [])
     ]);
+    productDiscountModes = {};
+    try {
+      const dr = (discRows || [])[0];
+      if (dr && dr.value) {
+        const parsed = JSON.parse(dr.value);
+        if (parsed && typeof parsed === 'object') productDiscountModes = parsed;
+      }
+    } catch (e) {}
     categories = cats || [];
     reviews = revs || [];
-    products = (prods || []).map((p) => ({
-      ...p,
-      rawFull: p.description || '',
-      description: p.short_description != null && p.short_description !== '' ? p.short_description : (p.description || ''),
-      active: p.active !== false
-    }));
+    products = (prods || []).map((p) => {
+      const savedMode = productDiscountModes[p.slug] || productDiscountModes[p.id] || '';
+      const rawMode = String(p.discount_display != null && p.discount_display !== '' ? p.discount_display : savedMode).trim().toLowerCase();
+      return {
+        ...p,
+        discount_display: (rawMode === 'percent' || rawMode === 'amount') ? rawMode : p.discount_display,
+        rawFull: p.description || '',
+        description: p.short_description != null && p.short_description !== '' ? p.short_description : (p.description || ''),
+        active: p.active !== false
+      };
+    });
     attachReviews();
     syncCategorySelects();
     renderProducts();
@@ -3157,6 +3172,18 @@ window.TEVES_DEMO = (function () {
     if (!isFinite(now) || !isFinite(was) || !(was > now)) return '';
     if (String(mode || '').toLowerCase() === 'percent') return 'خصم ' + Math.round(((was - now) / was) * 100) + '%';
     return 'وفري ' + Math.round(was - now) + ' جنيه';
+  }
+  function hasDiscCol(existing) {
+    return (window.tvDash && window.tvDash.supportedDiscount && window.tvDash.supportedDiscount()) ||
+      Boolean(existing && 'discount_display' in existing) ||
+      Boolean(products[0] && 'discount_display' in products[0]);
+  }
+  async function saveDiscountModesMap() {
+    await request('/rest/v1/site_settings?on_conflict=key', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=representation' },
+      body: JSON.stringify([{ key: 'product_discount_modes', value: JSON.stringify(productDiscountModes) }])
+    });
   }
 
   function syncCategorySelects() {
@@ -3566,10 +3593,17 @@ window.TEVES_DEMO = (function () {
       const base = hasDiscount(p) ? Number(p.original_price) : Number(p.price);
       const next = mode === 'percent' ? Math.round(base * (1 - val / 100)) : Math.round(base - val);
       if (!(next >= 1) || next >= base) { tooBig++; return; }
-      updates.push({ id: p.id, original_price: base, price: next });
+      updates.push({ id: p.id, slug: p.slug, original_price: base, price: next });
     });
     if (!updates.length) { showToast(mode === 'amount' ? 'المبلغ أكبر من سعر المنتجات المحددة' : 'مفيش منتجات تتطبق عليها'); return; }
-    await Promise.all(updates.map((u) => dbPatch('products', `id=eq.${encodeURIComponent(u.id)}`, { original_price: u.original_price, price: u.price })));
+    const colOk = hasDiscCol();
+    await Promise.all(updates.map((u) => {
+      const body = { original_price: u.original_price, price: u.price };
+      if (colOk) body.discount_display = mode;
+      productDiscountModes[u.slug || u.id] = mode;
+      return dbPatch('products', `id=eq.${encodeURIComponent(u.id)}`, body);
+    }));
+    await saveDiscountModesMap();
     pctInput.value = '';
     showToast((mode === 'percent' ? `تم تطبيق خصم ${val}% على ${updates.length} منتج` : `تم تطبيق خصم ${val} جنيه على ${updates.length} منتج`) + (skipped ? ` وتخطي ${skipped} بدون سعر` : '') + (tooBig ? ` وتخطي ${tooBig} المبلغ أكبر من سعره` : ''));
     selectedProductIds.clear();
@@ -4274,8 +4308,9 @@ window.TEVES_DEMO = (function () {
         usage: $('productUsage').value.trim(),
         notes: $('productNotes').value.trim()
       };
-      if (window.tvDash && window.tvDash.supportedDiscount && window.tvDash.supportedDiscount()) {
-        payload.discount_display = ($('productDiscountMode').value === 'percent' ? 'percent' : 'amount');
+      const chosenDiscMode = ($('productDiscountMode').value === 'percent' ? 'percent' : 'amount');
+      if (hasDiscCol(existing)) {
+        payload.discount_display = chosenDiscMode;
       }
       if (window.tvDash && window.tvDash.supported()) {
         payload.related_mode = window.tvDash.mode();
@@ -4307,15 +4342,18 @@ window.TEVES_DEMO = (function () {
       const oldImagesToDelete = existing ? [existing.image_url].concat(Array.isArray(existing.images) ? existing.images : []).filter((u) => u && !keep.has(u)) : [];
 
       let savedId = id;
+      let savedSlug = existing ? existing.slug : '';
       if (existing) {
-        
         await dbPatch('products', `id=eq.${encodeURIComponent(id)}`, payload);
       } else {
         payload.slug = makeSlug(v.name, new Set(products.map((p) => p.slug)));
+        savedSlug = payload.slug;
         payload.sort_order = products.reduce((m, p) => Math.max(m, Number(p.sort_order) || 0), 0) + 1;
         const rows = await dbInsert('products', [payload]);
         savedId = rows && rows[0] && rows[0].id;
       }
+      productDiscountModes[savedSlug || savedId] = chosenDiscMode;
+      await saveDiscountModesMap();
 
       
       const check = await dbSelect('products', `select=*&id=eq.${encodeURIComponent(savedId)}`);
