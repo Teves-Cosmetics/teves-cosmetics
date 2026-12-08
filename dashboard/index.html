@@ -4973,7 +4973,8 @@ window.TEVES_DEMO = (function () {
     let u = '/rest/v1/orders?select=*&order=created_at.desc&limit=' + PAGE + '&offset=' + offset;
     const since = rangeSince();
     if (since) u += '&created_at=gte.' + encodeURIComponent(since);
-    if (statusF !== 'all') u += '&status=eq.' + statusF;
+    if (statusF === 'all') u += '&status=neq.cancelled';
+    else u += '&status=eq.' + statusF;
     const code = q.trim().toUpperCase();
     if (code) u += '&code=ilike.*' + encodeURIComponent(code) + '*';
     return u;
@@ -6967,11 +6968,11 @@ window.TEVES_DEMO = (function () {
   const stStyle = document.createElement('style');
   stStyle.textContent =
     '#statsView{padding:0}' +
-    '.st-wrap{display:grid;gap:14px;max-width:100%;font-variant-numeric:tabular-nums}' +
+    '.st-wrap{display:grid;gap:14px;width:100%;min-width:0;max-width:100%;font-variant-numeric:tabular-nums}' +
     '.st-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:2px 0 0}' +
     '.st-head h3{margin:0;font-size:21px;font-weight:800;color:var(--wine);letter-spacing:-.2px}' +
     '.st-head p{margin:6px 0 0;font-size:12.5px;color:var(--muted)}' +
-    '.st-range{display:flex;gap:2px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px;box-shadow:0 1px 2px rgba(94,0,45,.04)}' +
+    '.st-range{display:flex;flex-wrap:wrap;gap:2px;max-width:100%;background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px;box-shadow:0 1px 2px rgba(94,0,45,.04)}' +
     '.st-rb{border:0;background:transparent;color:#7d5f6d;font-family:inherit;font-size:12px;font-weight:700;padding:7px 12px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:background .18s,color .18s}' +
     '.st-rb:hover{color:var(--wine)}' +
     '.st-rb.on{background:var(--wine);color:#fff;box-shadow:0 4px 12px rgba(94,0,45,.18)}' +
@@ -6988,7 +6989,7 @@ window.TEVES_DEMO = (function () {
     '.st-cl{font-size:10.5px;color:#8a7a70;font-weight:700}' +
     '.st-cv{font-size:23px;font-weight:800;color:var(--bean,#3b2418);line-height:1.2}' +
     '.st-cv small{font-size:10px;font-weight:700;color:#a1928a;margin-inline-start:3px}' +
-    '.st-card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 6px 18px rgba(94,0,45,.045)}' +
+    '.st-card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px;min-width:0;max-width:100%;overflow:hidden;box-shadow:0 6px 18px rgba(94,0,45,.045)}' +
     '.st-ct{display:flex;align-items:center;gap:7px;margin:0 0 12px;font-size:13.5px;font-weight:800;color:var(--wine)}' +
     '.st-ct .st-ci{width:14px;height:14px;color:#b89a68}' +
     '.st-ct span{margin-inline-start:auto;font-size:11px;font-weight:600;color:#9c8f88}' +
@@ -6997,8 +6998,8 @@ window.TEVES_DEMO = (function () {
     '.st-single span{font-size:11.5px;color:#9c8f88}' +
     '.st-bar{display:flex;height:12px;border-radius:999px;overflow:hidden;background:#f1eae4;margin:0 0 14px}' +
     '.st-bar i{display:block;height:100%}' +
-    '.st-legend{display:flex;align-items:flex-start;gap:0}' +
-    '.st-lg{display:grid;justify-items:center;gap:1px;min-width:0;flex:0 0 auto;text-align:center}' +
+    '.st-legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:8px;width:100%}' +
+    '.st-lg{display:grid;justify-items:center;gap:1px;min-width:0;text-align:center}' +
     '.st-lg span{display:flex;align-items:center;justify-content:center;gap:4px;font-size:11.5px;color:var(--d,#b89a68);font-weight:800;white-space:nowrap}' +
     '.st-lg span:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--d,#b89a68);flex:none}' +
     '.st-lg b{display:block;font-size:15px;font-weight:800;color:var(--bean,#3b2418);line-height:1.25}' +
@@ -7247,7 +7248,7 @@ window.TEVES_DEMO = (function () {
     const to = new Date(base.getTime() + (hourly ? 3600000 : 86400000) + 26 * 3600000).toISOString();
     const url = '/rest/v1/orders?select=id,code,created_at,customer_name,total,status' +
       '&created_at=gte.' + encodeURIComponent(from) + '&created_at=lt.' + encodeURIComponent(to) +
-      '&order=created_at.asc';
+      '&status=neq.cancelled&order=created_at.asc';
     let rows = null;
     try {
       const res = await A().request(url);
@@ -7278,7 +7279,7 @@ window.TEVES_DEMO = (function () {
     const daily = Array.isArray(d.daily) ? d.daily : [];
     const tops = Array.isArray(d.top_products) ? d.top_products : [];
     const cps = Array.isArray(d.top_coupons) ? d.top_coupons : [];
-    const totalOrders = Number(d.orders) || 0;
+    const totalOrders = (Number(d.orders) || 0) + (Number(d.cancelled) || 0);
     const cancelled = Number(d.cancelled) || 0;
     const completed = Number(d.completed) || 0;
     const fresh = Number(d.new_orders) || 0;
@@ -7288,20 +7289,11 @@ window.TEVES_DEMO = (function () {
       [[24, 'آخر 24 ساعة'], [7, '7 يوم'], [30, '30 يوم'], [90, '90 يوم']].map((r) => '<button type="button" class="st-rb' + (days === r[0] ? ' on' : '') + '" data-d="' + r[0] + '">' + r[1] + '</button>').join('') +
       '</div></div>';
 
-    const prevPhrase = days === 24 ? 'الـ24 ساعة اللي قبلها' : (days === 7 ? 'السبع أيام اللي قبلها' : 'الـ' + days + ' يوم اللي قبلها');
-    html += '<p class="st-cmp">المقارنة مع ' + prevPhrase + '، بنفس طول الفترة المختارة.</p>';
-
     if (!totalOrders) {
       html += '<div class="st-card"><div class="st-empty"><b>مفيش طلبات في الفترة دي</b>جرّب فترة أطول من فوق.</div></div></div>';
       view.innerHTML = html;
       return;
     }
-
-    html += '<div class="st-hero"><div class="st-sub">' +
-      '<div class="st-cell"><span class="st-ci">' + ICON.bag + '</span><span class="st-cl">عدد الطلبات</span><span class="st-cv">' + esc(fmt(totalOrders)) + '</span>' + delta(totalOrders, d.prev_orders) + '</div>' +
-      '<div class="st-cell"><span class="st-ci">' + ICON.box + '</span><span class="st-cl">قطع اتباعت</span><span class="st-cv">' + esc(fmt(d.items_sold)) + '</span></div>' +
-      '<div class="st-cell"><span class="st-ci">' + ICON.users + '</span><span class="st-cl">عملاء اشتروا</span><span class="st-cv">' + esc(fmt(d.customers)) + '</span></div>' +
-      '</div></div>';
 
     html += lineChart(daily, 'orders', (days === 24 ? 'الطلبات كل ساعة' : 'الطلبات كل يوم'), (days === 24 ? 'عدد الأوردرات اللي اتعملت كل ساعة' : 'عدد الأوردرات اللي اتعملت كل يوم'), 'طلب');
 
@@ -7311,7 +7303,7 @@ window.TEVES_DEMO = (function () {
       '<div class="st-bar"><i style="width:' + pc + '%;background:#2e7d5b"></i><i style="width:' + pn + '%;background:#b89a68"></i><i style="width:' + px + '%;background:#b3261e"></i></div>' +
       '<div class="st-legend">' +
       [['مكتمل', completed, pc, '#2e7d5b'], ['جديد', fresh, pn, '#b89a68'], ['ملغي', cancelled, px, '#b3261e']].map((r) =>
-        '<div class="st-lg" style="width:' + (r[2] > 0 ? r[2] : 14) + '%;--d:' + r[3] + '"><span>' + r[0] + '</span><b>' + esc(fmt(r[1])) + '<em>' + r[2] + '%</em></b></div>').join('') +
+        '<div class="st-lg" style="--d:' + r[3] + '"><span>' + r[0] + '</span><b>' + esc(fmt(r[1])) + '<em>' + r[2] + '%</em></b></div>').join('') +
       '</div>' +
       '</div>';
 
