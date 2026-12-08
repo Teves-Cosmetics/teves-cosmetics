@@ -1411,7 +1411,8 @@ img.tv-img.tv-img-on{opacity:1}
 .cart-item-controls::before{content:"الكمية";position:static;order:9;margin-left:4px;font-size:13px;font-weight:800;color:#8a6a3a;direction:rtl;letter-spacing:.02em}
 
 </style>
-<script>try{if("scrollRestoration" in history)history.scrollRestoration="manual";}catch(e){}</script>
+<style id="tv-boot-sub-css">html.tv-boot-sub main > *{display:none!important}html.tv-boot-sub main > #productPage{display:block!important;min-height:80vh}html.tv-boot-pol main > *{display:none!important}html.tv-boot-pol main > #policyPage{display:block!important;min-height:80vh}html.tv-boot-sub,html.tv-boot-pol{background:var(--cream,#faf6f2)}html.tv-boot-sub footer{margin-top:0!important}</style>
+<script>try{if("scrollRestoration" in history)history.scrollRestoration="manual";var _h=location.hash||"";if(/^#product\/[^/]+/.test(_h))document.documentElement.classList.add("tv-boot-sub");else if(/^#policy\/[a-z-]+$/.test(_h))document.documentElement.classList.add("tv-boot-pol");}catch(e){}</script>
 
 <style id="tv-disc-anim">
 @keyframes tvDiscPulse{
@@ -4370,6 +4371,7 @@ document.querySelectorAll('a.hero-cta[href="#bestSellers"]').forEach(function(a)
     });
     if (id) document.body.classList.add('tv-sub');
     else document.body.classList.remove('tv-sub');
+    document.documentElement.classList.remove('tv-boot-sub', 'tv-boot-pol');
   }
 
   function stopCountdown() {
