@@ -1766,9 +1766,12 @@ body.tv-sub main {
 
 /* ===== review card, after removing the badge and the customer avatar ===== */
 .reviews .fc .reviews-grid > .review-card.wa-review-card{display:flex;flex-direction:column;height:auto;align-self:stretch}
-.wa-review-card .wa-rv-top{justify-content:flex-end;margin-bottom:8px}
-.wa-review-card .wa-rv-author{gap:0;margin-bottom:10px}
-.wa-review-card .wa-rv-text{margin-bottom:0}
+.reviews .fc .reviews-grid > .review-card.wa-review-card{display:grid!important;grid-template-columns:1fr auto;grid-template-areas:"name stars" "role role" "text text";align-content:start;align-items:start;height:auto;align-self:stretch;row-gap:0}
+.wa-review-card .wa-rv-top{grid-area:stars;justify-content:flex-end;margin:2px 0 0;align-self:start}
+.wa-review-card .wa-rv-author,.wa-review-card .wa-rv-meta{display:contents}
+.wa-review-card .wa-rv-name{grid-area:name;font-size:18.5px!important;font-weight:800;line-height:1.35;margin:0;color:#5E0A2E}
+.wa-review-card .wa-rv-role{grid-area:role;margin:12px 0 0;font-size:12.5px;line-height:1.5;color:#8a6a78}
+.wa-review-card .wa-rv-text{grid-area:text;margin:14px 0 0}
 
 .tv-new-carousel{width:100vw;margin-inline:calc(50% - 50vw)}
 /* review cards: edge to edge */
