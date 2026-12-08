@@ -6498,7 +6498,7 @@ window.TEVES_DEMO = (function () {
   }
   function previewHTML(d) {
     const c = coupons.find((x) => x.code === d.coupon);
-    return '<div class="wp-card">' + (d.title.trim() ? '<h4 class="wp-title">' + esc(fill(d.title, c)) + '</h4>' : '') +
+    return '<div class="wp-card' + (d.body.trim() ? '' : ' no-body') + '">' + (d.title.trim() ? '<h4 class="wp-title">' + esc(fill(d.title, c)) + '</h4>' : '') +
       (d.body.trim() ? '<p class="wp-body">' + esc(fill(d.body, c)) + '</p>' : '') +
       (d.coupon ? '<div class="wp-scratch">خربش واحصل على كوبون خصم</div>' : '') +
       '</div>';
@@ -6555,7 +6555,7 @@ window.TEVES_DEMO = (function () {
   async function save() {
     if (busy) return;
     const d = readForm();
-    if (d.enabled && !d.body.trim() && !d.coupon) { note = '!اكتب نص الرسالة أو اختار كوبون'; return render(); }
+    if (d.enabled && !d.body.trim() && !d.title.trim() && !d.coupon) { note = '!اكتب عنوان الرسالة أو نصها، أو اختار كوبون'; return render(); }
     let minutes = null;
     const n = digits(d.num).trim();
     if (n !== '') {
@@ -9270,7 +9270,7 @@ window.TEVES_DEMO = (function () {
 
   async function load() {
     if (loading || !A()) return;
-    loading = true; failed = false; note = ''; noteFor = ''; render();
+    loading = true; loadingSince = Date.now(); failed = false; note = ''; noteFor = ''; render();
     try {
       var res = await A().request('/rest/v1/site_settings?select=key,value&key=in.(' + KEY + ',' + KEY2 + ')');
       var rows = await res.json();
@@ -9282,7 +9282,7 @@ window.TEVES_DEMO = (function () {
     } catch (e) {
       failed = true; note = '!تعذر تحميل الحالة: ' + e.message; noteFor = 'best';
     }
-    loading = false; render();
+    loading = false; loadingSince = 0; render();
   }
 
   async function save(next, which) {
@@ -9376,12 +9376,31 @@ window.TEVES_DEMO = (function () {
     el.addEventListener('change', onChange);
   });
 
-  document.addEventListener('teves:view', function (e) {
-    if (e.detail === 'home' || e.detail === 'new') {
-      if (!loaded && !loading) load(); else render();
+  /* ==== إصلاح: الصفحة تفضل فاضية بعد الريفريش (استرجاع آخر صفحة قبل ما الداتا توصل) ==== */
+  function isVisible(which) {
+    var el = document.getElementById(which === 'new' ? 'newView' : 'homeView');
+    return !!(el && !el.hidden);
+  }
+  var loadingSince = 0;
+  function boot() {
+    var showHome = isVisible('home'), showNew = isVisible('new');
+    if (!showHome && !showNew) return;
+    if (loading && loadingSince && Date.now() - loadingSince > 8000) { loading = false; }
+    if (!A()) { setTimeout(boot, 150); return; }
+    if (!loaded) {
+      if (!loading) load();
+      return;
     }
+    var hv = document.getElementById('homeView'), nv = document.getElementById('newView');
+    var empty = (showHome && hv && !hv.innerHTML.replace(/\s/g, '')) || (showNew && nv && !nv.innerHTML.replace(/\s/g, ''));
+    if (empty) render();
+  }
+  document.addEventListener('teves:view', function (e) {
+    if (e.detail === 'home' || e.detail === 'new') boot();
   });
-  document.addEventListener('teves:dashboard', function () { if (loaded) render(); });
+  document.addEventListener('teves:dashboard', function () { boot(); });
+  setTimeout(boot, 0); setTimeout(boot, 300); setTimeout(boot, 900); setTimeout(boot, 1800);
+  setInterval(boot, 800);
   setInterval(function () {
     if (!loaded) return;
     var hv = document.getElementById('homeView'), nv = document.getElementById('newView');
@@ -9391,5 +9410,6 @@ window.TEVES_DEMO = (function () {
 </script>
 <style id="tv-bestnum-css">.best-num{position:absolute;top:12px;inset-inline-start:12px;min-width:27px;height:27px;padding:0 7px;border-radius:999px;background:linear-gradient(135deg,#c9a227 0%,#e4c87e 48%,#c9a227 100%);color:#3b2408;font-weight:800;font-size:13.5px;line-height:27px;text-align:center;z-index:2;box-shadow:0 2px 8px rgba(120,86,20,.4),inset 0 1px 0 rgba(255,255,255,.55);font-family:Cairo,system-ui,sans-serif;letter-spacing:0}</style>
 <style id="tv-bestconfirm-css">#bestConfirm,#newConfirm{position:fixed;inset:0;z-index:9999;background:rgba(44,8,1,.45);display:flex;align-items:center;justify-content:center;padding:18px}#bestConfirm,#newConfirm .bc-box{width:100%;max-width:330px;background:#fffdf9;border-radius:18px;padding:18px 16px 14px;box-shadow:0 18px 50px rgba(44,8,1,.28);text-align:center;direction:rtl}#bestConfirm,#newConfirm h4{margin:0 0 8px;font-size:15.5px;color:#5e002d;font-weight:800;line-height:1.5}#bestConfirm,#newConfirm .bc-name{margin:0 0 6px;font-size:13.5px;font-weight:700;color:#5e002d}#bestConfirm,#newConfirm .bc-note{margin:0 0 14px;font-size:11.5px;color:#8a6b78;line-height:1.6}#bestConfirm,#newConfirm .bc-actions{display:flex;gap:10px;justify-content:center}#bestConfirm,#newConfirm .bc-actions .ord-btn{min-width:96px}</style>
+<style id="tv-wl-nobody">.wp-card.no-body .wp-title:after{display:none}.wp-card.no-body .wp-title{margin-bottom:0}</style>
 </body>
 </html>
