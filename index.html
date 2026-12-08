@@ -2522,9 +2522,36 @@ try {
     };
   }
   function tvEsc(v) { return String(v == null ? '' : v).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+  function syncPolicyButtons() {
+    var box = document.getElementById('ppPolicies');
+    if (!box || !box.offsetWidth) return;
+    box.querySelectorAll('.tv-pp-pol').forEach(function (card) {
+      var p = card.querySelector('p');
+      var btn = card.querySelector('.tv-pp-more-btn');
+      if (!p || !btn) return;
+      if (card.classList.contains('is-open')) { btn.hidden = false; return; }
+      btn.hidden = !(p.scrollHeight > p.clientHeight + 2);
+    });
+  }
   function renderPolicies(s) {
     var box = document.getElementById('ppPolicies');
     if (!box) return;
+    if (!box._bound) {
+      box._bound = true;
+      box.addEventListener('click', function (e) {
+        var btn = e.target.closest && e.target.closest('.tv-pp-more-btn');
+        if (!btn) return;
+        var card = btn.closest('.tv-pp-pol');
+        if (!card) return;
+        var open = card.classList.toggle('is-open');
+        btn.textContent = open ? 'عرض أقل' : 'عرض المزيد';
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+      if (window.ResizeObserver && !box._ro) {
+        box._ro = new ResizeObserver(syncPolicyButtons);
+        box._ro.observe(box);
+      }
+    }
     var list = [];
     var raw = s && s.site_policies != null ? String(s.site_policies) : '';
     if (raw.trim()) { try { var arr = JSON.parse(raw); if (Array.isArray(arr)) list = arr; } catch (e) {} }
@@ -2537,10 +2564,11 @@ try {
       var t = it && it.t != null ? String(it.t).trim() : '';
       var b = it && it.b != null ? String(it.b).replace(/\r\n/g, '\n').trim() : '';
       if (!b) return;
-      html += '<div class="tv-pp-pol"><h3>' + tvEsc(t) + '</h3><p>' + tvEsc(b) + '</p></div>';
+      html += '<div class="tv-pp-pol"><h3>' + tvEsc(t) + '</h3><p>' + tvEsc(b) + '</p><button type="button" class="tv-pp-more-btn" aria-expanded="false" hidden>عرض المزيد</button></div>';
     });
     box.innerHTML = html;
     box.hidden = !html;
+    if (html) requestAnimationFrame(syncPolicyButtons);
   }
 
   function applySettings(rows) {
@@ -5149,11 +5177,13 @@ body.tv-sub .reveal,body.tv-sub footer *{opacity:1!important;transform:none!impo
 })();
 </script>
 <style id="tv-v53">
-.tv-pp-policies{margin:40px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-@media(min-width:900px){.tv-pp-policies{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tv-pp-policies{margin:40px 0 0;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 .tv-pp-pol{background:#fffdf9;border:1px solid rgba(184,154,104,.28);border-radius:18px;padding:18px 16px}
 .tv-pp-pol h3{font-size:15px;color:var(--bean,#5e002d);margin:0 0 8px}
-.tv-pp-pol p{font-size:13.5px;line-height:1.9;color:#4b3b3b;margin:0;white-space:pre-line}
+.tv-pp-pol p{font-size:13.5px;line-height:1.9;color:#4b3b3b;margin:0;white-space:pre-line;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:8;overflow:hidden}
+.tv-pp-pol.is-open p{display:block;-webkit-line-clamp:unset;overflow:visible}
+.tv-pp-more-btn{margin-top:10px;padding:6px 14px;border-radius:999px;border:1px solid rgba(94,0,45,.22);background:transparent;color:var(--bean,#5e002d);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.tv-pp-more-btn[hidden]{display:none}
 #reviews.section{padding-top:0}
 </style>
 </body>
