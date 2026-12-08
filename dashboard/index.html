@@ -5,8 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex, nofollow">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; base-uri 'self'; object-src 'none'; frame-src 'none'; connect-src 'self' https://*.supabase.co; form-action 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co; media-src 'none'; worker-src 'self';">
-  <title>Teves | لوحة التحكم الاحترافية</title>
+<title>Teves | لوحة التحكم الاحترافية</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%23ffffff'%20stroke='%23E8DCCB'%20stroke-width='2'/%3E%3Ctext%20x='32'%20y='45'%20font-family='Georgia%2Cserif'%20font-size='38'%20font-weight='700'%20fill='%235E002D'%20text-anchor='middle'%3ET%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -5571,71 +5570,140 @@ window.TEVES_DEMO = (function () {
   const A = () => window.TevesAdmin;
   const view = document.getElementById('siteRevView');
   if (!view) return;
-  const KEY = 'site_reviews', MAX = 40, LIMIT = 400 * 1024;
-  let list = [], pending = [], loaded = false, loading = false, failed = false, busy = false, note = '';
+  const KEY = 'site_reviews', MAX = 40;
+  let list = [], loaded = false, loading = false, failed = false, busy = false, note = '', editIdx = -1;
+  let form = { name: '', role: 'إحدى عميلاتنا', badge: 'رأي موثق عبر واتساب', stars: 5, text: '', time: '' };
   const esc = (v) => A().esc(v);
 
   const style = document.createElement('style');
-  style.textContent = '.sr-wrap{display:grid;gap:18px}' +
+  style.textContent =
+    '.sr-wrap{display:grid;gap:18px}' +
     '.sr-head h3{margin:0 0 4px;font-size:18px;color:var(--wine)}.sr-head p{margin:0;color:var(--muted);font-size:13px}' +
-    '.sr-zone{border:2px dashed var(--line);border-radius:var(--radius-md);background:var(--paper);padding:22px;text-align:center;cursor:pointer;display:grid;gap:4px;justify-items:center}' +
-    '.sr-zone.drag{border-color:var(--wine)}.sr-zone.busy{opacity:.55;pointer-events:none}' +
-    '.sr-zone b{color:var(--wine);font-size:14px}.sr-zone span{color:var(--muted);font-size:12px}' +
-    '.sr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}' +
-    '.sr-card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius-md);overflow:hidden;box-shadow:var(--shadow-sm);display:grid}' +
-    '.sr-img{position:relative;background:#fff}.sr-img img{width:100%;height:auto;object-fit:contain;display:block}' +
-    '.sr-num{position:absolute;top:8px;inset-inline-start:8px;background:var(--wine);color:#fff;border-radius:999px;min-width:24px;height:24px;display:grid;place-items:center;font-size:12px;font-weight:700;padding:0 6px}' +
-    '.sr-acts{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px}' +
-    '.sr-btn{border:1px solid var(--line);background:#fff;color:var(--wine);border-radius:var(--radius-sm);font:inherit;font-size:12px;font-weight:700;padding:6px 8px;cursor:pointer;min-width:0;width:100%}' +
-    '.sr-btn:disabled{opacity:.4;cursor:default}.sr-btn.del{color:var(--danger);flex:0 0 auto}' +
-    '.sr-msg{font-size:13px;min-height:18px;color:var(--success)}.sr-msg.err{color:var(--danger)}' +
-    '.sr-pend{display:grid;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);padding:12px}' +    '.sr-pend-strip{display:flex;gap:10px;flex-wrap:wrap}' +    '.sr-pend-item{position:relative;width:86px;height:114px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}' +    '.sr-pend-item img{width:100%;height:100%;object-fit:cover;display:block}' +    '.sr-pend-ed{position:absolute;top:4px;inset-inline-start:4px;background:rgba(94,0,45,.92);color:#fff;border:0;border-radius:50%;width:24px;height:24px;padding:0;display:grid;place-items:center;font-size:12px;line-height:1;cursor:pointer}' +    '.sr-pend-del{position:absolute;top:4px;inset-inline-end:4px;background:rgba(201,42,42,.92);color:#fff;border:0;border-radius:50%;width:24px;height:24px;padding:0;display:grid;place-items:center;font-size:13px;line-height:1;cursor:pointer}' +    '.sr-pend-acts{display:flex;gap:8px;flex-wrap:wrap}' +    '.sr-empty{color:var(--muted);text-align:center;padding:24px 0;font-size:14px}';
+    '.sr-form{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius-md);padding:16px;display:grid;gap:12px;box-shadow:var(--shadow-sm)}' +
+    '.sr-form-title{font-weight:800;font-size:14.5px;color:var(--wine);margin:0}' +
+    '.sr-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}' +
+    '.sr-f{display:grid;gap:5px;min-width:0}.sr-f label{font-size:12.5px;font-weight:700;color:var(--bean)}' +
+    '.sr-f input,.sr-f select,.sr-f textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:var(--radius-sm);padding:9px 12px;font:inherit;font-size:13.5px;background:#fff;color:var(--bean)}' +
+    '.sr-f textarea{min-height:88px;resize:vertical}' +
+    '.sr-presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}' +
+    '.sr-pre{border:1px solid rgba(184,154,104,.45);background:#fffdf9;color:var(--wine);border-radius:999px;padding:4px 10px;font:700 11.5px inherit;cursor:pointer}' +
+    '.sr-pre:hover{background:var(--gold-light)}' +
+    '.sr-form-acts{display:flex;gap:8px;flex-wrap:wrap}' +
+    '.sr-list{display:grid;gap:12px}' +
+    '.sr-tcard{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius-md);padding:14px 16px;box-shadow:var(--shadow-sm);display:grid;gap:8px}' +
+    '.sr-tcard-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}' +
+    '.sr-num-inline{background:var(--wine);color:#fff;border-radius:999px;min-width:24px;height:24px;display:inline-grid;place-items:center;font-size:12px;font-weight:700;padding:0 7px}' +
+    '.sr-badge-pill{display:inline-flex;align-items:center;gap:6px;background:#faf6f2;border:1px solid rgba(184,154,104,.35);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;color:var(--wine)}' +
+    '.sr-badge-pill i{width:15px;height:15px;border-radius:50%;background:#1b9e5a;color:#fff;display:inline-grid;place-items:center;font-style:normal;font-size:10px;font-weight:800}' +
+    '.sr-stars{color:#b89a68;font-size:15px;letter-spacing:2px}' +
+    '.sr-author{display:flex;align-items:center;gap:10px}' +
+    '.sr-avatar{width:38px;height:38px;border-radius:50%;background:#f5dde7;color:var(--wine);display:grid;place-items:center;font-weight:800;font-size:15px;flex:none}' +
+    '.sr-author strong{display:block;font-size:14px;color:var(--wine)}.sr-author span{display:block;font-size:12px;color:var(--muted)}' +
+    '.sr-text{margin:0;font-size:14px;line-height:1.8;color:var(--bean);white-space:pre-line}' +
+    '.sr-time{font-size:11.5px;color:var(--muted);direction:ltr;text-align:left}' +
+    '.sr-acts{display:flex;flex-wrap:wrap;gap:6px;padding-top:8px;border-top:1px solid var(--line)}' +
+    '.sr-btn{border:1px solid var(--line);background:#fff;color:var(--wine);border-radius:var(--radius-sm);font:inherit;font-size:12px;font-weight:700;padding:6px 12px;cursor:pointer}' +
+    '.sr-btn:disabled{opacity:.4;cursor:default}.sr-btn.del{color:var(--danger)}' +
+    '.sr-msg{font-size:13px;min-height:18px;color:var(--success);font-weight:700}.sr-msg.err{color:var(--danger)}' +
+    '.sr-empty{color:var(--muted);text-align:center;padding:24px 0;font-size:14px}' +
+    '@media(max-width:600px){.sr-two{grid-template-columns:1fr}}';
   document.head.appendChild(style);
+
+  const normalizeItem = (x) => {
+    if (!x || typeof x !== 'object') return null;
+    const text = String(x.text || '').trim();
+    if (!text) return null;
+    return {
+      name: String(x.name || x.customer_name || 'عميلة Teves').trim(),
+      role: String(x.role || 'إحدى عميلاتنا').trim(),
+      badge: String(x.badge || 'رأي موثق عبر واتساب').trim(),
+      stars: Math.max(1, Math.min(5, Number(x.stars) || 5)),
+      text: text,
+      time: String(x.time || '').trim()
+    };
+  };
 
   const parse = (v) => {
     try {
       const a = JSON.parse(v || '[]');
-      return Array.isArray(a) ? a.map((x) => (typeof x === 'string' ? x : x && x.u)).filter((u) => typeof u === 'string' && u) : [];
+      if (!Array.isArray(a)) return [];
+      return a.map(normalizeItem).filter(Boolean);
     } catch (e) { return []; }
   };
 
+  function readFormInputs() {
+    const g = (id) => view.querySelector('#' + id);
+    if (g('srName')) form.name = g('srName').value;
+    if (g('srRole')) form.role = g('srRole').value;
+    if (g('srBadge')) form.badge = g('srBadge').value;
+    if (g('srStars')) form.stars = Number(g('srStars').value) || 5;
+    if (g('srText')) form.text = g('srText').value;
+    if (g('srTime')) form.time = g('srTime').value;
+  }
+
+  function resetForm() {
+    editIdx = -1;
+    form = { name: '', role: 'إحدى عميلاتنا', badge: 'رأي موثق عبر واتساب', stars: 5, text: '', time: '' };
+  }
+
   function render() {
     if (loading && !loaded) { view.innerHTML = '<div class="sr-empty">جار التحميل...</div>'; return; }
-    if (failed && !loaded) { view.innerHTML = '<div class="sr-empty">تعذر تحميل الآراء <button type="button" class="sr-btn" id="srRetry" style="flex:none">إعادة المحاولة</button></div>'; return; }
-    view.innerHTML = '<div class="sr-wrap"><div class="sr-head"><h3>آراء العملاء في الموقع</h3><p>صور آراء العملاء اللي بتظهر في قسم "آراء عملائنا" بالموقع. الأول في القائمة هو الأول في الموقع. لو القائمة فاضية القسم بيختفي من الموقع.</p></div>' +
-      '<div class="sr-zone' + (busy ? ' busy' : '') + '" id="srZone"><input type="file" id="srInput" accept="image/*" multiple hidden><b>اضغط أو اسحب صور الآراء هنا</b><span>' + (busy ? 'جار الرفع...' : 'اختر صورة أو أكثر لتعديلها وقصها قبل الرفع') + '</span></div>' +
-      (pending.length ? '<div class="sr-pend" id="srPending"><div style="font-size:13px;font-weight:700;color:var(--wine);">صور جاهزة للرفع (' + pending.length + ') — اضغط ✎ لقص وتعديل أي صورة قبل تأكيد الرفع</div><div class="sr-pend-strip" id="srPendingStrip"></div><div class="sr-pend-acts"><button type="button" class="primary" id="srConfirmUploadBtn"' + (busy ? ' disabled' : '') + '>' + (pending.length > 1 ? 'تأكيد رفع (' + pending.length + ') صور' : 'تأكيد الرفع') + '</button><button type="button" class="secondary" id="srCancelPendingBtn"' + (busy ? ' disabled' : '') + '>إلغاء</button></div></div>' : '') +
-      '<div class="sr-msg' + (note.startsWith('!') ? ' err' : '') + '" id="srMsg" role="status">' + esc(note.replace(/^!/, '')) + '</div>' +
-      (list.length ? '<div class="sr-grid">' + list.map((u, i) => '<div class="sr-card"><div class="sr-img"><img src="' + esc(u) + '" alt="رأي عميل ' + (i + 1) + '" loading="lazy"><span class="sr-num">' + (i + 1) + '</span></div>' +
-        '<div class="sr-acts"><button type="button" class="sr-btn" data-act="edit" data-i="' + i + '"' + (busy ? ' disabled' : '') + '>قص</button><button type="button" class="sr-btn" data-act="up" data-i="' + i + '"' + (i === 0 || busy ? ' disabled' : '') + '>تقديم</button><button type="button" class="sr-btn" data-act="down" data-i="' + i + '"' + (i === list.length - 1 || busy ? ' disabled' : '') + '>تأخير</button><button type="button" class="sr-btn del" data-act="del" data-i="' + i + '"' + (busy ? ' disabled' : '') + '>حذف</button></div></div>').join('') + '</div>' : '<div class="sr-empty">لسه مفيش صور. القسم مخفي في الموقع لحد ما تضيف.</div>') + '</div>';
-    const strip = view.querySelector('#srPendingStrip');
-    if (strip) {
-      pending.forEach((f, idx) => {
-        const box = document.createElement('div');
-        box.className = 'sr-pend-item';
-        const img = document.createElement('img');
-        img.onload = () => { try { URL.revokeObjectURL(img.src); } catch (e) {} };
-        img.src = URL.createObjectURL(f);
-        img.alt = '';
-        const ed = document.createElement('button');
-        ed.type = 'button'; ed.className = 'sr-pend-ed'; ed.title = 'قص وتعديل الصورة'; ed.textContent = '✎';
-        ed.addEventListener('click', () => {
-          if (busy || !A().openImageEditor) return;
-          A().openImageEditor(f, {
-            onSave: (croppedFile) => {
-              pending[idx] = croppedFile;
-              note = 'تم تعديل الصورة، اضغط «تأكيد الرفع» للحفظ';
-              render();
-            }
-          });
-        });
-        const del = document.createElement('button');
-        del.type = 'button'; del.className = 'sr-pend-del'; del.title = 'إزالة الصورة'; del.textContent = '×';
-        del.addEventListener('click', () => { if (busy) return; pending.splice(idx, 1); render(); });
-        box.appendChild(img); box.appendChild(ed); box.appendChild(del);
-        strip.appendChild(box);
-      });
-    }
+    if (failed && !loaded) { view.innerHTML = '<div class="sr-empty">تعذر تحميل الآراء <button type="button" class="sr-btn" id="srRetry">إعادة المحاولة</button></div>'; return; }
+    const isEdit = editIdx >= 0 && editIdx < list.length;
+    view.innerHTML =
+      '<div class="sr-wrap">' +
+        '<div class="sr-head"><h3>آراء العملاء في الموقع (نصية)</h3><p>اكتب آراء العميلات، وعدّل عبارة التوثيق (مثل: رأي موثق عبر واتساب أو إنستغرام)، واسم العميلة والتقييم. لو القائمة فاضية القسم بيختفي من الموقع.</p></div>' +
+        '<div class="sr-form">' +
+          '<h4 class="sr-form-title">' + (isEdit ? 'تعديل الرأي رقم ' + (editIdx + 1) : 'إضافة رأي عميل جديد') + '</h4>' +
+          '<div class="sr-two">' +
+            '<div class="sr-f"><label for="srName">اسم العميلة *</label><input id="srName" type="text" maxlength="60" placeholder="مثال: منة أ. (عميلة Teves)" value="' + esc(form.name) + '"></div>' +
+            '<div class="sr-f"><label for="srRole">الوصف تحت الاسم</label><input id="srRole" type="text" maxlength="60" placeholder="مثال: إحدى عميلاتنا" value="' + esc(form.role) + '"></div>' +
+          '</div>' +
+          '<div class="sr-two">' +
+            '<div class="sr-f"><label for="srBadge">عبارة التوثيق</label><input id="srBadge" type="text" maxlength="60" placeholder="مثال: رأي موثق عبر واتساب" value="' + esc(form.badge) + '">' +
+              '<div class="sr-presets">' +
+                '<button type="button" class="sr-pre" data-badge="رأي موثق عبر واتساب">واتساب</button>' +
+                '<button type="button" class="sr-pre" data-badge="رأي موثق عبر إنستغرام">إنستغرام</button>' +
+                '<button type="button" class="sr-pre" data-badge="رأي موثق عبر فيسبوك">فيسبوك</button>' +
+                '<button type="button" class="sr-pre" data-badge="تقييم عميلة مؤكدة">عميلة مؤكدة</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="sr-two">' +
+              '<div class="sr-f"><label for="srStars">التقييم</label><select id="srStars">' + [5,4,3,2,1].map(n => '<option value="' + n + '"' + (Number(form.stars) === n ? ' selected' : '') + '>' + n + ' نجوم</option>').join('') + '</select></div>' +
+              '<div class="sr-f"><label for="srTime">الوقت / التاريخ (اختياري)</label><input id="srTime" type="text" maxlength="30" placeholder="مثال: 9:46 am" value="' + esc(form.time) + '"></div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="sr-f"><label for="srText">نص الرأي *</label><textarea id="srText" maxlength="600" placeholder="اكتب نص تجربة العميلة هنا...">' + esc(form.text) + '</textarea></div>' +
+          '<div class="sr-form-acts">' +
+            '<button type="button" class="primary" id="srSaveBtn"' + (busy ? ' disabled' : '') + '>' + (isEdit ? 'حفظ التعديل' : '+ إضافة الرأي') + '</button>' +
+            (isEdit ? '<button type="button" class="secondary" id="srCancelEditBtn"' + (busy ? ' disabled' : '') + '>إلغاء التعديل</button>' : '') +
+          '</div>' +
+        '</div>' +
+        '<div class="sr-msg' + (note.startsWith('!') ? ' err' : '') + '" id="srMsg" role="status">' + esc(note.replace(/^!/, '')) + '</div>' +
+        (list.length ? '<div class="sr-list">' + list.map((r, i) =>
+          '<div class="sr-tcard">' +
+            '<div class="sr-tcard-top">' +
+              '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
+                '<span class="sr-num-inline">' + (i + 1) + '</span>' +
+                (r.badge ? '<span class="sr-badge-pill"><i>✓</i><span>' + esc(r.badge) + '</span></span>' : '') +
+              '</div>' +
+              '<span class="sr-stars">' + '★'.repeat(r.stars || 5) + '</span>' +
+            '</div>' +
+            '<div class="sr-author">' +
+              '<div class="sr-avatar">' + esc((r.name || 'ت').trim().charAt(0)) + '</div>' +
+              '<div><strong>' + esc(r.name) + '</strong><span>' + esc(r.role) + '</span></div>' +
+            '</div>' +
+            '<p class="sr-text">' + esc(r.text) + '</p>' +
+            (r.time ? '<div class="sr-time">' + esc(r.time) + '</div>' : '') +
+            '<div class="sr-acts">' +
+              '<button type="button" class="sr-btn" data-act="edit" data-i="' + i + '"' + (busy ? ' disabled' : '') + '>تعديل</button>' +
+              '<button type="button" class="sr-btn" data-act="up" data-i="' + i + '"' + (i === 0 || busy ? ' disabled' : '') + '>تقديم</button>' +
+              '<button type="button" class="sr-btn" data-act="down" data-i="' + i + '"' + (i === list.length - 1 || busy ? ' disabled' : '') + '>تأخير</button>' +
+              '<button type="button" class="sr-btn del" data-act="del" data-i="' + i + '"' + (busy ? ' disabled' : '') + '>حذف</button>' +
+            '</div>' +
+          '</div>'
+        ).join('') + '</div>' : '<div class="sr-empty">لسه مفيش آراء مضافة. أضف أول رأي من النموذج فوق ليظهر في الموقع.</div>') +
+      '</div>';
   }
 
   async function load() {
@@ -5654,48 +5722,38 @@ window.TEVES_DEMO = (function () {
     await A().request('/rest/v1/site_settings?on_conflict=key', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=representation' },
-      body: JSON.stringify([{ key: KEY, value: JSON.stringify(next.map((u) => ({ u }))) }])
+      body: JSON.stringify([{ key: KEY, value: JSON.stringify(next) }])
     });
     list = next;
   }
 
-  function queueFiles(files) {
-    files = Array.from(files || []).filter(Boolean);
-    if (!files.length || busy) return;
-    if (list.length + pending.length + files.length > MAX) { note = '!الحد الأقصى ' + MAX + ' صورة'; render(); return; }
-    if (A().openImageEditorQueue) {
-      A().openImageEditorQueue(files, (edited) => {
-        if (!edited.length) return;
-        pending = pending.concat(edited);
-        note = '';
-        render();
-      });
-    } else {
-      pending = pending.concat(files);
-      note = '';
-      render();
-    }
-  }
-
-  async function uploadPending() {
-    if (!pending.length || busy) return;
-    const files = pending.slice();
-    busy = true; note = 'جاري رفع الصور...'; render();
-    const uploaded = [];
+  async function saveForm() {
+    if (busy) return;
+    readFormInputs();
+    const name = String(form.name || '').trim();
+    const text = String(form.text || '').trim();
+    if (!name) { note = '!اكتب اسم العميلة الأول'; render(); return; }
+    if (!text) { note = '!اكتب نص الرأي الأول'; render(); return; }
+    if (editIdx < 0 && list.length >= MAX) { note = '!الحد الأقصى ' + MAX + ' رأي'; render(); return; }
+    const item = {
+      name: name,
+      role: String(form.role || '').trim() || 'إحدى عميلاتنا',
+      badge: String(form.badge || '').trim(),
+      stars: Math.max(1, Math.min(5, Number(form.stars) || 5)),
+      text: text,
+      time: String(form.time || '').trim()
+    };
+    const next = list.slice();
+    const wasEdit = editIdx >= 0 && editIdx < next.length;
+    if (wasEdit) next[editIdx] = item; else next.push(item);
+    busy = true; note = 'جاري الحفظ...'; render();
     try {
-      const blobs = [];
-      for (const f of files) blobs.push(await A().compressImage(f, 0.8, LIMIT));
-      const stamp = Date.now(), urls = [];
-      for (let i = 0; i < blobs.length; i += 1) {
-        const path = 'site-reviews/' + stamp + '-' + String(i + 1).padStart(2, '0') + '-' + A().randomId() + '.jpg';
-        urls.push(await A().storageUpload(path, blobs[i])); uploaded.push(path);
-      }
-      await persist(list.concat(urls));
-      pending = [];
-      note = 'تمت إضافة (' + urls.length + ') صورة';
-    } catch (err) {
-      for (const p of uploaded) { try { await A().storageRemove(p); } catch (e) {  } }
-      note = '!' + (err && err.full ? A().FULL_MSG : 'لم تتم الإضافة: ' + (err && err.message || ''));
+      await persist(next);
+      resetForm();
+      note = wasEdit ? 'تم تعديل الرأي وحفظه' : 'تمت إضافة الرأي وحفظه في الموقع';
+      A().showToast(note);
+    } catch (e) {
+      note = '!لم يتم الحفظ: ' + (e && e.message || '');
     }
     busy = false; render();
   }
@@ -5704,66 +5762,53 @@ window.TEVES_DEMO = (function () {
     const j = i + d; if (busy || j < 0 || j >= list.length) return;
     const next = list.slice(); const t = next[i]; next[i] = next[j]; next[j] = t;
     busy = true; render();
-    try { await persist(next); note = ''; A().showToast('تم حفظ الترتيب'); } catch (e) { note = '!لم يتم حفظ الترتيب: ' + (e && e.message || ''); A().showToast('تعذر حفظ الترتيب: ' + (e && e.message || '')); }
+    try { await persist(next); note = ''; A().showToast('تم حفظ الترتيب'); }
+    catch (e) { note = '!لم يتم حفظ الترتيب: ' + (e && e.message || ''); }
     busy = false; render();
-  }
-
-  function editSiteReview(i) {
-    if (busy) return;
-    const url = list[i]; if (!url || !A().openImageEditor) return;
-    A().openImageEditor(url, {
-      onSave: async (croppedFile) => {
-        if (busy) return;
-        busy = true; note = 'جاري حفظ الصورة المعدلة...'; render();
-        let uploadedPath = '';
-        try {
-          const blob = await A().compressImage(croppedFile, 0.85, LIMIT);
-          const path = 'site-reviews/' + Date.now() + '-' + A().randomId() + '.jpg';
-          const newUrl = await A().storageUpload(path, blob);
-          uploadedPath = path;
-          const next = list.slice();
-          next[i] = newUrl;
-          await persist(next);
-          note = 'تم تعديل وحفظ الصورة';
-          try { await A().storageRemove(url); } catch (e) {  }
-        } catch (err) {
-          if (uploadedPath) { try { await A().storageRemove(uploadedPath); } catch (e) {  } }
-          note = '!' + (err && err.full ? A().FULL_MSG : 'تعذر حفظ التعديل: ' + (err && err.message || ''));
-        }
-        busy = false; render();
-      }
-    });
   }
 
   async function remove(i) {
     if (busy) return;
-    const url = list[i]; if (!url) return;
-    const ok = await A().customConfirm('حذف صورة الرأي', 'هل أنت متأكد من حذف صورة الرأي دي من الموقع؟', 'حذف الصورة');
+    const item = list[i]; if (!item) return;
+    const ok = await A().customConfirm('حذف رأي العميل', 'هل أنت متأكد من حذف رأي "' + item.name + '" من الموقع؟', 'حذف الرأي');
     if (!ok) return;
     busy = true; render();
     try {
       await persist(list.filter((_, k) => k !== i));
-      note = 'تم حذف الصورة'; A().showToast('تم حذف الصورة');
-      try { await A().storageRemove(url); } catch (e) {  }
-    } catch (e) { note = '!لم يتم الحذف: ' + (e && e.message || ''); A().showToast('تعذر حذف الصورة: ' + (e && e.message || '')); }
+      if (editIdx === i) resetForm();
+      else if (editIdx > i) editIdx -= 1;
+      note = 'تم حذف الرأي'; A().showToast('تم حذف الرأي');
+    } catch (e) {
+      note = '!لم يتم الحذف: ' + (e && e.message || '');
+    }
     busy = false; render();
   }
 
   view.addEventListener('click', (e) => {
     if (e.target.closest('#srRetry')) { load(); return; }
-    if (e.target.closest('#srConfirmUploadBtn')) { uploadPending(); return; }
-    if (e.target.closest('#srCancelPendingBtn')) { if (!busy) { pending = []; note = ''; render(); } return; }
-    if (e.target.closest('#srZone')) { const inp = view.querySelector('#srInput'); if (inp && !busy) inp.click(); return; }
+    if (e.target.closest('#srSaveBtn')) { saveForm(); return; }
+    if (e.target.closest('#srCancelEditBtn')) { resetForm(); note = ''; render(); return; }
+    const pre = e.target.closest('[data-badge]');
+    if (pre) {
+      readFormInputs();
+      form.badge = pre.dataset.badge;
+      const inp = view.querySelector('#srBadge');
+      if (inp) inp.value = form.badge;
+      return;
+    }
     const b = e.target.closest('[data-act]'); if (!b) return;
     const i = Number(b.dataset.i);
-    if (b.dataset.act === 'edit') editSiteReview(i); else if (b.dataset.act === 'up') move(i, -1); else if (b.dataset.act === 'down') move(i, 1); else remove(i);
+    if (b.dataset.act === 'edit') {
+      editIdx = i;
+      form = Object.assign({}, list[i]);
+      note = '';
+      render();
+      const nm = view.querySelector('#srName');
+      if (nm) nm.focus();
+    } else if (b.dataset.act === 'up') move(i, -1);
+    else if (b.dataset.act === 'down') move(i, 1);
+    else remove(i);
   });
-  view.addEventListener('change', (e) => {
-    if (e.target.id === 'srInput') { queueFiles(e.target.files); e.target.value = ''; }
-  });
-  view.addEventListener('dragover', (e) => { const z = e.target.closest('#srZone'); if (z) { e.preventDefault(); z.classList.add('drag'); } });
-  view.addEventListener('dragleave', (e) => { const z = e.target.closest('#srZone'); if (z) z.classList.remove('drag'); });
-  view.addEventListener('drop', (e) => { const z = e.target.closest('#srZone'); if (z) { e.preventDefault(); z.classList.remove('drag'); queueFiles(e.dataTransfer && e.dataTransfer.files); } });
 
   document.addEventListener('teves:view', (e) => { if (e.detail === 'siterev') { if (!loaded) load(); else render(); } });
 })();
@@ -6177,7 +6222,7 @@ window.TEVES_DEMO = (function () {
       '<div class="sh-help">لو سيبتها فاضية، الشريط بيقول: مبروك! حصلتِ على الشحن المجاني.</div></div>' +
       '<div class="sh-field"><div class="sh-lbl">إظهار شريط الشحن</div>' +
       '<label class="sh-switch"><input type="checkbox" id="shBarOn"' + (keepOn ? ' checked' : '') + '><span class="sh-track"></span><span id="shBarOnState">' + (keepOn ? 'ظاهر' : 'مخفي') + '</span></label>' +
-      '<div class="sh-help">لو قفلتها، شريط الشحن المجاني مش هيظهر خالص في الموقع، ومش هياخد أي مساحة في أعلى الصفحة.</div></div>' +
+      '<div class="sh-help">لو قفلتها، شريط الشحن المجاني مش هيظهر خالص في الموقع، ومش هياخد أي مساحة في أسفل الصفحة.</div></div>' +
       '<div class="sh-field"><div class="sh-lbl">لون الشريط</div>' +
       '<div class="sh-color"><button type="button" id="shBarPick" data-tvpick-target="shBarColor" data-hex="' + esc(keepHex) + '" aria-label="لون الشريط" style="width:44px;height:36px;border-radius:10px;border:1px solid rgba(94,0,45,.25);background:' + esc(keepHex) + ';cursor:pointer;padding:0"></button><input type="text" id="shBarColor" class="sh-hex" maxlength="7" autocomplete="off" spellcheck="false" value="' + esc(keepHex) + '"></div>' +
       '<div class="sh-help">اختار اللون من المربع أو اكتب الكود بنفسك. الافتراضي ' + esc(DEFAULT_BAR) + '.</div></div>' +
