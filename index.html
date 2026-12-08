@@ -5,7 +5,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <script>
-window.TEVES_BUILD = 'v73';
+window.TEVES_BUILD = 'v74';
 (function () {
   try {
     document.documentElement.setAttribute('data-teves-build', window.TEVES_BUILD);
@@ -1728,7 +1728,7 @@ body.tv-sub main {
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@12.2.0/swiper-bundle.min.css">
 <style id="tv-new-css">/* ===== «الجديد من Teves» — new arrivals carousel ===== */
-.tv-new{position:relative;overflow:hidden;padding:58px 0 48px;background:linear-gradient(180deg,#fdf4f2 0%,#fbe9e6 52%,#fdf5f2 100%);border-top:1px solid rgba(184,154,104,.22);border-bottom:1px solid rgba(184,154,104,.22)}
+.tv-new{position:relative;overflow:hidden;padding:58px 0 48px;background:linear-gradient(180deg,rgba(255,250,249,0) 0%,rgba(255,249,248,.86) 9%,rgba(253,242,242,.93) 34%,rgba(253,242,242,.93) 80%,rgba(253,242,242,.86) 90%,rgba(253,242,242,0) 100%);border:0}
 .tv-new[hidden]{display:none!important}
 .tv-new .leaf-shadow{color:#e8cdb8;opacity:.5}
 .tv-new .ls-n1{width:150px;height:238px;inset-inline-start:-44px;top:10px}
@@ -1737,9 +1737,8 @@ body.tv-sub main {
 .tv-new-eyebrow{display:inline-flex;align-items:center;gap:10px;color:#b89a68;font-size:11px;font-weight:800;letter-spacing:.34em;text-transform:uppercase;line-height:1.4}
 .tv-new-eyebrow:before,.tv-new-eyebrow:after{content:"";width:34px;height:1px;background:linear-gradient(90deg,rgba(184,154,104,0),#b89a68)}
 .tv-new-eyebrow:after{background:linear-gradient(90deg,#b89a68,rgba(184,154,104,0))}
-.tv-new-head h2{font-family:"Playfair Display",Cairo,serif;color:var(--wine);font-size:clamp(27px,5.6vw,44px);font-weight:700;line-height:1.35;margin:8px 0 7px;letter-spacing:-.01em}
-.tv-new-sub{color:#8a6270;font-size:14.5px;line-height:1.75;margin:0}
-.tv-new-orn{display:flex;align-items:center;justify-content:center;gap:9px;margin:13px auto 0;max-width:190px;color:#c9a094}
+.tv-new-head h2{font-family:"Playfair Display",Cairo,serif;color:var(--wine);font-size:clamp(27px,5.6vw,44px);font-weight:700;line-height:1.35;margin:8px 0 0;letter-spacing:-.01em}
+.tv-new-orn{display:flex;align-items:center;justify-content:center;gap:9px;margin:11px auto 0;max-width:190px;color:#c9a094}
 .tv-new-orn i{flex:1;height:1px;background:linear-gradient(90deg,rgba(201,160,148,0),rgba(201,160,148,.9))}
 .tv-new-orn i + i{background:linear-gradient(90deg,rgba(201,160,148,.9),rgba(201,160,148,0))}
 .tv-new-orn svg{width:30px;height:30px;flex:0 0 auto;color:#b89a68}
@@ -1747,17 +1746,17 @@ body.tv-sub main {
 .tv-new-swiper{overflow:hidden;padding:6px 0 2px}
 .tv-new-swiper .swiper-wrapper{align-items:stretch}
 .tv-new-swiper .swiper-slide{height:auto;display:flex}
-.tv-new-card{width:100%;display:flex;flex-direction:column;background:#fffdf9;border:1px solid rgba(184,154,104,.34);border-radius:20px;overflow:hidden;box-shadow:0 12px 28px rgba(94,0,45,.09);cursor:pointer;transform:scale(.94);transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s ease,border-color .45s ease;outline:none;-webkit-tap-highlight-color:transparent}
+.tv-new-card{width:100%;display:flex;flex-direction:column;background:#fffdf9;border:1px solid rgba(184,154,104,.34);border-radius:20px;overflow:hidden;box-shadow:0 12px 28px rgba(94,0,45,.09);cursor:pointer;transform:scale(.85);transform-origin:50% 50%;transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .45s ease,border-color .45s ease;outline:none;-webkit-tap-highlight-color:transparent}
 .tv-new-swiper .swiper-slide-active .tv-new-card{transform:scale(1);box-shadow:0 20px 44px rgba(94,0,45,.16);border-color:rgba(184,154,104,.66)}
 .tv-new-card:focus-visible{box-shadow:0 0 0 3px rgba(184,154,104,.5),0 20px 44px rgba(94,0,45,.16)}
 .tv-new-media{position:relative;width:100%;aspect-ratio:1/1;background:#faf6f2;overflow:hidden}
 .tv-new-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;padding:0;display:block}
 .tv-new-ph{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#fbe7e3,#f2d8d3)}
-.tv-new-badge{position:absolute;top:9px;inset-inline-start:9px;z-index:2;display:inline-flex;align-items:center;gap:4px;padding:3px 11px;border-radius:999px;background:linear-gradient(135deg,#5e002d,#7d1c4b);color:#fdf3ec;font-size:10.5px;font-weight:700;letter-spacing:.02em;line-height:1.9;box-shadow:0 6px 14px rgba(94,0,45,.28);border:1px solid rgba(253,243,236,.26);pointer-events:none}
+.tv-new-badge{position:absolute;top:9px;inset-inline-start:9px;z-index:2;display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:999px;background:linear-gradient(135deg,#c9a227 0%,#e4c87e 46%,#d9b95e 62%,#c9a227 100%);color:#3b2408;font-size:10.5px;font-weight:800;letter-spacing:.04em;line-height:1.95;border:1px solid rgba(255,250,235,.55);box-shadow:0 3px 10px rgba(120,86,20,.3),inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 0 rgba(120,86,20,.25);pointer-events:none;text-shadow:0 1px 0 rgba(255,255,255,.35)}
 .tv-new-body{padding:11px 14px 15px;display:flex;flex-direction:column;gap:4px;flex:1;text-align:center}
 .tv-new-name{margin:0;color:var(--wine);font-size:14.5px;font-weight:800;line-height:1.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tv-new-desc{margin:0;color:#7d5f6d;font-size:12px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:calc(2 * 1.6em)}
-.tv-new-arrow{position:absolute;top:calc(50% - 46px);transform:translateY(-50%);z-index:6;width:38px;height:38px;padding:0;border-radius:50%;border:1px solid rgba(184,154,104,.7);background:rgba(255,253,249,.95);color:var(--wine);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 8px 20px rgba(94,0,45,.16);transition:background .25s,color .25s,border-color .25s}
+.tv-new-arrow{position:absolute;top:calc(50% - 46px);transform:translateY(-50%);z-index:6;width:34px;height:34px;padding:0;border-radius:50%;border:1px solid rgba(184,154,104,.7);background:rgba(255,253,249,.95);color:var(--wine);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 8px 20px rgba(94,0,45,.16);transition:background .25s,color .25s,border-color .25s}
 .tv-new-arrow:hover{background:var(--wine);color:#fdf3ec;border-color:var(--wine)}
 .tv-new-arrow[hidden]{display:none!important}
 .tv-new-prev{inset-inline-start:2px}
@@ -1771,15 +1770,14 @@ body.tv-sub main {
 @media(max-width:600px){
   .tv-new{padding:44px 0 38px}
   .tv-new-head{margin-bottom:20px}
-  .tv-new-sub{font-size:13px}
-  .tv-new-arrow{width:32px;height:32px;top:calc(50% - 40px)}
+  .tv-new-arrow{width:28px;height:28px;top:calc(50% - 40px)}
   .tv-new-arrow svg{width:14px;height:14px}
   .tv-new-prev{inset-inline-start:0}
   .tv-new-next{inset-inline-end:0}
   .tv-new-body{padding:9px 11px 13px}
   .tv-new-name{font-size:13.5px}
   .tv-new-desc{font-size:11.5px}
-  .tv-new-badge{font-size:9.5px;padding:2px 9px}
+  .tv-new-badge{font-size:9.5px;padding:1px 9px}
 }
 @media(min-width:768px){.tv-new{padding:70px 0 58px}}
 @media(min-width:1024px){.tv-new-name{font-size:15.5px}.tv-new-desc{font-size:12.5px}.tv-new-card{border-radius:22px}}
@@ -1790,6 +1788,36 @@ body.tv-sub main {
 .wa-review-card .wa-rv-top{justify-content:flex-end;margin-bottom:8px}
 .wa-review-card .wa-rv-author{gap:0;margin-bottom:10px}
 .wa-review-card .wa-rv-text{margin-bottom:0}
+
+/* ===== v4: edge-to-edge slides, soft shadow, no clipping, vertical rise ===== */
+.tv-new-carousel{width:100vw;margin-inline:calc(50% - 50vw)}
+.tv-new-swiper{padding:6px 0 0}
+.tv-new-swiper .swiper-slide{height:auto;display:flex;box-sizing:border-box;padding:0 0 36px}
+.tv-new-swiper .tv-new-slide{width:min(280px,78vw)}
+.tv-new-card{box-shadow:0 18px 40px -20px rgba(94,0,45,.22),0 1px 2px -1px rgba(94,0,45,.05)}
+.tv-new-swiper .swiper-slide-active .tv-new-card{box-shadow:0 28px 56px -24px rgba(94,0,45,.26),0 1px 2px -1px rgba(94,0,45,.05)}
+@keyframes tvRiseIn{0%{transform:translate3d(0,104%,0) scale(.86);opacity:0}10%{opacity:1}70%{transform:translate3d(0,0,0) scale(1.012)}100%{transform:translate3d(0,0,0) scale(1);opacity:1}}
+@keyframes tvRiseOut{0%{transform:translate3d(0,0,0) scale(1);opacity:1}35%{opacity:.55}100%{transform:translate3d(0,-88%,0) scale(.88);opacity:0}}
+.tv-new-card.tv-rise-in{animation:tvRiseIn .58s cubic-bezier(.22,.68,.18,1) both}
+.tv-new-card.tv-rise-out{animation:tvRiseOut .58s cubic-bezier(.4,.1,.7,.2) both}
+@media(min-width:768px){.tv-new-swiper .tv-new-slide{width:min(430px,54vw)}}
+@media(min-width:1024px){.tv-new-swiper .tv-new-slide{width:min(525px,40vw)}}
+@media(prefers-reduced-motion:reduce){.tv-new-card.tv-rise-in,.tv-new-card.tv-rise-out{animation:none}}
+/* review cards: edge to edge */
+.reviews .fc{width:100vw;max-width:none;margin-inline:calc(50% - 50vw);padding-inline:0}
+.reviews .fc .fc-viewport{padding-inline:0;border-radius:0}
+.reviews .fc .reviews-grid > .review-card.wa-review-card{width:calc(var(--fc-vw,300px) - 56px)!important}
+@media(min-width:721px){.reviews .fc .reviews-grid > .review-card.wa-review-card{width:min(364px,calc((var(--fc-vw,900px) - 88px) / 3))!important}}
+
+/* v11: blend the divider under the carousel - no hard hairline, gold accent kept */
+#products .cat-divider:before,#products .cat-divider:after{content:none!important;background:none!important;display:none!important}
+#products .cat-divider{gap:0;justify-content:center}
+#products .cat-divider span{width:56px;height:2px;background:linear-gradient(90deg,rgba(184,154,104,0) 0%,rgba(184,154,104,.85) 50%,rgba(184,154,104,0) 100%);box-shadow:0 0 6px rgba(184,154,104,.28)}
+/* reviews: at rest the card sits centred with equal peeks, and reaches the edges while travelling */
+@media(max-width:720px){
+  .reviews .fc .fc-viewport{padding-inline:28px!important;border-radius:0}
+  .reviews .fc .reviews-grid > .review-card{scroll-snap-align:center!important}
+}
 </style>
 </head>
 <body>
@@ -1917,7 +1945,6 @@ body.tv-sub main {
     <div class="tv-new-head">
       <span class="tv-new-eyebrow">NEW</span>
       <h2 id="tvNewTitle">الجديد من Teves</h2>
-      <p class="tv-new-sub">اكتشفي أحدث منتجات العناية والجمال</p>
       <span class="tv-new-orn" aria-hidden="true"><i></i><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 22c0-6 0-11 1.6-16" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M13.4 9.6c2.2-.5 4-1.9 5-4-2.5-.3-4.6.7-5 4z" fill="currentColor" opacity=".85"/><path d="M12.9 14.2c-2.3-.4-4.2-1.8-5.3-4 2.6-.4 4.9.6 5.3 4z" fill="currentColor" opacity=".7"/><path d="M13.1 18.6c2-.5 3.6-1.7 4.5-3.6-2.3-.3-4.1.6-4.5 3.6z" fill="currentColor" opacity=".6"/></svg><i></i></span>
     </div>
     <div class="tv-new-carousel">
@@ -2811,7 +2838,7 @@ try {
     const box = document.getElementById('bestGrid');
     if (!sec || !box) return;
     const best = entries.filter(([, p]) => p.bestOrder != null).sort((a, b) => a[1].bestOrder - b[1].bestOrder);
-    sec.hidden = best.length === 0;
+    sec.hidden = best.length === 0 || !!window.TEVES_BEST_HIDDEN;
     box.innerHTML = best.map(([id, p]) => cardHTML(id, p, true)).join('');
     box.querySelectorAll('.product').forEach(x => x.classList.add('visible'));
   }
@@ -3070,7 +3097,7 @@ try {
       if (typeof s.ticker_lines === 'string' && s.ticker_lines.trim()) { try { var tp = JSON.parse(s.ticker_lines); if (Array.isArray(tp)) tvLines = tp; } catch (e) { tvLines = undefined; } }
       var tvRibbons;
       if (typeof s.ticker_ribbons === 'string' && s.ticker_ribbons.trim()) { try { var tr = JSON.parse(s.ticker_ribbons); if (Array.isArray(tr)) tvRibbons = tr; } catch (e2) { tvRibbons = undefined; } }
-      window.TEVES_TICKER = { enabled: s.ticker_enabled, text: s.ticker_text, ribbons: tvRibbons, lines: tvLines, dir: s.ticker_dir };
+      window.TEVES_TICKER = { enabled: s.ticker_enabled, text: s.ticker_text, ribbons: tvRibbons, lines: tvLines, dir: s.ticker_dir, colorBack: s.ticker_color_back, colorFront: s.ticker_color_front };
       if (window.teves_setTicker) window.teves_setTicker(window.TEVES_TICKER);
     }
     try { renderPolicies(s); } catch (eP) {}
@@ -3100,6 +3127,15 @@ try {
       bar.style.setProperty('--tvbar-pill', p.pill);
       bar.style.setProperty('--tvbar-pillink', p.pillInk);
       bar.style.setProperty('--tvbar-free', p.free);
+    }());
+    (function () {
+      var rawBest = String(s.bestsellers_enabled == null ? '' : s.bestsellers_enabled).trim().toLowerCase();
+      window.TEVES_BEST_HIDDEN = /^(false|0|off|no)$/.test(rawBest);
+      var secB = document.getElementById('bestSellers');
+      if (!secB) return;
+      if (window.TEVES_BEST_HIDDEN) { secB.hidden = true; return; }
+      var gridB = document.getElementById('bestGrid');
+      if (gridB && gridB.querySelector('.product')) secB.hidden = false;
     }());
   }
 
@@ -4110,6 +4146,19 @@ document.querySelectorAll('a.hero-cta[href="#bestSellers"]').forEach(function(a)
     } catch (e) {}
   }
   var pending = !hasInitialCfg;
+  function nhex(v) {
+    var raw = String(v == null ? '' : v).trim();
+    var m = /^#?([0-9a-f]{6})$/i.exec(raw) || /^#?([0-9a-f]{3})$/i.exec(raw);
+    if (!m) return '';
+    var h = m[1].toUpperCase();
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    return '#' + h;
+  }
+  function nink(hex) {
+    if (!hex) return '';
+    var r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+    return ((0.2126 * r + 0.7152 * g + 0.0722 * b) / 255) > 0.6 ? '#3b2408' : '#faf6f2';
+  }
   var el = document.getElementById('tvTicker');
   if (!el) return;
   function one(t) { return String(t == null ? '' : t).replace(/\s+/g, ' ').trim().slice(0, 160); }
@@ -4125,6 +4174,8 @@ document.querySelectorAll('a.hero-cta[href="#bestSellers"]').forEach(function(a)
     dir: String(cfg.dir || 'rtl').toLowerCase() === 'ltr' ? 'ltr' : 'rtl',
     enabled: cfg.enabled !== false && cfg.enabled !== 'false' && !/^(false|0|off|no)$/i.test(String(cfg.enabled == null ? '' : cfg.enabled).trim()),
     explicit: cfg.ribbons !== undefined || cfg.lines !== undefined,
+    back: nhex(cfg.colorBack),
+    front: nhex(cfg.colorFront),
     ribbons: norm(cfg.ribbons !== undefined ? cfg.ribbons : cfg.lines, cfg.text || (hasInitialCfg ? DEFAULT_TEXT : ''))
   };
   if (!state.ribbons.join('') && !state.explicit && hasInitialCfg) state.ribbons = norm([DEFAULT_TEXT], null);
@@ -4173,6 +4224,8 @@ document.querySelectorAll('a.hero-cta[href="#bestSellers"]').forEach(function(a)
       band.style.height = bh + 'px';
       band.style.top = Math.round(top0 + i * step) + 'px';
       band.style.zIndex = String(i + 1);
+      var tvBg = i % 2 === 0 ? state.back : state.front;
+      if (tvBg) { band.style.background = tvBg; band.style.color = nink(tvBg); }
       var track = document.createElement('div');
       track.className = 'tv-track';
       band.appendChild(track);
@@ -4187,12 +4240,15 @@ document.querySelectorAll('a.hero-cta[href="#bestSellers"]').forEach(function(a)
     var prevEnabled = state.enabled;
     var prevRibbons = state.ribbons.join('|');
     var prevDir = state.dir;
+    var prevBack = state.back, prevFront = state.front;
     if (c.enabled !== undefined && c.enabled !== null) state.enabled = !(c.enabled === false || /^(false|0|off|no)$/i.test(String(c.enabled).trim()));
     if (c.ribbons !== undefined) { state.explicit = true; state.ribbons = norm(c.ribbons, null); }
     else if (c.lines !== undefined) { state.explicit = true; state.ribbons = norm(c.lines, null); }
     else if (typeof c.text === 'string') { state.ribbons = norm(null, one(c.text) || DEFAULT_TEXT); }
     if (c.dir !== undefined && c.dir !== null) state.dir = String(c.dir).toLowerCase() === 'ltr' ? 'ltr' : 'rtl';
-    if (prevEnabled === state.enabled && prevRibbons === state.ribbons.join('|') && prevDir === state.dir && el.children.length > 0) return;
+    if (c.colorBack !== undefined) state.back = nhex(c.colorBack);
+    if (c.colorFront !== undefined) state.front = nhex(c.colorFront);
+    if (prevEnabled === state.enabled && prevRibbons === state.ribbons.join('|') && prevDir === state.dir && prevBack === state.back && prevFront === state.front && el.children.length > 0) return;
     build();
   };
   window.teves_tickerReady = function () {
@@ -6181,9 +6237,10 @@ body.tv-sub .reveal,body.tv-sub footer *{opacity:1!important;transform:none!impo
     }
 
     swiper = new window.Swiper(swEl, {
-      slidesPerView: 1.4,
+      slidesPerView: 'auto',
       spaceBetween: 12,
       centeredSlides: true,
+      autoHeight: true,
       loop: true,
       loopAdditionalSlides: 2,
       speed: 620,
@@ -6193,14 +6250,61 @@ body.tv-sub .reveal,body.tv-sub footer *{opacity:1!important;transform:none!impo
       autoplay: reduce ? false : { delay: 4000, disableOnInteraction: false, pauseOnMouseEnter: false },
       navigation: { nextEl: btnNext, prevEl: btnPrev },
       breakpoints: {
-        768: { slidesPerView: 2.2, spaceBetween: 16 },
-        1024: { slidesPerView: 3, spaceBetween: 20 }
+        768: { spaceBetween: 16 },
+        1024: { spaceBetween: 20 }
       },
       on: {
         init: function () { setDot(activeCardIndex()); },
-        slideChange: function () { setDot(activeCardIndex()); }
+        slideChange: function () { setDot(activeCardIndex()); },
+        slideChangeTransitionStart: function () { riseStart(); }
       }
     });
+
+    function riseClear() {
+      var on = swEl.querySelectorAll('.tv-new-card.tv-rise-in, .tv-new-card.tv-rise-out');
+      for (var i = 0; i < on.length; i++) { on[i].classList.remove('tv-rise-in'); on[i].classList.remove('tv-rise-out'); }
+    }
+    swEl.addEventListener('animationend', function (ev) {
+      var t = ev.target;
+      if (t && t.classList) { t.classList.remove('tv-rise-in'); t.classList.remove('tv-rise-out'); }
+    }, true);
+    function riseStart() {
+      if (reduce) return;
+      riseClear();
+      try {
+        var inSlide = swiper.slides[swiper.activeIndex];
+        var outSlide = swiper.slides[swiper.previousIndex];
+        var cin = inSlide ? inSlide.querySelector('.tv-new-card') : null;
+        var cout = outSlide ? outSlide.querySelector('.tv-new-card') : null;
+        if (cout && cout !== cin) cout.classList.add('tv-rise-out');
+        if (cin) cin.classList.add('tv-rise-in');
+      } catch (eR) {}
+    }
+
+    try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { try { swiper.update(); } catch (eF) {} }); } catch (eFF) {}
+    window.addEventListener('resize', function () { try { swiper.update(); } catch (eW) {} });
+
+    function keepAlive() {
+      try {
+        if (!swiper || !swiper.autoplay || reduce) return;
+        swiper.autoplay.start();
+      } catch (eK) {}
+    }
+    function rearmSoon(ms) { return function () { setTimeout(keepAlive, ms || 60); }; }
+    swEl.addEventListener('touchend', rearmSoon(80), { passive: true });
+    swEl.addEventListener('touchcancel', rearmSoon(80), { passive: true });
+    swEl.addEventListener('pointerup', rearmSoon(80));
+    swEl.addEventListener('mouseup', rearmSoon(80));
+    swEl.addEventListener('mouseleave', rearmSoon(80));
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) keepAlive(); });
+    window.addEventListener('focus', keepAlive);
+    window.addEventListener('pageshow', function () { setTimeout(keepAlive, 120); setTimeout(keepAlive, 900); });
+    window.addEventListener('orientationchange', function () { setTimeout(keepAlive, 400); });
+    window.addEventListener('resize', function () { setTimeout(keepAlive, 400); });
+    setInterval(function () {
+      if (document.hidden || !swiper || !swiper.autoplay || reduce) return;
+      if (!swiper.autoplay.running) keepAlive();
+    }, 3000);
 
     dotsEl.addEventListener('click', function (e) {
       var b = e.target && e.target.closest ? e.target.closest('.tv-new-dot') : null;
