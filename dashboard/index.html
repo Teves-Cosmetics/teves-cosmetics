@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex, nofollow">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; base-uri 'self'; object-src 'none'; frame-src 'none'; connect-src 'self' https://*.supabase.co; form-action 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co; media-src 'none'; worker-src 'none';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; base-uri 'self'; object-src 'none'; frame-src 'none'; connect-src 'self' https://*.supabase.co; form-action 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co; media-src 'none'; worker-src 'self';">
   <title>Teves | لوحة التحكم الاحترافية</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%23ffffff'%20stroke='%23E8DCCB'%20stroke-width='2'/%3E%3Ctext%20x='32'%20y='45'%20font-family='Georgia%2Cserif'%20font-size='38'%20font-weight='700'%20fill='%235E002D'%20text-anchor='middle'%3ET%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -8288,5 +8288,159 @@ window.TEVES_DEMO = (function () {
 })();
 </script>
 
+<script>
+/* TEVES - order push notifications (dashboard side) */
+(function () {
+  'use strict';
+  var CFG = window.TEVES_CONFIG || {};
+  var SB = String(CFG.supabaseUrl || '').replace(/\/+$/, '');
+  var KEY = String(CFG.supabaseAnonKey || '');
+  var FN = SB ? SB + '/functions/v1/push-notify' : '';
+  var TABLE = SB ? SB + '/rest/v1/push_subscriptions' : '';
+  var DISMISS = 'teves_push_dismissed';
+  var ok = ('serviceWorker' in navigator) && ('PushManager' in window) && ('Notification' in window) && !!SB && !!KEY;
+
+  var box = null, label = null, busy = false;
+
+  function ui() {
+    if (box) return box;
+    box = document.createElement('div');
+    box.id = 'tvPushChip';
+    box.setAttribute('dir', 'rtl');
+    box.style.cssText = 'position:fixed;left:14px;bottom:16px;z-index:3000;display:flex;align-items:center;gap:10px;' +
+      'padding:11px 15px;border-radius:999px;background:#5e002d;color:#fff;cursor:pointer;' +
+      'font:700 13px/1.25 Cairo,system-ui,-apple-system,sans-serif;box-shadow:0 10px 26px rgba(94,0,45,.3);' +
+      'max-width:calc(100vw - 28px);border:1px solid rgba(255,255,255,.18)';
+    box.innerHTML = '<span id="tvPushTxt">&#128276;</span><span id="tvPushX" style="opacity:.55;font-size:17px;line-height:1;padding:0 2px">&#215;</span>';
+    document.body.appendChild(box);
+    label = box.querySelector('#tvPushTxt');
+    box.querySelector('#tvPushX').addEventListener('click', function (e) {
+      e.stopPropagation();
+      try { localStorage.setItem(DISMISS, '1'); } catch (err) {}
+      hide();
+    });
+    box.addEventListener('click', function () { enable(); });
+    return box;
+  }
+  function show(text) {
+    ui();
+    label.textContent = text;
+    box.style.display = 'flex';
+  }
+  function hide() {
+    if (box) box.style.display = 'none';
+  }
+
+  function b64u(buf) {
+    var b = new Uint8Array(buf), s = '';
+    for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+    return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function keyBytes(b64) {
+    var s = String(b64).replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    var raw = atob(s), out = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+    return out;
+  }
+
+  function headers(extra) {
+    var h = { apikey: KEY, Authorization: 'Bearer ' + KEY };
+    for (var k in extra) h[k] = extra[k];
+    return h;
+  }
+
+  async function serverKey() {
+    var r = await fetch(FN, { headers: headers({}), cache: 'no-store' });
+    if (!r.ok) throw new Error('server ' + r.status);
+    var j = await r.json();
+    if (!j || !j.publicKey) throw new Error('server key');
+    return j.publicKey;
+  }
+
+  async function subscribe() {
+    var reg = await navigator.serviceWorker.register('./sw.js', { scope: './' });
+    await navigator.serviceWorker.ready;
+    var sub = await reg.pushManager.getSubscription();
+    if (!sub) {
+      var pk = await serverKey();
+      sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(pk) });
+    }
+    var j = sub.toJSON ? sub.toJSON() : {};
+    var keys = (j && j.keys) || {};
+    var row = {
+      endpoint: sub.endpoint,
+      p256dh: keys.p256dh || b64u(sub.getKey('p256dh')),
+      auth: keys.auth || b64u(sub.getKey('auth')),
+      user_agent: String(navigator.userAgent || '').slice(0, 200)
+    };
+    var r = await fetch(TABLE, {
+      method: 'POST',
+      headers: headers({ 'Content-Type': 'application/json', Prefer: 'return=minimal' }),
+      body: JSON.stringify(row)
+    });
+    if (!r.ok && r.status !== 409) throw new Error('save ' + r.status);
+    return reg;
+  }
+
+  async function enable() {
+    if (busy) return;
+    busy = true;
+    show('بنجهز الإشعارات…');
+    try {
+      var perm = Notification.permission;
+      if (perm === 'default') perm = await Notification.requestPermission();
+      if (perm !== 'granted') {
+        show('الإشعارات مقفولة من إعدادات المتصفح');
+        setTimeout(hide, 6000);
+        busy = false;
+        return;
+      }
+      var reg = await subscribe();
+      show('الإشعارات مفعّلة ✓');
+      try {
+        await reg.showNotification('الإشعارات شغالة', {
+          body: 'أي طلب جديد هيوصلك هنا حتى لو الصفحة مقفولة.',
+          lang: 'ar', dir: 'rtl', tag: 'teves-test'
+        });
+      } catch (e) {}
+      setTimeout(hide, 5000);
+    } catch (e) {
+      try { console.log('[push] ' + (e && e.message ? e.message : e)); } catch (x) {}
+      var msg = String(e && e.message ? e.message : '');
+      if (/server|key/.test(msg)) show('الإشعارات لسه مش متظبطة على السيرفر');
+      else if (/save/.test(msg)) show('مش قادر أسجّل الاشتراك');
+      else show('مش قادر أفعّل الإشعارات');
+      setTimeout(hide, 7000);
+    }
+    busy = false;
+  }
+
+  function ready() {
+    var lp = document.getElementById('loginPanel');
+    return !lp || lp.hidden === true || lp.offsetParent === null;
+  }
+
+  function boot() {
+    if (!ok) return;
+    var dismissed = false;
+    try { dismissed = localStorage.getItem(DISMISS) === '1'; } catch (e) {}
+    if (Notification.permission === 'granted') {
+      subscribe().catch(function () {});
+      return;
+    }
+    if (dismissed) return;
+    show(Notification.permission === 'denied' ? 'الإشعارات مقفولة من إعدادات المتصفح' : 'فعّل إشعارات الطلبات');
+  }
+
+  var tries = 0;
+  var t = setInterval(function () {
+    tries++;
+    if (ready()) { clearInterval(t); boot(); }
+    else if (tries > 150) clearInterval(t);
+  }, 400);
+})();
+
+</script>
 </body>
 </html>
