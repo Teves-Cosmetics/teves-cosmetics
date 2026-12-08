@@ -4873,6 +4873,32 @@ window.TEVES_DEMO = (function () {
   }
 
   window.TevesAdmin = { request, esc, customConfirm, showToast, products: () => products, reload: () => reloadSafely(), compressImage, storageUpload, storageRemove, randomId, FULL_MSG, openImageEditor, openImageEditorQueue };
+  /* كل طلب كتابة ناجح يبعت إشارة realtime للموقع بالجدول اللي اتغيّر */
+  (function () {
+    var TA = window.TevesAdmin;
+    if (!TA || typeof TA.request !== 'function') return;
+    var orig = TA.request;
+    var RPC = { save_welcome: 'welcome_campaign', delete_welcome: 'welcome_campaign', save_shipping: 'site_settings', set_shipping: 'site_settings' };
+    function tableOf(path, opts) {
+      var method = String((opts && opts.method) || 'GET').toUpperCase();
+      if (method === 'GET' || method === 'HEAD') return null;
+      var p = String(path || '');
+      var m = /^\/rest\/v1\/rpc\/([a-z_]+)/.exec(p);
+      if (m) return RPC[m[1]] || null;
+      m = /^\/rest\/v1\/([a-z_]+)/.exec(p);
+      return m ? m[1] : null;
+    }
+    TA.request = function (path, opts) {
+      var r = orig.apply(this, arguments);
+      try {
+        var t = tableOf(path, opts);
+        if (t && r && typeof r.then === 'function') {
+          r.then(function () { try { if (window.tvBroadcast) window.tvBroadcast(t); } catch (e) {} }, function () {});
+        }
+      } catch (e) {}
+      return r;
+    };
+  }());
   init();
 })();
 
@@ -5246,7 +5272,7 @@ window.TEVES_DEMO = (function () {
     if (started) return; started = true;
     tabs.hidden = false;
     load();
-    timer = setInterval(poll, 15000);
+    document.addEventListener('teves:orders-changed', function () { try { poll(); } catch (e) {} });
   }
   window.addEventListener('teves:dashboard', start);
   if (!panel.hidden) start();
@@ -6102,7 +6128,6 @@ window.TEVES_DEMO = (function () {
   view.addEventListener('input', (e) => { if (note && /^cp/.test(e.target.id || '')) { note = ''; setMsg(); } });
   document.addEventListener('teves:view', (e) => { if (e.detail === 'coupons') { if (!loaded) load(); else render(); } });
   
-  timer = setInterval(() => { if (!view.hidden && loaded && !editing && !busy) renderList(); }, 30000);
 }());
 </script>
   <script>
@@ -6552,6 +6577,33 @@ window.TEVES_DEMO = (function () {
     loading = false; render();
   }
 
+
+  async function verifySaved() {
+    var row = null, gw = null;
+    try {
+      var w2 = await (await A().request('/rest/v1/welcome_campaign?select=*&id=eq.1')).json();
+      row = w2 && w2[0] ? w2[0] : null;
+      if (row) camp = row;
+    } catch (e) {}
+    try {
+      gw = await (await A().request('/rest/v1/rpc/get_welcome', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })).json();
+    } catch (e) {}
+    var why = [];
+    if (!row) why.push('مفيش صف اتكتب في الجدول');
+    else {
+      if (row.enabled === false) why.push('الصف متوقف');
+      if (!String(row.body == null ? '' : row.body).trim()) why.push('النص فاضي');
+      if (row.ends_at && Date.parse(row.ends_at) <= Date.now()) why.push('المدة خلصت');
+      if (row.starts_at && Date.parse(row.starts_at) > Date.now()) why.push('لسه مبدأتش');
+    }
+    if (gw && (gw.title || gw.body || gw.code)) {
+      note = 'تم حفظ الرسالة — والموقع بيقراها دلوقتي.';
+    } else {
+      note = '!اتحفظت، بس الموقع مش هيعرضها: get_welcome بترجع فاضي' + (why.length ? ' (' + why.join(' + ') + ')' : '') + '.';
+    }
+    render();
+  }
+
   async function save() {
     if (busy) return;
     const d = readForm();
@@ -6571,10 +6623,10 @@ window.TEVES_DEMO = (function () {
     busy = true; note = ''; draft = d; render();
     try {
       await A().request('/rest/v1/rpc/save_welcome', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
-        p_enabled: d.enabled, p_title: d.title, p_body: d.body, p_button: '', p_coupon: d.coupon || null, p_minutes: minutes, p_frequency: d.freq }) });
+        p_enabled: d.enabled, p_title: d.title, p_body: (d.body.trim() ? d.body : ' '), p_button: '', p_coupon: d.coupon || null, p_minutes: minutes, p_frequency: d.freq }) });
       const w = await (await A().request('/rest/v1/welcome_campaign?select=*&id=eq.1')).json();
       camp = w && w[0] ? w[0] : camp; draft = null;
-      note = 'تم حفظ الرسالة'; A().showToast('تم حفظ الرسالة');
+      note = 'تم حفظ الرسالة'; A().showToast('تم حفظ الرسالة'); verifySaved();
     } catch (err) { note = '!لم يتم الحفظ: ' + err.message; A().showToast('تعذر حفظ الرسالة: ' + err.message); }
     busy = false; render();
   }
@@ -8817,7 +8869,7 @@ window.TEVES_DEMO = (function () {
     new MutationObserver(syncLock).observe(lpEl, { attributes: true, attributeFilter: ['hidden', 'style', 'class'] });
   }
   document.addEventListener('teves:dashboard', function () { setTimeout(syncLock, 60); });
-  setInterval(syncLock, 800);
+  document.addEventListener('teves:view', function () { setTimeout(syncLock, 0); });
   document.addEventListener('teves:view', function () { if (!drawer.hidden) markActive(); });
   try { t.scrollLeft = 0; } catch (e0) {}
 }());
@@ -9396,20 +9448,96 @@ window.TEVES_DEMO = (function () {
     if (empty) render();
   }
   document.addEventListener('teves:view', function (e) {
-    if (e.detail === 'home' || e.detail === 'new') boot();
+    if (e.detail === 'home' || e.detail === 'new') { boot(); armBoot(); }
   });
   document.addEventListener('teves:dashboard', function () { boot(); });
+  var bootTimer = null, bootTries = 0;
+  function armBoot() {
+    bootTries = 0;
+    if (bootTimer) return;
+    bootTimer = setInterval(function () {
+      bootTries++;
+      boot();
+      var hv = document.getElementById('homeView'), nv = document.getElementById('newView');
+      var shown = !!(hv && !hv.hidden) || !!(nv && !nv.hidden);
+      var filled = !!((hv && hv.innerHTML.replace(/\s/g, '')) || (nv && nv.innerHTML.replace(/\s/g, '')));
+      if ((loaded && (!shown || filled)) || bootTries > 40) { clearInterval(bootTimer); bootTimer = null; }
+    }, 800);
+  }
   setTimeout(boot, 0); setTimeout(boot, 300); setTimeout(boot, 900); setTimeout(boot, 1800);
-  setInterval(boot, 800);
-  setInterval(function () {
-    if (!loaded) return;
-    var hv = document.getElementById('homeView'), nv = document.getElementById('newView');
-    if ((hv && !hv.hidden) || (nv && !nv.hidden)) syncPreviews();
-  }, 2000);
+  armBoot();
+  /* بدل أي مؤقت دوري: نراقب تغيّر قائمة المنتجات في اللوحة ونحدّث المعاينة على طول */
+  (function () {
+    var list = document.getElementById('productsContainer');
+    if (!list || !window.MutationObserver) return;
+    var t = null;
+    new MutationObserver(function () {
+      clearTimeout(t);
+      t = setTimeout(function () { if (loaded) syncPreviews(); }, 120);
+    }).observe(list, { childList: true, subtree: true, characterData: true });
+  }());
 }());
 </script>
 <style id="tv-bestnum-css">.best-num{position:absolute;top:12px;inset-inline-start:12px;min-width:27px;height:27px;padding:0 7px;border-radius:999px;background:linear-gradient(135deg,#c9a227 0%,#e4c87e 48%,#c9a227 100%);color:#3b2408;font-weight:800;font-size:13.5px;line-height:27px;text-align:center;z-index:2;box-shadow:0 2px 8px rgba(120,86,20,.4),inset 0 1px 0 rgba(255,255,255,.55);font-family:Cairo,system-ui,sans-serif;letter-spacing:0}</style>
 <style id="tv-bestconfirm-css">#bestConfirm,#newConfirm{position:fixed;inset:0;z-index:9999;background:rgba(44,8,1,.45);display:flex;align-items:center;justify-content:center;padding:18px}#bestConfirm,#newConfirm .bc-box{width:100%;max-width:330px;background:#fffdf9;border-radius:18px;padding:18px 16px 14px;box-shadow:0 18px 50px rgba(44,8,1,.28);text-align:center;direction:rtl}#bestConfirm,#newConfirm h4{margin:0 0 8px;font-size:15.5px;color:#5e002d;font-weight:800;line-height:1.5}#bestConfirm,#newConfirm .bc-name{margin:0 0 6px;font-size:13.5px;font-weight:700;color:#5e002d}#bestConfirm,#newConfirm .bc-note{margin:0 0 14px;font-size:11.5px;color:#8a6b78;line-height:1.6}#bestConfirm,#newConfirm .bc-actions{display:flex;gap:10px;justify-content:center}#bestConfirm,#newConfirm .bc-actions .ord-btn{min-width:96px}</style>
+<script id="tv-broadcast">
+(function () {
+  'use strict';
+  var cfg = window.TEVES_CONFIG || {};
+  var base = cfg.supabaseUrl || cfg.url, key = cfg.supabaseAnonKey || cfg.anonKey;
+  if (!base || !key || !window.WebSocket) return;
+  var wsUrl = String(base).replace(/^http/, 'ws').replace(/\/$/, '') + '/realtime/v1/websocket?apikey=' + encodeURIComponent(key) + '&vsn=1.0.0';
+  var ws, beat, ref = 0, retry = 1000, ready = false, queue = [];
+
+  function send(topic, event, payload) {
+    if (ws && ws.readyState === 1) ws.send(JSON.stringify({ topic: topic, event: event, payload: payload, ref: String(++ref) }));
+  }
+  function fire(t) {
+    send('realtime:teves-live', 'broadcast', { type: 'broadcast', event: 'tv', payload: { t: t, at: Date.now() } });
+  }
+  function flushQueue() {
+    var list = queue;
+    queue = [];
+    list.forEach(fire);
+  }
+  function connect() {
+    try { ws = new WebSocket(wsUrl); } catch (e) { return; }
+    ws.onopen = function () {
+      retry = 1000;
+      send('realtime:teves-live', 'phx_join', { config: { broadcast: { self: false }, presence: { key: '' }, private: false } });
+      clearInterval(beat);
+      beat = setInterval(function () { send('phoenix', 'heartbeat', {}); }, 20000);
+      setTimeout(function () { if (!ready) { ready = true; flushQueue(); } }, 900);
+    };
+    ws.onmessage = function (e) {
+      var m;
+      try { m = JSON.parse(e.data); } catch (err) { return; }
+      if (m.event === 'phx_reply' && m.topic === 'realtime:teves-live' && m.payload && m.payload.status === 'ok') {
+        ready = true;
+        flushQueue();
+        return;
+      }
+      if (m.event === 'broadcast') {
+        var p = (m.payload && m.payload.payload) || {};
+        if (p && p.t === 'orders') { try { document.dispatchEvent(new CustomEvent('teves:orders-changed')); } catch (e) {} }
+      }
+    };
+    ws.onclose = function () {
+      ready = false;
+      clearInterval(beat);
+      setTimeout(connect, retry);
+      retry = Math.min(retry * 2, 60000);
+    };
+    ws.onerror = function () {};
+  }
+  window.tvBroadcast = function (table) {
+    if (!table) return;
+    if (!ready) { if (queue.indexOf(table) < 0) queue.push(table); return; }
+    fire(table);
+  };
+  connect();
+})();
+</script>
 <style id="tv-wl-nobody">.wp-card.no-body .wp-title:after{display:none}.wp-card.no-body .wp-title{margin-bottom:0}</style>
 </body>
 </html>
