@@ -1790,6 +1790,11 @@ body.tv-sub main {
   .reviews .fc .reviews-grid > .review-card{scroll-snap-align:center!important}
 }
 </style>
+<style>
+/* v16: cards with hidden empty fields sit centred instead of leaving a gap */
+.reviews .fc .reviews-grid > .review-card.wa-review-card:not(:has(.wa-rv-text)){align-content:center}
+.reviews .fc .reviews-grid > .review-card.wa-review-card:not(:has(.wa-rv-top)):not(:has(.wa-rv-author)){align-content:center}
+</style>
 </head>
 <body>
 <header class="header" id="header">
@@ -2846,23 +2851,17 @@ try {
     if (!gridEl) return;
     gridEl.classList.add('text-reviews');
     gridEl.innerHTML = items.map(r => {
-      const name = String(r.customer_name || r.name || 'عميلة Teves').trim() || 'عميلة Teves';
-      const displayName = r.fromSiteSettings ? name : (name.includes('عميلة Teves') ? name : (name + ' (عميلة Teves)'));
-      const initial = name.charAt(0) || 'ت';
-      const starsCount = Math.max(1, Math.min(5, Number(r.stars) || 5));
-      const starsStr = '★'.repeat(starsCount);
-      const role = r.role !== undefined && r.role !== null ? String(r.role).trim() : (r.city ? ('من ' + r.city) : (r.fromSiteSettings ? '' : 'إحدى عميلاتنا'));
-      const time = r.time !== undefined && r.time !== null ? String(r.time).trim() : (r.fromSiteSettings ? '' : '9:46 am');
+      const name = String(r.customer_name || r.name || '').trim();
+      const displayName = name;
+      const starsCount = Number(r.stars) > 0 ? Math.max(1, Math.min(5, Number(r.stars))) : 0;
+      const starsStr = starsCount ? '\u2605'.repeat(starsCount) : '';
+      const role = r.role !== undefined && r.role !== null ? String(r.role).trim() : (r.city ? ('\u0645\u0646 ' + r.city) : '');
       const cleanText = String(r.text || '').replace(/^"|"$/g, '').trim();
+      if (!displayName && !role && !starsStr && !cleanText) return '';
       return '<article class="review-card wa-review-card">' +
-        '<div class="wa-rv-top">' +
-          '<span class="wa-rv-stars" aria-label="تقييم ' + starsCount + ' من 5">' + starsStr + '</span>' +
-        '</div>' +
-        '<div class="wa-rv-author">' +
-          '<div class="wa-rv-meta"><strong class="wa-rv-name">' + escapeValue(displayName) + '</strong>' + (role ? ('<span class="wa-rv-role">' + escapeValue(role) + '</span>') : '') + '</div>' +
-        '</div>' +
-        '<p class="wa-rv-text">' + escapeValue(cleanText) + '</p>' +
-        
+        (starsStr ? ('<div class="wa-rv-top"><span class="wa-rv-stars" aria-label="\u062a\u0642\u064a\u064a\u0645 ' + starsCount + ' \u0645\u0646 5">' + starsStr + '</span></div>') : '') +
+        ((displayName || role) ? ('<div class="wa-rv-author"><div class="wa-rv-meta">' + (displayName ? ('<strong class="wa-rv-name">' + escapeValue(displayName) + '</strong>') : '') + (role ? ('<span class="wa-rv-role">' + escapeValue(role) + '</span>') : '') + '</div></div>') : '') +
+        (cleanText ? ('<p class="wa-rv-text">' + escapeValue(cleanText) + '</p>') : '') +
       '</article>';
     }).join('');
   }
@@ -2888,11 +2887,13 @@ try {
       try {
         const a = JSON.parse(raw);
         if (Array.isArray(a)) {
-          const textItems = a.filter(x => x && typeof x === 'object' && typeof x.text === 'string' && x.text.trim()).map(x => ({
-            name: String(x.name || 'عميلة Teves').trim(),
+          const textItems = a.filter(x => x && typeof x === 'object' && (
+            String(x.name || '').trim() || String(x.role || '').trim() || String(x.text || '').trim() || Number(x.stars) > 0
+          )).map(x => ({
+            name: String(x.name || '').trim(),
             role: x.role !== undefined && x.role !== null ? String(x.role).trim() : '',
-            stars: Math.max(1, Math.min(5, Number(x.stars) || 5)),
-            text: String(x.text).trim(),
+            stars: Number(x.stars) > 0 ? Math.max(1, Math.min(5, Number(x.stars))) : 0,
+            text: String(x.text || '').trim(),
             time: x.time !== undefined && x.time !== null ? String(x.time).trim() : '',
             fromSiteSettings: true
           }));
