@@ -5643,7 +5643,7 @@ window.TEVES_DEMO = (function () {
   if (!view) return;
   const KEY = 'site_reviews', MAX = 40;
   let list = [], loaded = false, loading = false, failed = false, busy = false, note = '', editIdx = -1;
-  let form = { name: '', role: 'إحدى عميلاتنا', badge: '', stars: 5, text: '', time: '' };
+  let form = { name: '', role: '', badge: '', stars: 0, text: '', time: '' };
   const esc = (v) => A().esc(v);
 
   const style = document.createElement('style');
@@ -5682,12 +5682,15 @@ window.TEVES_DEMO = (function () {
   const normalizeItem = (x) => {
     if (!x || typeof x !== 'object') return null;
     const text = String(x.text || '').trim();
-    if (!text) return null;
+    const nm = String(x.name || x.customer_name || '').trim();
+    const rl = String(x.role || '').trim();
+    const st = Number(x.stars) > 0 ? Math.max(1, Math.min(5, Number(x.stars))) : 0;
+    if (!text && !nm && !rl && !st) return null;
     return {
-      name: String(x.name || x.customer_name || 'عميلة Teves').trim(),
-      role: String(x.role || 'إحدى عميلاتنا').trim(),
+      name: nm,
+      role: rl,
       badge: String(x.badge || '').trim(),
-      stars: Math.max(1, Math.min(5, Number(x.stars) || 5)),
+      stars: st,
       text: text,
       time: String(x.time || '').trim()
     };
@@ -5706,14 +5709,14 @@ window.TEVES_DEMO = (function () {
     if (g('srName')) form.name = g('srName').value;
     if (g('srRole')) form.role = g('srRole').value;
     if (g('srBadge')) form.badge = g('srBadge').value;
-    if (g('srStars')) form.stars = Number(g('srStars').value) || 5;
+    if (g('srStars')) { const _st = Number(g('srStars').value); form.stars = isFinite(_st) ? _st : 0; }
     if (g('srText')) form.text = g('srText').value;
     if (g('srTime')) form.time = g('srTime').value;
   }
 
   function resetForm() {
     editIdx = -1;
-    form = { name: '', role: 'إحدى عميلاتنا', badge: '', stars: 5, text: '', time: '' };
+    form = { name: '', role: '', badge: '', stars: 0, text: '', time: '' };
   }
 
   function render() {
@@ -5726,13 +5729,13 @@ window.TEVES_DEMO = (function () {
         '<div class="sr-form">' +
           '<h4 class="sr-form-title">' + (isEdit ? 'تعديل الرأي رقم ' + (editIdx + 1) : 'إضافة رأي عميل جديد') + '</h4>' +
           '<div class="sr-two">' +
-            '<div class="sr-f"><label for="srName">اسم العميلة *</label><input id="srName" type="text" maxlength="60" placeholder="مثال: منة أ. (عميلة Teves)" value="' + esc(form.name) + '"></div>' +
+            '<div class="sr-f"><label for="srName">اسم العميلة (اختياري)</label><input id="srName" type="text" maxlength="60" placeholder="مثال: منة أ. (عميلة Teves)" value="' + esc(form.name) + '"></div>' +
             '<div class="sr-f"><label for="srRole">الوصف تحت الاسم</label><input id="srRole" type="text" maxlength="60" placeholder="مثال: إحدى عميلاتنا" value="' + esc(form.role) + '"></div>' +
           '</div>' +
           '<div class=\"sr-two\">' +
-              '<div class=\"sr-f\"><label for=\"srStars\">التقييم</label><select id="srStars">' + [5,4,3,2,1].map(n => '<option value="' + n + '"' + (Number(form.stars) === n ? ' selected' : '') + '>' + n + ' نجوم</option>').join('') + '</select></div>' +'</div>' +
+              '<div class=\"sr-f\"><label for=\"srStars\">التقييم</label><select id="srStars">' + [0,5,4,3,2,1].map(n => '<option value="' + n + '"' + (Number(form.stars) === n ? ' selected' : '') + '>' + (n ? (n + ' نجوم') : 'بدون تقييم') + '</option>').join('') + '</select></div>' +'</div>' +
           '</div>' +
-          '<div class="sr-f"><label for="srText">نص الرأي *</label><textarea id="srText" maxlength="600" placeholder="اكتب نص تجربة العميلة هنا...">' + esc(form.text) + '</textarea></div>' +
+          '<div class="sr-f"><label for="srText">نص الرأي (اختياري)</label><textarea id="srText" maxlength="600" placeholder="اكتب نص تجربة العميلة هنا...">' + esc(form.text) + '</textarea></div>' +
           '<div class="sr-form-acts">' +
             '<button type="button" class="primary" id="srSaveBtn"' + (busy ? ' disabled' : '') + '>' + (isEdit ? 'حفظ التعديل' : '+ إضافة الرأي') + '</button>' +
             (isEdit ? '<button type="button" class="secondary" id="srCancelEditBtn"' + (busy ? ' disabled' : '') + '>إلغاء التعديل</button>' : '') +
@@ -5745,12 +5748,10 @@ window.TEVES_DEMO = (function () {
               '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
                 '<span class="sr-num-inline">' + (i + 1) + '</span>' +
               '</div>' +
-              '<span class="sr-stars">' + '★'.repeat(r.stars || 5) + '</span>' +
+              (Number(r.stars) > 0 ? '<span class="sr-stars">' + '★'.repeat(Math.max(1, Math.min(5, Number(r.stars)))) + '</span>' : '') +
             '</div>' +
-            '<div class="sr-author">' +
-              '<div><strong>' + esc(r.name) + '</strong><span>' + esc(r.role) + '</span></div>' +
-            '</div>' +
-            '<p class="sr-text">' + esc(r.text) + '</p>' +
+            ((r.name || r.role) ? ('<div class="sr-author"><div>' + (r.name ? ('<strong>' + esc(r.name) + '</strong>') : '') + (r.role ? ('<span>' + esc(r.role) + '</span>') : '') + '</div></div>') : '') +
+            (r.text ? ('<p class="sr-text">' + esc(r.text) + '</p>') : '') +
             '<div class="sr-acts">' +
               '<button type="button" class="sr-btn" data-act="edit" data-i="' + i + '"' + (busy ? ' disabled' : '') + '>تعديل</button>' +
               '<button type="button" class="sr-btn" data-act="up" data-i="' + i + '"' + (i === 0 || busy ? ' disabled' : '') + '>تقديم</button>' +
@@ -5788,14 +5789,14 @@ window.TEVES_DEMO = (function () {
     readFormInputs();
     const name = String(form.name || '').trim();
     const text = String(form.text || '').trim();
-    if (!name) { note = '!اكتب اسم العميلة الأول'; render(); return; }
-    if (!text) { note = '!اكتب نص الرأي الأول'; render(); return; }
+    const anyField = name || text || String(form.role || '').trim() || String(form.badge || '').trim();
+    if (!anyField) { note = '!اكتب حاجة على الأقل: اسم أو وصف أو نص أو تقييم'; render(); return; }
     if (editIdx < 0 && list.length >= MAX) { note = '!الحد الأقصى ' + MAX + ' رأي'; render(); return; }
     const item = {
       name: name,
-      role: String(form.role || '').trim() || 'إحدى عميلاتنا',
+      role: String(form.role || '').trim(),
       badge: String(form.badge || '').trim(),
-      stars: Math.max(1, Math.min(5, Number(form.stars) || 5)),
+      stars: Number(form.stars) > 0 ? Math.max(1, Math.min(5, Number(form.stars))) : 0,
       text: text,
       time: String(form.time || '').trim()
     };
