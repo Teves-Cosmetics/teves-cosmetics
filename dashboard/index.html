@@ -5136,6 +5136,8 @@ window.TEVES_DEMO = (function () {
   }
   async function setStatus(o, status) {
     if (!o || o.status === status) return;
+    const ok = await A().customConfirm('تغيير حالة الطلب', 'حالة الطلب ' + o.code + ' هتتحول لـ «' + ST_WORD(status) + '».', 'تغيير الحالة');
+    if (!ok) return;
     const prev = o.status;
     o.status = status; render(); updateCount();
     try {
@@ -5178,8 +5180,13 @@ window.TEVES_DEMO = (function () {
     const er = e.target.closest('tr[data-expand]');
     if (er && !e.target.closest('button') && !e.target.closest('select') && !e.target.closest('a')) {
       if (dirty.size) { blinkSave(); return; }
-      expandedId = expandedId === er.dataset.expand ? null : er.dataset.expand;
-      render(); return;
+      const targetId = er.dataset.expand;
+      const beforeTop = er.getBoundingClientRect().top;
+      expandedId = expandedId === targetId ? null : targetId;
+      render();
+      const nextRow = ordersView.querySelector('tr[data-expand="' + targetId + '"]');
+      if (nextRow) window.scrollBy(0, nextRow.getBoundingClientRect().top - beforeTop);
+      return;
     }
     const t = e.target.closest('button'); if (!t) return;
     
