@@ -5,7 +5,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <script>
-window.TEVES_BUILD = 'v72';
+window.TEVES_BUILD = 'v73';
 (function () {
   try {
     document.documentElement.setAttribute('data-teves-build', window.TEVES_BUILD);
@@ -1574,7 +1574,7 @@ body.tv-sub main {
 .wa-review-card .wa-rv-top {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 10px;
   margin-bottom: 14px;
 }
@@ -1726,6 +1726,71 @@ body.tv-sub main {
 <style id="tv-pp-meta-gap-css">
 .tv-pp-meta-row{margin-bottom:12px}
 </style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@12.2.0/swiper-bundle.min.css">
+<style id="tv-new-css">/* ===== «الجديد من Teves» — new arrivals carousel ===== */
+.tv-new{position:relative;overflow:hidden;padding:58px 0 48px;background:linear-gradient(180deg,#fdf4f2 0%,#fbe9e6 52%,#fdf5f2 100%);border-top:1px solid rgba(184,154,104,.22);border-bottom:1px solid rgba(184,154,104,.22)}
+.tv-new[hidden]{display:none!important}
+.tv-new .leaf-shadow{color:#e8cdb8;opacity:.5}
+.tv-new .ls-n1{width:150px;height:238px;inset-inline-start:-44px;top:10px}
+.tv-new .ls-n2{width:118px;height:188px;inset-inline-end:-34px;bottom:6px;transform:scaleX(-1)}
+.tv-new-head{position:relative;z-index:1;text-align:center;margin:0 auto 24px;max-width:660px;padding:0 6px}
+.tv-new-eyebrow{display:inline-flex;align-items:center;gap:10px;color:#b89a68;font-size:11px;font-weight:800;letter-spacing:.34em;text-transform:uppercase;line-height:1.4}
+.tv-new-eyebrow:before,.tv-new-eyebrow:after{content:"";width:34px;height:1px;background:linear-gradient(90deg,rgba(184,154,104,0),#b89a68)}
+.tv-new-eyebrow:after{background:linear-gradient(90deg,#b89a68,rgba(184,154,104,0))}
+.tv-new-head h2{font-family:"Playfair Display",Cairo,serif;color:var(--wine);font-size:clamp(27px,5.6vw,44px);font-weight:700;line-height:1.35;margin:8px 0 7px;letter-spacing:-.01em}
+.tv-new-sub{color:#8a6270;font-size:14.5px;line-height:1.75;margin:0}
+.tv-new-orn{display:flex;align-items:center;justify-content:center;gap:9px;margin:13px auto 0;max-width:190px;color:#c9a094}
+.tv-new-orn i{flex:1;height:1px;background:linear-gradient(90deg,rgba(201,160,148,0),rgba(201,160,148,.9))}
+.tv-new-orn i + i{background:linear-gradient(90deg,rgba(201,160,148,.9),rgba(201,160,148,0))}
+.tv-new-orn svg{width:30px;height:30px;flex:0 0 auto;color:#b89a68}
+.tv-new-carousel{position:relative;z-index:1}
+.tv-new-swiper{overflow:hidden;padding:6px 0 2px}
+.tv-new-swiper .swiper-wrapper{align-items:stretch}
+.tv-new-swiper .swiper-slide{height:auto;display:flex}
+.tv-new-card{width:100%;display:flex;flex-direction:column;background:#fffdf9;border:1px solid rgba(184,154,104,.34);border-radius:20px;overflow:hidden;box-shadow:0 12px 28px rgba(94,0,45,.09);cursor:pointer;transform:scale(.94);transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s ease,border-color .45s ease;outline:none;-webkit-tap-highlight-color:transparent}
+.tv-new-swiper .swiper-slide-active .tv-new-card{transform:scale(1);box-shadow:0 20px 44px rgba(94,0,45,.16);border-color:rgba(184,154,104,.66)}
+.tv-new-card:focus-visible{box-shadow:0 0 0 3px rgba(184,154,104,.5),0 20px 44px rgba(94,0,45,.16)}
+.tv-new-media{position:relative;width:100%;aspect-ratio:1/1;background:#faf6f2;overflow:hidden}
+.tv-new-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;padding:0;display:block}
+.tv-new-ph{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#fbe7e3,#f2d8d3)}
+.tv-new-badge{position:absolute;top:9px;inset-inline-start:9px;z-index:2;display:inline-flex;align-items:center;gap:4px;padding:3px 11px;border-radius:999px;background:linear-gradient(135deg,#5e002d,#7d1c4b);color:#fdf3ec;font-size:10.5px;font-weight:700;letter-spacing:.02em;line-height:1.9;box-shadow:0 6px 14px rgba(94,0,45,.28);border:1px solid rgba(253,243,236,.26);pointer-events:none}
+.tv-new-body{padding:11px 14px 15px;display:flex;flex-direction:column;gap:4px;flex:1;text-align:center}
+.tv-new-name{margin:0;color:var(--wine);font-size:14.5px;font-weight:800;line-height:1.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tv-new-desc{margin:0;color:#7d5f6d;font-size:12px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:calc(2 * 1.6em)}
+.tv-new-arrow{position:absolute;top:calc(50% - 46px);transform:translateY(-50%);z-index:6;width:38px;height:38px;padding:0;border-radius:50%;border:1px solid rgba(184,154,104,.7);background:rgba(255,253,249,.95);color:var(--wine);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 8px 20px rgba(94,0,45,.16);transition:background .25s,color .25s,border-color .25s}
+.tv-new-arrow:hover{background:var(--wine);color:#fdf3ec;border-color:var(--wine)}
+.tv-new-arrow[hidden]{display:none!important}
+.tv-new-prev{inset-inline-start:2px}
+.tv-new-next{inset-inline-end:2px}
+.tv-new-arrow svg{width:16px;height:16px;display:block}
+.tv-new-dots{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:16px;min-height:10px}
+.tv-new-dots[hidden]{display:none!important}
+.tv-new-dot{width:8px;height:8px;padding:0;border:0;border-radius:999px;background:rgba(94,0,45,.22);cursor:pointer;transition:width .3s ease,background .3s ease}
+.tv-new-dot.on{width:22px;background:linear-gradient(90deg,#b89a68,#c9a094)}
+.tv-new-single .tv-new-slide{width:min(360px,86%)!important;flex:0 0 auto;margin-inline:auto}
+@media(max-width:600px){
+  .tv-new{padding:44px 0 38px}
+  .tv-new-head{margin-bottom:20px}
+  .tv-new-sub{font-size:13px}
+  .tv-new-arrow{width:32px;height:32px;top:calc(50% - 40px)}
+  .tv-new-arrow svg{width:14px;height:14px}
+  .tv-new-prev{inset-inline-start:0}
+  .tv-new-next{inset-inline-end:0}
+  .tv-new-body{padding:9px 11px 13px}
+  .tv-new-name{font-size:13.5px}
+  .tv-new-desc{font-size:11.5px}
+  .tv-new-badge{font-size:9.5px;padding:2px 9px}
+}
+@media(min-width:768px){.tv-new{padding:70px 0 58px}}
+@media(min-width:1024px){.tv-new-name{font-size:15.5px}.tv-new-desc{font-size:12.5px}.tv-new-card{border-radius:22px}}
+@media(min-width:1300px){.tv-new-prev{inset-inline-start:-48px}.tv-new-next{inset-inline-end:-48px}}
+@media(prefers-reduced-motion:reduce){.tv-new-card{transition:none}.tv-new-dot{transition:none}}
+/* ===== review card, after removing the badge and the customer avatar ===== */
+.reviews .fc .reviews-grid > .review-card.wa-review-card{display:flex;flex-direction:column;height:auto;align-self:stretch}
+.wa-review-card .wa-rv-top{justify-content:flex-end;margin-bottom:8px}
+.wa-review-card .wa-rv-author{gap:0;margin-bottom:10px}
+.wa-review-card .wa-rv-text{margin-bottom:0}
+</style>
 </head>
 <body>
 <header class="header" id="header">
@@ -1843,6 +1908,27 @@ body.tv-sub main {
     <p class="hero-tagline reveal">Teves.... لأنك تستحقين الأفضل.</p>
   </div>
   <div class="hero-note"><div><b>100%</b>منتجات طبيعية</div><div><b>Teves</b>عناية مثالية</div></div>
+</section>
+
+<section class="section tv-new" id="newArrivals" aria-labelledby="tvNewTitle" hidden>
+  <div class="leaf-shadow ls-n1" aria-hidden="true"><svg viewBox="0 0 200 320" xmlns="http://www.w3.org/2000/svg"><path d="M100 318 C 88 250 84 160 106 12" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="119.2" cy="269.0" rx="26.0" ry="10.1" fill="currentColor" transform="rotate(42.6 96.1 269.0)"/><ellipse cx="72.6" cy="232.3" rx="24.1" ry="9.3" fill="currentColor" transform="rotate(-45.4 94.0 232.3)"/><ellipse cx="112.6" cy="195.6" rx="22.2" ry="8.6" fill="currentColor" transform="rotate(47.3 92.9 195.6)"/><ellipse cx="75.1" cy="158.9" rx="20.4" ry="7.9" fill="currentColor" transform="rotate(-48.0 93.1 158.9)"/><ellipse cx="111.2" cy="122.2" rx="18.5" ry="7.2" fill="currentColor" transform="rotate(47.4 94.8 122.2)"/><ellipse cx="83.0" cy="85.4" rx="16.6" ry="6.4" fill="currentColor" transform="rotate(-45.6 97.7 85.4)"/><ellipse cx="114.7" cy="48.7" rx="14.7" ry="5.7" fill="currentColor" transform="rotate(42.8 101.6 48.7)"/></svg></div>
+  <div class="leaf-shadow ls-n2" aria-hidden="true"><svg viewBox="0 0 200 320" xmlns="http://www.w3.org/2000/svg"><path d="M100 318 C 88 250 84 160 106 12" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="119.2" cy="269.0" rx="26.0" ry="10.1" fill="currentColor" transform="rotate(42.6 96.1 269.0)"/><ellipse cx="72.6" cy="232.3" rx="24.1" ry="9.3" fill="currentColor" transform="rotate(-45.4 94.0 232.3)"/><ellipse cx="112.6" cy="195.6" rx="22.2" ry="8.6" fill="currentColor" transform="rotate(47.3 92.9 195.6)"/><ellipse cx="75.1" cy="158.9" rx="20.4" ry="7.9" fill="currentColor" transform="rotate(-48.0 93.1 158.9)"/><ellipse cx="111.2" cy="122.2" rx="18.5" ry="7.2" fill="currentColor" transform="rotate(47.4 94.8 122.2)"/><ellipse cx="83.0" cy="85.4" rx="16.6" ry="6.4" fill="currentColor" transform="rotate(-45.6 97.7 85.4)"/><ellipse cx="114.7" cy="48.7" rx="14.7" ry="5.7" fill="currentColor" transform="rotate(42.8 101.6 48.7)"/></svg></div>
+  <div class="container">
+    <div class="tv-new-head">
+      <span class="tv-new-eyebrow">NEW</span>
+      <h2 id="tvNewTitle">الجديد من Teves</h2>
+      <p class="tv-new-sub">اكتشفي أحدث منتجات العناية والجمال</p>
+      <span class="tv-new-orn" aria-hidden="true"><i></i><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 22c0-6 0-11 1.6-16" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M13.4 9.6c2.2-.5 4-1.9 5-4-2.5-.3-4.6.7-5 4z" fill="currentColor" opacity=".85"/><path d="M12.9 14.2c-2.3-.4-4.2-1.8-5.3-4 2.6-.4 4.9.6 5.3 4z" fill="currentColor" opacity=".7"/><path d="M13.1 18.6c2-.5 3.6-1.7 4.5-3.6-2.3-.3-4.1.6-4.5 3.6z" fill="currentColor" opacity=".6"/></svg><i></i></span>
+    </div>
+    <div class="tv-new-carousel">
+      <button class="tv-new-arrow tv-new-prev" type="button" id="tvNewPrev" aria-label="المنتج السابق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 5 16 12 9 19"/></svg></button>
+      <button class="tv-new-arrow tv-new-next" type="button" id="tvNewNext" aria-label="المنتج التالي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 5 8 12 15 19"/></svg></button>
+      <div class="swiper tv-new-swiper" id="tvNewSwiper" dir="rtl">
+        <div class="swiper-wrapper" id="tvNewWrapper"></div>
+      </div>
+    </div>
+    <div class="tv-new-dots" id="tvNewDots" aria-label="التنقل بين المنتجات الجديدة"></div>
+  </div>
 </section>
 
 
@@ -2775,16 +2861,13 @@ try {
       const starsCount = Math.max(1, Math.min(5, Number(r.stars) || 5));
       const starsStr = '★'.repeat(starsCount);
       const role = r.role !== undefined && r.role !== null ? String(r.role).trim() : (r.city ? ('من ' + r.city) : (r.fromSiteSettings ? '' : 'إحدى عميلاتنا'));
-      const badge = r.badge !== undefined && r.badge !== null ? String(r.badge).trim() : 'رأي موثق عبر واتساب';
       const time = r.time !== undefined && r.time !== null ? String(r.time).trim() : (r.fromSiteSettings ? '' : '9:46 am');
       const cleanText = String(r.text || '').replace(/^"|"$/g, '').trim();
       return '<article class="review-card wa-review-card">' +
         '<div class="wa-rv-top">' +
-          (badge ? ('<span class="wa-rv-badge"><span class="wa-rv-check" aria-hidden="true">✓</span><span>' + escapeValue(badge) + '</span></span>') : '<span></span>') +
           '<span class="wa-rv-stars" aria-label="تقييم ' + starsCount + ' من 5">' + starsStr + '</span>' +
         '</div>' +
         '<div class="wa-rv-author">' +
-          '<div class="wa-rv-avatar" aria-hidden="true">' + escapeValue(initial) + '</div>' +
           '<div class="wa-rv-meta"><strong class="wa-rv-name">' + escapeValue(displayName) + '</strong>' + (role ? ('<span class="wa-rv-role">' + escapeValue(role) + '</span>') : '') + '</div>' +
         '</div>' +
         '<p class="wa-rv-text">' + escapeValue(cleanText) + '</p>' +
@@ -2817,7 +2900,6 @@ try {
           const textItems = a.filter(x => x && typeof x === 'object' && typeof x.text === 'string' && x.text.trim()).map(x => ({
             name: String(x.name || 'عميلة Teves').trim(),
             role: x.role !== undefined && x.role !== null ? String(x.role).trim() : '',
-            badge: x.badge !== undefined && x.badge !== null ? String(x.badge).trim() : 'رأي موثق عبر واتساب',
             stars: Math.max(1, Math.min(5, Number(x.stars) || 5)),
             text: String(x.text).trim(),
             time: x.time !== undefined && x.time !== null ? String(x.time).trim() : '',
@@ -5955,6 +6037,193 @@ body.tv-sub .reveal,body.tv-sub footer *{opacity:1!important;transform:none!impo
   window.addEventListener('resize', place);
   window.addEventListener('orientationchange', place);
   place();
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/swiper@12.2.0/swiper-bundle.min.js"></script>
+<script id="tv-new-js">
+(function () {
+  'use strict';
+  var sec = document.getElementById('newArrivals');
+  if (!sec) return;
+  var wrap = document.getElementById('tvNewWrapper');
+  var dotsEl = document.getElementById('tvNewDots');
+  var btnPrev = document.getElementById('tvNewPrev');
+  var btnNext = document.getElementById('tvNewNext');
+  var swEl = document.getElementById('tvNewSwiper');
+  if (!wrap || !dotsEl || !swEl) return;
+
+  var cfg = window.TEVES_CONFIG || {};
+  var BASE = String(cfg.supabaseUrl || cfg.url || '').replace(/\/$/, '');
+  var KEY = String(cfg.supabaseAnonKey || cfg.anonKey || '');
+  if (!BASE || !KEY) return;
+
+  var reduce = false;
+  try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (eR) {}
+
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function safeUrl(u) {
+    var v = String(u == null ? '' : u).trim();
+    if (!/^https:\/\//i.test(v)) return '';
+    return v.replace(/['"\\()<>\s]/g, encodeURIComponent);
+  }
+  function cleanText(p) {
+    var raw = String(p.short_description || p.description || '');
+    raw = raw.replace(/\[\[\/?b\]\]/g, ' ').replace(/\s+/g, ' ').trim();
+    return raw;
+  }
+  function cardHTML(p, i) {
+    var name = String(p.name == null ? '' : p.name).trim();
+    var desc = cleanText(p);
+    var img = safeUrl(p.image_url) || (Array.isArray(p.images) ? safeUrl(p.images[0]) : '');
+    var slug = String(p.slug == null ? '' : p.slug);
+    return '<div class="swiper-slide tv-new-slide" data-i="' + i + '">' +
+      '<article class="tv-new-card" role="button" tabindex="0" data-slug="' + esc(slug) + '" aria-label="' + esc(name) + '">' +
+        '<div class="tv-new-media">' +
+          (img ? '<img src="' + esc(img) + '" alt="' + esc(name) + '" loading="lazy" decoding="async">' : '<span class="tv-new-ph" aria-hidden="true"></span>') +
+          '<span class="tv-new-badge">\u2726 جديد</span>' +
+        '</div>' +
+        '<div class="tv-new-body">' +
+          '<h3 class="tv-new-name">' + esc(name) + '</h3>' +
+          (desc ? '<p class="tv-new-desc">' + esc(desc) + '</p>' : '') +
+        '</div>' +
+      '</article></div>';
+  }
+  function openProduct(slug) {
+    if (!slug) return;
+    if (typeof window.openProduct === 'function') { window.openProduct(slug); return; }
+    location.hash = '#product/' + encodeURIComponent(slug);
+  }
+  wrap.addEventListener('click', function (e) {
+    var card = e.target && e.target.closest ? e.target.closest('.tv-new-card') : null;
+    if (!card) return;
+    openProduct(card.getAttribute('data-slug'));
+  });
+  wrap.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+    var card = e.target && e.target.closest ? e.target.closest('.tv-new-card') : null;
+    if (!card) return;
+    e.preventDefault();
+    openProduct(card.getAttribute('data-slug'));
+  });
+
+  var dots = [];
+  function paintDots(n) {
+    dotsEl.innerHTML = '';
+    dots = [];
+    for (var i = 0; i < n; i++) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'tv-new-dot';
+      b.setAttribute('data-i', String(i));
+      b.setAttribute('aria-label', 'المنتج ' + (i + 1) + ' من ' + n);
+      dotsEl.appendChild(b);
+      dots.push(b);
+    }
+  }
+  function setDot(i) {
+    for (var k = 0; k < dots.length; k++) {
+      if (k === i) { dots[k].classList.add('on'); dots[k].setAttribute('aria-current', 'true'); }
+      else { dots[k].classList.remove('on'); dots[k].removeAttribute('aria-current'); }
+    }
+  }
+  function activeCardIndex() {
+    var sl = null;
+    try { if (swiper && swiper.slides && swiper.slides[swiper.activeIndex]) sl = swiper.slides[swiper.activeIndex]; } catch (eS) {}
+    if (!sl) sl = swEl.querySelector('.swiper-slide-active');
+    if (!sl) return 0;
+    var n = Number(sl.getAttribute('data-i'));
+    return isFinite(n) ? n : 0;
+  }
+
+  var swiper = null;
+  var realCount = 0;
+
+  function build(rows) {
+    var list = (rows || []).filter(function (p) { return p && p.slug && p.name; });
+    realCount = list.length;
+    if (!realCount) return;
+
+    var single = realCount === 1;
+    var cycles = 1;
+    if (!single) {
+      var need = 9;
+      cycles = Math.max(1, Math.ceil(need / realCount));
+    }
+    var one = '';
+    for (var i = 0; i < realCount; i++) one += cardHTML(list[i], i);
+    var html = '';
+    for (var c = 0; c < cycles; c++) html += one;
+    wrap.innerHTML = html;
+
+    sec.hidden = false;
+
+    if (single) {
+      sec.classList.add('tv-new-single');
+      dotsEl.hidden = true;
+      btnPrev.hidden = true;
+      btnNext.hidden = true;
+      return;
+    }
+
+    paintDots(realCount);
+    setDot(0);
+
+    if (!window.Swiper) {
+      swEl.classList.add('tv-new-fallback');
+      dotsEl.hidden = true;
+      btnPrev.hidden = true;
+      btnNext.hidden = true;
+      return;
+    }
+
+    swiper = new window.Swiper(swEl, {
+      slidesPerView: 1.4,
+      spaceBetween: 12,
+      centeredSlides: true,
+      loop: true,
+      loopAdditionalSlides: 2,
+      speed: 620,
+      grabCursor: true,
+      watchSlidesProgress: true,
+      slideToClickedSlide: false,
+      autoplay: reduce ? false : { delay: 4000, disableOnInteraction: false, pauseOnMouseEnter: false },
+      navigation: { nextEl: btnNext, prevEl: btnPrev },
+      breakpoints: {
+        768: { slidesPerView: 2.2, spaceBetween: 16 },
+        1024: { slidesPerView: 3, spaceBetween: 20 }
+      },
+      on: {
+        init: function () { setDot(activeCardIndex()); },
+        slideChange: function () { setDot(activeCardIndex()); }
+      }
+    });
+
+    dotsEl.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('.tv-new-dot') : null;
+      if (!b || !swiper) return;
+      var want = Number(b.getAttribute('data-i'));
+      if (!isFinite(want)) want = 0;
+      var target = -1, best = 1e9;
+      for (var k = 0; k < swiper.slides.length; k++) {
+        var d = Number(swiper.slides[k].getAttribute('data-i'));
+        if (d !== want) continue;
+        var dist = Math.abs(k - swiper.activeIndex);
+        if (dist < best) { best = dist; target = k; }
+      }
+      if (target >= 0) swiper.slideTo(target);
+    });
+  }
+
+  var url = BASE + '/rest/v1/products?select=*&active=eq.true&is_new=eq.true&order=created_at.desc';
+  var headers = /^sb_/.test(KEY) ? { apikey: KEY } : { apikey: KEY, Authorization: 'Bearer ' + KEY };
+  fetch(url, { cache: 'no-store', headers: headers })
+    .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+    .then(function (rows) { build(Array.isArray(rows) ? rows : []); })
+    .catch(function () { /* zero products or failed load: the section stays hidden */ });
 })();
 </script>
 </body>
