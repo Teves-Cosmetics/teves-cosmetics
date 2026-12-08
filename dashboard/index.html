@@ -9124,7 +9124,17 @@ window.TEVES_DEMO = (function () {
     '.hm-now.on{background:#e8f5ea;color:#2f7a3d}' +
     '.hm-now.off{background:#f1ecee;color:var(--muted)}' +
     '.hm-big{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:800;color:var(--wine);margin:6px 0 12px}' +
-    '.hm-big:after{content:"";flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(184,154,104,.75),rgba(184,154,104,0))}';
+    '.hm-big:after{content:"";flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(184,154,104,.75),rgba(184,154,104,0))}' +
+    '.hm-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;margin-top:10px}' +
+    '@media(min-width:560px){.hm-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}' +
+    '@media(min-width:900px){.hm-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}' +
+    '.hm-pcard{display:flex;align-items:center;gap:9px;border:1px solid rgba(184,154,104,.42);border-radius:12px;padding:8px;background:#fffdf9;min-width:0}' +
+    '.hm-pnum{flex:none;width:22px;height:22px;border-radius:999px;background:rgba(184,154,104,.22);color:#5e002d;font-size:11.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}' +
+    '.hm-pimg{width:46px;height:46px;border-radius:9px;object-fit:cover;background:#f4ece1;flex:none}' +
+    '.hm-ptxt{min-width:0;flex:1}' +
+    '.hm-pname{font-size:12.5px;font-weight:700;color:var(--wine);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+    '.hm-pprice{font-size:11.5px;color:var(--muted);margin-top:3px}' +
+    '.hm-empty{font-size:12px;color:var(--muted);line-height:1.7;border:1px dashed rgba(184,154,104,.55);border-radius:12px;padding:14px;text-align:center;margin-top:10px}';
 
   document.head.appendChild(style);
 
@@ -9140,6 +9150,52 @@ window.TEVES_DEMO = (function () {
       '<label class="hm-sw"><input type="checkbox" id="' + o.id + '"' + (o.onv ? ' checked' : '') + ((busy || failed) ? ' disabled' : '') + '><span class="hm-track"></span><span id="' + o.stateId + '">' + (o.onv ? 'ظاهر' : 'مخفي') + '</span></label>' +
       '<div><span class="hm-now ' + (o.onv ? 'on' : 'off') + '" id="' + o.nowId + '">' + (o.onv ? 'الحالة المحفوظة: ظاهر' : 'الحالة المحفوظة: مخفي') + '</span></div>' +
       '<div class="hm-help">' + esc(o.help) + '</div></div>';
+  }
+
+  function ord(v) { return v != null && v !== '' && isFinite(Number(v)) ? Number(v) : 1e9; }
+  function allProds() {
+    try { var a = A() ? A().products() : []; return Array.isArray(a) ? a : []; } catch (e) { return []; }
+  }
+  function sectionProds(which) {
+    var live = allProds().filter(function (p) { return p && p.active !== false; });
+    if (which === 'new') {
+      return live.filter(function (p) { return p.is_new === true; })
+        .sort(function (a, b) { return ord(a.new_order) - ord(b.new_order); });
+    }
+    return live.filter(function (p) { return p.best_seller_order != null && p.best_seller_order !== ''; })
+      .sort(function (a, b) { return ord(a.best_seller_order) - ord(b.best_seller_order); });
+  }
+  function prevInner(which) {
+    var list = sectionProds(which);
+    var head = '<div class="hm-lbl">المنتجات اللي جوه القسم دلوقتي' + (list.length ? ' (' + list.length + ')' : '') + '</div>';
+    if (!list.length) {
+      var empty = which === 'new'
+        ? 'مفيش منتجات في «الجديد من Teves» لسه. اضغط «اختيار المنتجات الجديدة» واختار اللي يظهر في الكاروسيل، وبعد الحفظ هتلاقيهم هنا بترتيبهم.'
+        : 'مفيش منتجات في «الأكثر مبيعًا» لسه. اضغط «اختيار منتجات الأكثر مبيعًا» واختار اللي يظهر في القسم، وبعد الحفظ هتلاقيهم هنا بترتيبهم.';
+      return head + '<div class="hm-empty">' + empty + '</div>';
+    }
+    var cards = list.map(function (p, i) {
+      var img = p.image_url
+        ? '<img class="hm-pimg" src="' + esc(p.image_url) + '" alt="">'
+        : '<img class="hm-pimg" src="' + esc(window.TEVES_PH || '') + '" alt="">';
+      var price = p.price != null && p.price !== '' ? '<div class="hm-pprice">' + esc(String(p.price)) + ' جنيه</div>' : '';
+      return '<div class="hm-pcard">' + '<span class="hm-pnum">' + (i + 1) + '</span>' + img +
+        '<div class="hm-ptxt"><div class="hm-pname">' + esc(p.name || 'منتج') + '</div>' + price + '</div></div>';
+    }).join('');
+    return head + '<div class="hm-grid">' + cards + '</div>' +
+      '<div class="hm-help">الترتيب ده هو نفسه اللي هيظهر بيه في الموقع.</div>';
+  }
+  function previewHtml(which) {
+    return '<div class="hm-field" style="margin-top:18px;border-top:1px solid rgba(184,154,104,.35);padding-top:14px">' +
+      '<div class="hm-prev" id="' + (which === 'new' ? 'hmPrevNew' : 'hmPrevBest') + '">' + prevInner(which) + '</div></div>';
+  }
+  function syncPreviews() {
+    [['new', 'hmPrevNew'], ['best', 'hmPrevBest']].forEach(function (pair) {
+      var box = document.getElementById(pair[1]);
+      if (!box) return;
+      var html = prevInner(pair[0]);
+      if (box.innerHTML !== html) box.innerHTML = html;
+    });
   }
 
   function msgHtml(which) {
@@ -9175,6 +9231,7 @@ window.TEVES_DEMO = (function () {
         '<div class="hm-help">الترتيب بالأرقام هو نفسه ترتيب ظهور المنتجات في القسم على الموقع.</div></div>' +
         swBlock({ id: 'hmBest', stateId: 'hmBestState', nowId: 'hmNow', onv: on, label: 'إظهار قسم «الأكثر مبيعًا» في الصفحة الرئيسية', help: helpBest }) +
         retryHtml('hmRetry') +
+        previewHtml('best') +
       '</div>' + msgHtml('best') + '</div>';
 
     if (!view2) return;
@@ -9188,6 +9245,7 @@ window.TEVES_DEMO = (function () {
         '<div class="hm-help">الترتيب بالأرقام هو نفسه ترتيب ظهور المنتجات في كاروسيل «الجديد من Teves» على الموقع.</div></div>' +
         swBlock({ id: 'hmNew', stateId: 'hmNewState', nowId: 'hmNowNew', onv: on2, label: 'إظهار قسم «الجديد من Teves» في الصفحة الرئيسية', help: helpNew }) +
         retryHtml('hmRetryNew') +
+        previewHtml('new') +
       '</div>' + msgHtml('new') + '</div>';
   }
 
@@ -9264,6 +9322,12 @@ window.TEVES_DEMO = (function () {
       if (!loaded && !loading) load(); else render();
     }
   });
+  document.addEventListener('teves:dashboard', function () { if (loaded) render(); });
+  setInterval(function () {
+    if (!loaded) return;
+    var hv = document.getElementById('homeView'), nv = document.getElementById('newView');
+    if ((hv && !hv.hidden) || (nv && !nv.hidden)) syncPreviews();
+  }, 2000);
 }());
 </script>
 <style id="tv-bestnum-css">.best-num{position:absolute;top:12px;inset-inline-start:12px;min-width:27px;height:27px;padding:0 7px;border-radius:999px;background:linear-gradient(135deg,#c9a227 0%,#e4c87e 48%,#c9a227 100%);color:#3b2408;font-weight:800;font-size:13.5px;line-height:27px;text-align:center;z-index:2;box-shadow:0 2px 8px rgba(120,86,20,.4),inset 0 1px 0 rgba(255,255,255,.55);font-family:Cairo,system-ui,sans-serif;letter-spacing:0}</style>
