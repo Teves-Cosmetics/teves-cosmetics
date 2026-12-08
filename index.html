@@ -45,8 +45,7 @@ window.TEVES_PH_STYLE="background-image:url(\'" + window.TEVES_PH + "\');backgro
   <meta name="theme-color" content="#5e002d">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=(), usb=(), accelerometer=(), gyroscope=()">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; frame-src 'none'; connect-src 'self' https://*.supabase.co wss://*.supabase.co; form-action 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: https://images.unsplash.com https://*.supabase.co; media-src 'none'; worker-src 'none';">
- <meta name="description" content="Teves — مستحضرات تجميل طبيعية تجمع بين العناية الراقية والجودة.">
+<meta name="description" content="Teves — مستحضرات تجميل طبيعية تجمع بين العناية الراقية والجودة.">
  <meta name="google-site-verification" content="w4vPs81cLIuUMQ86EdmqALgf0K2SkvgPxxYw_KitnUA">
  <link rel="canonical" href="https://teves-cosmetics.github.io/teves-cosmetics/">
  <meta property="og:site_name" content="Teves Cosmetics">
@@ -574,22 +573,23 @@ window.TEVES_PH_STYLE="background-image:url(\'" + window.TEVES_PH + "\');backgro
 .sk-short{width:30%}.sk-mid{width:60%}
 @keyframes skShimmer{from{background-position:200% 0}to{background-position:-200% 0}}
 
-.app-card{background:#faf6f2;border:1px solid #e4d8c2;border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
-.app-card .product-img{height:auto;aspect-ratio:1/1;background-size:cover;background-repeat:no-repeat;background-position:center;overflow:hidden}
+.app-card{background:#fffdf9!important;border:1px solid rgba(228,216,194,.85);border-radius:22px;padding:8px 8px 12px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 10px 26px rgba(94,0,45,.08)}
+.app-card .product-img{height:auto;aspect-ratio:1/1;border-radius:16px;background-size:cover;background-repeat:no-repeat;background-position:center;overflow:hidden}
 .app-disc{display:inline-flex;align-items:center;flex:0 0 auto;background:#1b7a43;color:#fff;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:20px;line-height:1.6;white-space:nowrap}
-.app-card-body{padding:10px 12px 10px;display:flex;flex-direction:column;gap:6px;flex:1}
-.app-card .app-name{margin:auto 0 0;color:#5e002d;font-size:14px;font-weight:700;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-align:start}
+.app-card-body{padding:10px 6px 0;display:flex;flex-direction:column;gap:5px;flex:1}
+.app-card .app-name{margin:auto 0 0;color:#5e002d;font-size:14.5px;font-weight:800;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-align:start}
 .app-card .app-desc{margin:0;color:#6b5560;font-size:12px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-align:start}
-.app-card .app-price-row{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:2px}
-.app-card .app-prices{display:flex;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:5px;line-height:1.35}
+.app-card .app-price-row{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:4px}
+.app-card .app-prices{display:flex;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:6px;line-height:1.35}
 .app-card .app-price{color:#5e002d;font-size:16px;font-weight:800;white-space:nowrap}
-.app-card .app-old{color:#7d5f6d;font-size:13px;font-weight:400;text-decoration:none;white-space:nowrap}
-.app-card .app-old:empty{text-decoration:none}
-.app-card .app-add{margin-inline-start:auto;width:32px;height:32px;min-width:32px;border-radius:50%;background:#fff;border:1px solid #e4d8c2;color:#5e002d;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
-.app-card .app-add:active{background:#faf6f2}
-.app-add{color:#b89a68}
+.app-card .app-old,.tv-pp-old,#modalOldPrice,#ppOfferWas{position:relative;display:inline-block;color:#8c6e7a;font-size:13px;font-weight:500;text-decoration:none!important;white-space:nowrap;padding:0 2px}
+.app-card .app-old:empty,.tv-pp-old:empty{display:none}
+.app-card .app-old::after,.tv-pp-old::after,#modalOldPrice::after,#ppOfferWas::after{content:"";position:absolute;left:-2px;right:-2px;top:50%;height:1.5px;background:rgba(125,95,109,.82);transform:translateY(-50%);pointer-events:none;border-radius:1px}
+.app-card .app-add{width:100%;min-height:40px;padding:8px 14px;margin:10px 0 0;border:0;border-radius:999px;background:#9d786f;color:#fffdf9;font-family:inherit;font-size:13px;font-weight:700;letter-spacing:.02em;display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;box-shadow:0 10px 22px -10px rgba(157,120,111,.85);transition:background .2s ease,transform .15s ease;animation:none!important}
+.app-card .app-add:hover{background:#8a665d}
+.app-card .app-add:active{transform:scale(.98)}
+.app-card .app-add svg{width:15px;height:15px;flex:0 0 auto;stroke:currentColor}
 .app-card .app-disc-img{position:absolute;inset-block-end:9px;inset-inline-start:9px;z-index:2;max-width:calc(100% - 18px);overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 16px rgba(27,122,67,.35);border:1px solid rgba(255,255,255,.45)}
-.app-add svg{stroke-width:1.7}
 @media(prefers-reduced-motion:reduce){.product-skeleton .product-img,.sk-line{animation:none!important}}
 
 .error-bar{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;background:var(--danger-bg);color:var(--danger);border:1px solid var(--danger);border-radius:var(--radius-md);padding:12px 20px;margin:0 0 20px;font-weight:600}
@@ -601,7 +601,10 @@ window.TEVES_PH_STYLE="background-image:url(\'" + window.TEVES_PH + "\');backgro
 @media(min-width:900px){.best-grid{grid-template-columns:repeat(4,1fr);gap:24px}}
 .best-grid .product{display:flex;flex-direction:column;min-width:0;width:auto;max-width:none;height:100%}
 .app-card.product,.app-card.tv-rel-card{display:flex;flex-direction:column;height:100%}
-.badge-best{position:absolute;top:9px;inset-inline-start:9px;z-index:2;line-height:0;filter:drop-shadow(0 1px 3px rgba(94,0,45,.5))}
+.badge-best{position:absolute;top:10px;inset-inline-end:10px;z-index:3;display:inline-flex;align-items:center;justify-content:center;padding:5px 11px;border-radius:999px;background:linear-gradient(135deg,#f8f1e4 0%,#ead6b3 100%);border:1px solid rgba(184,154,104,.55);color:#7c5c2b;font-size:11px;font-weight:800;line-height:1.2;letter-spacing:.01em;box-shadow:0 4px 12px rgba(184,154,104,.22);pointer-events:none}
+.tv-pp-card{position:relative}
+.tv-pp-meta-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:4px}.tv-pp-meta-row .tv-pp-cat{margin:0}.badge-best.tv-pp-best{position:static;display:inline-flex;margin:0;padding:5px 12px;font-size:11.5px;flex:0 0 auto}.tv-pp-add{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.badge-best[hidden]{display:none}
 
 .order-confirm-btn{width:100%;height:52px;border-radius:12px;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .22s cubic-bezier(.4,0,.2,1)}
 .order-confirm-btn:hover:not(:disabled){transform:translateY(-1px)}
@@ -1044,14 +1047,14 @@ window.TEVES_PH_STYLE="background-image:url(\'" + window.TEVES_PH + "\');backgro
 .free-shipping-box.is-free .free-shipping-fill{background-color:#1b7a43;background-image:repeating-linear-gradient(-45deg,rgba(255,255,255,.32) 0 8px,transparent 8px 16px),linear-gradient(90deg,#1b7a43,#2f9e5b);box-shadow:0 0 12px rgba(27,122,67,.45)}
 
 
-.page-shipping-bar{position:sticky;top:68px;z-index:40;padding:10px 0;background:#3A2118;border-top:1px solid rgba(184,154,104,.55);border-bottom:1px solid rgba(184,154,104,.65);box-shadow:0 10px 26px rgba(58,33,24,.32)}
+.page-shipping-bar{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:80;padding:9px 0 calc(9px + env(safe-area-inset-bottom,0px));background:#3A2118;border-top:1px solid rgba(184,154,104,.55);border-bottom:0;box-shadow:0 -8px 26px rgba(58,33,24,.28)}body.cart-page .page-shipping-bar{display:none!important}body.tv-bar-pad{padding-bottom:68px}
 .page-shipping-bar.tv-bar-wait{visibility:hidden}
 .page-shipping-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;cursor:pointer}
 .page-shipping-bar .free-shipping-text{margin:0;text-align:start;font-size:14px;flex:1 1 240px}
 .page-shipping-bar .free-shipping-track{flex:1 1 100%;max-width:none;order:3;height:12px;margin-top:2px}
 .page-shipping-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:#5e002d;color:#faf6f2;font-size:12px;font-weight:700;white-space:nowrap}
 .page-shipping-bar.is-free .page-shipping-badge{background:#1b7a43}
-@media(max-width:720px){.page-shipping-bar{top:56px;padding:9px 0}.page-shipping-inner{gap:8px}.page-shipping-bar .free-shipping-text{font-size:12.5px;flex:1 1 100%;text-align:center;animation:tvBarNudge 3.4s ease-in-out infinite}.page-shipping-bar .free-shipping-track{flex:1 1 100%;max-width:none;height:10px}.page-shipping-badge{display:none}}
+@media(max-width:720px){.page-shipping-bar{top:auto;bottom:0;padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px))}.page-shipping-inner{gap:8px}.page-shipping-bar .free-shipping-text{font-size:12.5px;flex:1 1 100%;text-align:center;animation:tvBarNudge 3.4s ease-in-out infinite}.page-shipping-bar .free-shipping-track{flex:1 1 100%;max-width:none;height:10px}.page-shipping-badge{display:none}}
 .page-shipping-bar .free-shipping-text{color:var(--tvbar-ink,#fbf3ea)}
 .page-shipping-bar .free-shipping-text strong{color:var(--tvbar-amt,#f6cf95)}
 .page-shipping-bar .free-shipping-track{background:var(--tvbar-track,rgba(255,255,255,.16));box-shadow:inset 0 1px 3px rgba(0,0,0,.45)}
@@ -1209,7 +1212,7 @@ body.tv-sub main > .tv-page-on{display:block!important}
 .tv-pp-price{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:0 0 14px}
 .tv-pp-prices{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .tv-pp-now{font-size:22px;font-weight:800;color:var(--wine);white-space:nowrap}
-.tv-pp-old{font-size:14.5px;font-weight:400;color:var(--muted);text-decoration:none;white-space:nowrap}
+.tv-pp-old{font-size:15px}
 .tv-pp-chip{background:#1b7a43;color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:5px 12px;white-space:nowrap;box-shadow:0 4px 12px rgba(27,122,67,.25)}
 .tv-pp-details{display:grid;gap:10px;margin:16px 0 0}
 .tv-pp-block{background:#faf6f2;border:1px solid rgba(184,154,104,.22);border-radius:14px;padding:13px 15px}
@@ -1430,6 +1433,299 @@ img.tv-img.tv-img-on{opacity:1}
   .app-disc,.tv-pp-chip,.modal-disc-chip{animation:none!important}
 }
 </style>
+<style id="tv-rose-theme-override">
+/* Seamless, continuous soft pastel blush-rose background across the entire site (excluding hero #home and cards) */
+main,
+body.tv-sub main {
+  background: linear-gradient(180deg, #f6e0ea 0%, #f1d2df 30%, #ecc6d6 60%, #f2d6e2 85%, #e8bed0 100%) !important;
+}
+.best-sellers,
+.products,
+.reviews,
+.social,
+.site-policies,
+#productPage,
+#policyPage,
+#policyPage.tv-inline {
+  background: transparent !important;
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+  box-shadow: none !important;
+}
+#productPage {
+  position: relative;
+  overflow: hidden;
+}
+#productPage .tv-pp-inner {
+  position: relative;
+  z-index: 1;
+}
+#productPage .tv-pp-related .section-head h2,
+#productPage .tv-pp-reviews h2 {
+  color: var(--wine, #5e002d);
+  text-shadow: none;
+}
+
+/* Keep cards light cream/white */
+.app-card,
+.review-card {
+  background-color: #faf6f2;
+}
+.tv-pp-card,
+.tv-pol-card,
+.tv-pp-pol,
+.modal-card,
+.cart-drawer,
+.drawer-section {
+  background-color: #fffdf9;
+}
+
+/* Delicate, clearly visible feminine ornaments & leaf shadows */
+.leaf-shadow {
+  color: #5e002d !important;
+  opacity: 0.11 !important;
+  filter: blur(1.4px) !important;
+}
+.ls-b1 { opacity: 0.11 !important; filter: blur(1.4px) !important; }
+.ls-p1 { opacity: 0.11 !important; filter: blur(1.4px) !important; }
+.ls-r1 { opacity: 0.11 !important; filter: blur(1.4px) !important; }
+.ls-s1 { opacity: 0.11 !important; filter: blur(1.4px) !important; }
+.ls-pp1 { top: 36%; left: -40px; width: 200px; height: 310px; transform: rotate(14deg); opacity: 0.14 !important; filter: blur(1.4px) !important; }
+
+.orn-vine {
+  opacity: 0.36 !important;
+  filter: brightness(0.58) contrast(1.18) saturate(1.15);
+}
+.orn-wave {
+  opacity: 0.40 !important;
+  filter: brightness(0.58) contrast(1.18) saturate(1.15);
+}
+.orn-branch {
+  opacity: 0.36 !important;
+  filter: brightness(0.58) contrast(1.18) saturate(1.15);
+}
+.orn-bf,
+.orn-ht {
+  opacity: 0.34 !important;
+  filter: brightness(0.68) contrast(1.15) saturate(1.1);
+}
+.orn-hb,
+.reviews .orn-gap.orn-top {
+  opacity: 0.38 !important;
+}
+
+/* Pearly ivory filigree ornaments on the deeper productPage mauve-blush background */
+#productPage .orn-vine,
+#productPage .orn-wave,
+#productPage .orn-branch,
+#productPage .orn-bf,
+#productPage .orn-ht {
+  opacity: 0.34 !important;
+  filter: brightness(1.5) contrast(1.15);
+}
+
+/* Subtle divider contrast on soft blush-rose background */
+.cat-divider:before,
+.cat-divider:after {
+  background: rgba(94, 0, 45, 0.16);
+}
+
+/* WhatsApp-style Verified Review Card & Focused Carousel (matching 1000102165.jpg with soft blush-rose palette) */
+.reviews .fc {
+  max-width: 560px;
+  margin: 0 auto;
+  padding-block-end: 50px;
+  padding-inline: 24px;
+}
+.reviews .fc .fc-viewport {
+  overflow: hidden !important;
+  padding-inline: 4px;
+  padding-block: 14px 22px;
+  margin-block: -10px -18px;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.reviews .fc .reviews-grid {
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.reviews .fc .reviews-grid > .review-card,
+.reviews .fc .reviews-grid > .review-thumb {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.reviews .fc .reviews-grid.text-reviews {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  width: max-content !important;
+  gap: 16px !important;
+}
+.reviews .fc .reviews-grid > .review-card.wa-review-card {
+  width: calc(var(--fc-vw, 300px) - 8px) !important;
+  background: #fffdf9 !important;
+  border: 1px solid rgba(184, 154, 104, 0.30) !important;
+  border-radius: 22px !important;
+  padding: 20px 22px 16px !important;
+  text-align: start !important;
+  box-shadow: 0 16px 38px rgba(94, 0, 45, 0.10) !important;
+}
+.wa-review-card .wa-rv-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.wa-review-card .wa-rv-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: #faf6f2;
+  border: 1px solid rgba(184, 154, 104, 0.28);
+  border-radius: 999px;
+  padding: 4px 12px 4px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #5e002d;
+}
+.wa-review-card .wa-rv-check {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: #1b9e5a;
+  color: #fff;
+  display: inline-grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+}
+.wa-review-card .wa-rv-stars {
+  color: #b89a68;
+  font-size: 16px;
+  letter-spacing: 2px;
+  line-height: 1;
+}
+.wa-review-card .wa-rv-author {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.wa-review-card .wa-rv-avatar {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  border-radius: 50%;
+  background: #f5dde7;
+  color: #5e002d;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  font-weight: 800;
+}
+.wa-review-card .wa-rv-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.wa-review-card .wa-rv-name {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #5e002d;
+  line-height: 1.4;
+}
+.wa-review-card .wa-rv-role {
+  font-size: 12px;
+  color: #7d5f6d;
+  line-height: 1.4;
+}
+.wa-review-card .wa-rv-text {
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.85;
+  color: #4a1c30;
+}
+.wa-review-card .wa-rv-time {
+  font-size: 11.5px;
+  color: #7d5f6d;
+  text-align: left;
+  direction: ltr;
+}
+.reviews .fc-controls {
+  inset: 0;
+  height: 100%;
+}
+.reviews .fc-btn {
+  top: calc(50% - 22px);
+  transform: translateY(-50%);
+  width: 38px;
+  height: 38px;
+  background: #fffdf9;
+  border: 1px solid rgba(184, 154, 104, 0.45);
+  color: #5e002d;
+  box-shadow: 0 6px 18px rgba(94, 0, 45, 0.12);
+}
+.reviews .fc-prev { inset-inline-start: 0; }
+.reviews .fc-next { inset-inline-end: 0; }
+.reviews .fc-dots {
+  inset-block-start: auto;
+  inset-block-end: 0;
+  inset-inline: 0;
+  height: 32px;
+}
+.reviews .fc-dot span {
+  width: 7px;
+  height: 7px;
+  background: rgba(94, 0, 45, 0.22);
+}
+.reviews .fc-dot[aria-current="true"] span {
+  width: 22px;
+  background: #b89a68;
+}
+@media (max-width: 480px) {
+  .reviews .fc { padding-inline: 18px; }
+  .wa-review-card { padding: 18px 16px 14px !important; }
+  .wa-review-card .wa-rv-text { font-size: 14px; }
+  .reviews .fc-btn { width: 34px; height: 34px; }
+}
+
+/* Active category circle indicator (since filter-tabs were removed) */
+.categories .cat .cat-circle {
+  transition: border-color .22s ease, box-shadow .22s ease, transform .22s ease;
+}
+.categories .cat.active .cat-circle {
+  border: 2px solid #5e002d;
+  box-shadow: 0 8px 20px rgba(94, 0, 45, 0.22);
+  transform: scale(1.04);
+}
+.categories .cat.active h3 {
+  color: #5e002d;
+  font-weight: 800;
+}
+.site-policies {
+  padding: 0 0 64px !important;
+}
+.site-policies .tv-pp-policies {
+  margin: 0;
+}
+</style>
+<style id="tv-reviews-empty-css">
+.rv-empty-note{margin:-10px auto 0;max-width:430px;text-align:center;font-size:15px;line-height:1.9;color:rgba(94,0,45,.78);font-weight:600}
+#reviews.tv-rv-empty .reviews-grid,#reviews.tv-rv-empty .reviews-more,#reviews.tv-rv-empty .rv-fc{display:none!important}
+</style>
+<style id="tv-toast-bottom-css">
+.teves-toast{top:auto;bottom:var(--tv-toast-bottom,24px);width:max-content;max-width:calc(100vw - 32px);transform:translate(-50%,14px)}
+.teves-toast.show{transform:translate(-50%,0)}
+.teves-toast-act.show:active{transform:translate(-50%,0) scale(.97)}
+@media(max-width:480px){.teves-toast{max-width:calc(100vw - 24px)}}
+</style>
+<style id="tv-pp-meta-gap-css">
+.tv-pp-meta-row{margin-bottom:12px}
+</style>
 </head>
 <body>
 <header class="header" id="header">
@@ -1452,7 +1748,7 @@ img.tv-img.tv-img-on{opacity:1}
 
 <main>
 
-<section class="section tv-pp-page" id="productPage" hidden>
+<section class="section tv-pp-page" id="productPage" hidden><div class="leaf-shadow ls-pp1" aria-hidden="true"><svg viewBox="0 0 200 320" xmlns="http://www.w3.org/2000/svg"><path d="M100 318 C 88 250 84 160 106 12" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="119.2" cy="269.0" rx="26.0" ry="10.1" fill="currentColor" transform="rotate(42.6 96.1 269.0)"/><ellipse cx="72.6" cy="232.3" rx="24.1" ry="9.3" fill="currentColor" transform="rotate(-45.4 94.0 232.3)"/><ellipse cx="112.6" cy="195.6" rx="22.2" ry="8.6" fill="currentColor" transform="rotate(47.3 92.9 195.6)"/><ellipse cx="75.1" cy="158.9" rx="20.4" ry="7.9" fill="currentColor" transform="rotate(-48.0 93.1 158.9)"/><ellipse cx="111.2" cy="122.2" rx="18.5" ry="7.2" fill="currentColor" transform="rotate(47.4 94.8 122.2)"/><ellipse cx="83.0" cy="85.4" rx="16.6" ry="6.4" fill="currentColor" transform="rotate(-45.6 97.7 85.4)"/><ellipse cx="114.7" cy="48.7" rx="14.7" ry="5.7" fill="currentColor" transform="rotate(42.8 101.6 48.7)"/></svg></div>
   <div class="tv-pp-inner">
     <button class="tv-pp-back" id="ppBack" type="button" aria-label="رجوع">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
@@ -1462,7 +1758,10 @@ img.tv-img.tv-img-on{opacity:1}
     <div class="tv-pp-card">
       <div class="tv-pp-img" id="ppGallery"></div>
       <div class="tv-pp-info">
-        <span class="tv-pp-cat" id="ppCat"></span>
+        <div class="tv-pp-meta-row">
+          <span class="tv-pp-cat" id="ppCat"></span>
+          <span class="badge-best tv-pp-best" id="ppBestBadge" hidden>الأكثر مبيعاً</span>
+        </div>
         <div class="tv-pp-head">
           <h1 class="tv-pp-name" id="ppName"></h1>
           <button class="tv-pp-share" type="button" id="ppShare" aria-label="مشاركة" title="مشاركة">
@@ -1473,7 +1772,7 @@ img.tv-img.tv-img-on{opacity:1}
         <div class="tv-pp-buy">
           <div class="tv-pp-price" id="ppPrice"></div>
           <div class="tv-pp-actions">
-            <button class="tv-pp-add" type="button" id="ppAdd">أضيفي لعربة التسوق</button>
+            <button class="tv-pp-add" type="button" id="ppAdd"><span>Add to cart</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l1 12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg></button>
             <div class="qty-stepper tv-pp-stepper" role="group" aria-label="الكمية">
               <button class="qty-step" type="button" id="ppQtyMinus" aria-label="تقليل الكمية">−</button>
               <span class="qty-value" id="ppQtyValue">1</span>
@@ -1527,12 +1826,7 @@ img.tv-img.tv-img-on{opacity:1}
       <div class="tv-rel-grid" id="ppRelated"></div>
       <button class="tv-rel-more" type="button" id="ppMore" hidden>عرض المزيد</button>
     </div>
-    <div class="tv-pp-policies" id="ppPolicies" hidden>
-      <div class="tv-pp-pol" data-pkey="policy_shipping" hidden><h3>سياسة الشحن</h3><p></p></div>
-      <div class="tv-pp-pol" data-pkey="policy_returns" hidden><h3>الاستبدال والاسترجاع</h3><p></p></div>
-      <div class="tv-pp-pol" data-pkey="policy_privacy" hidden><h3>الخصوصية</h3><p></p></div>
-      <div class="tv-pp-pol" data-pkey="policy_terms" hidden><h3>الشروط والأحكام</h3><p></p></div>
-    </div>
+
   </div>
 </section>
 
@@ -1542,16 +1836,15 @@ img.tv-img.tv-img-on{opacity:1}
   <div class="tv-ticker" id="tvTicker" aria-label="عروض الجمعة البيضاء"></div>
 
   <div class="container hero-content">
-    <span class="eyebrow reveal">NATURAL BEAUTY • MADE IN EGYPT</span>
+    <span class="eyebrow reveal">NATURAL BEAUTY</span>
     <h1 id="heroTitle">Natural Luxury<span id="heroSubtitle"></span></h1>
     <p class="hero-copy" id="heroDesc"></p>
     <a class="hero-cta reveal" href="#bestSellers">اكتشفي المنتجات</a>
     <p class="hero-tagline reveal">Teves.... لأنك تستحقين الأفضل.</p>
   </div>
-  <div class="hero-note"><div><b>100%</b>منتجات طبيعية</div><div><b>EGY</b>منتج مصري</div><div><b>Teves</b>عناية مثالية</div></div>
+  <div class="hero-note"><div><b>100%</b>منتجات طبيعية</div><div><b>Teves</b>عناية مثالية</div></div>
 </section>
 
-<div class="page-shipping-bar tv-bar-wait" id="pageFreeShippingBox" role="region" aria-label="شريط الشحن المجاني"><div class="container page-shipping-inner" onclick="toggleCart(true)"><div class="free-shipping-text" id="pageFreeShippingText">متبقي لك <strong>1250 جنيه</strong> على الشحن المجاني</div><div class="free-shipping-track" role="progressbar" aria-label="التقدم نحو الشحن المجاني" aria-valuemin="0" aria-valuemax="1250" aria-valuenow="0" id="pageFreeShippingProgress"><div class="free-shipping-fill" id="pageFreeShippingFill"></div></div><span class="page-shipping-badge" id="pageFreeShippingBadge">شحن مجاني عند 1250 ج</span></div></div>
 
 <section class="section best-sellers" id="bestSellers" hidden><div class="leaf-shadow ls-b1" aria-hidden="true"><svg viewBox="0 0 200 320" xmlns="http://www.w3.org/2000/svg"><path d="M100 318 C 88 250 84 160 106 12" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="119.2" cy="269.0" rx="26.0" ry="10.1" fill="currentColor" transform="rotate(42.6 96.1 269.0)"/><ellipse cx="72.6" cy="232.3" rx="24.1" ry="9.3" fill="currentColor" transform="rotate(-45.4 94.0 232.3)"/><ellipse cx="112.6" cy="195.6" rx="22.2" ry="8.6" fill="currentColor" transform="rotate(47.3 92.9 195.6)"/><ellipse cx="75.1" cy="158.9" rx="20.4" ry="7.9" fill="currentColor" transform="rotate(-48.0 93.1 158.9)"/><ellipse cx="111.2" cy="122.2" rx="18.5" ry="7.2" fill="currentColor" transform="rotate(47.4 94.8 122.2)"/><ellipse cx="83.0" cy="85.4" rx="16.6" ry="6.4" fill="currentColor" transform="rotate(-45.6 97.7 85.4)"/><ellipse cx="114.7" cy="48.7" rx="14.7" ry="5.7" fill="currentColor" transform="rotate(42.8 101.6 48.7)"/></svg></div>
   <div class="container">
@@ -1565,28 +1858,32 @@ img.tv-img.tv-img-on{opacity:1}
 <section class="section products" id="products"><div class="leaf-shadow ls-p1" aria-hidden="true"><svg viewBox="0 0 200 320" xmlns="http://www.w3.org/2000/svg"><path d="M100 318 C 88 250 84 160 106 12" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="119.2" cy="269.0" rx="26.0" ry="10.1" fill="currentColor" transform="rotate(42.6 96.1 269.0)"/><ellipse cx="72.6" cy="232.3" rx="24.1" ry="9.3" fill="currentColor" transform="rotate(-45.4 94.0 232.3)"/><ellipse cx="112.6" cy="195.6" rx="22.2" ry="8.6" fill="currentColor" transform="rotate(47.3 92.9 195.6)"/><ellipse cx="75.1" cy="158.9" rx="20.4" ry="7.9" fill="currentColor" transform="rotate(-48.0 93.1 158.9)"/><ellipse cx="111.2" cy="122.2" rx="18.5" ry="7.2" fill="currentColor" transform="rotate(47.4 94.8 122.2)"/><ellipse cx="83.0" cy="85.4" rx="16.6" ry="6.4" fill="currentColor" transform="rotate(-45.6 97.7 85.4)"/><ellipse cx="114.7" cy="48.7" rx="14.7" ry="5.7" fill="currentColor" transform="rotate(42.8 101.6 48.7)"/></svg></div>
   <div class="container">
     <div class="cat-divider" aria-hidden="true"><span></span></div>
+    <div class="products-tools reveal">
+      <label class="product-search" for="productSearch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg><input id="productSearch" type="search" inputmode="search" autocomplete="off" placeholder="ابحث عن منتج" aria-label="ابحث عن منتج"></label>
+      <div class="product-sort-wrap" id="productSortWrap">
+        <button type="button" class="product-sort-btn" id="productSortBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="productSortCard">
+          <svg class="sort-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16"/><path d="M3 8l4-4 4 4"/><path d="M17 20V4"/><path d="M13 16l4 4 4-4"/></svg>
+          <span class="sort-label">الترتيب</span>
+          <svg class="sort-chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="sort-card-menu" id="productSortCard" role="listbox" aria-label="ترتيب المنتجات" hidden>
+          <button type="button" class="sort-opt active" role="option" aria-selected="true" data-sort="default"><span>الترتيب الافتراضي</span><span class="sort-check" aria-hidden="true">✓</span></button>
+          <button type="button" class="sort-opt" role="option" aria-selected="false" data-sort="asc"><span>السعر: من الأقل للأعلى</span><span class="sort-check" aria-hidden="true">✓</span></button>
+          <button type="button" class="sort-opt" role="option" aria-selected="false" data-sort="desc"><span>السعر: من الأعلى للأقل</span><span class="sort-check" aria-hidden="true">✓</span></button>
+        </div>
+        <select id="productSort" class="product-sort" hidden aria-hidden="true" tabindex="-1"><option value="default">الترتيب الافتراضي</option><option value="asc">السعر: من الأقل للأعلى</option><option value="desc">السعر: من الأعلى للأقل</option></select>
+      </div>
+    </div>
     <div class="section-head reveal"><div><span class="eyebrow"></span><h2>منتجات Teves</h2></div></div>
     <div class="categories-wrap">
       <button class="cat-nav cat-prev" type="button" aria-label="الأقسام السابقة" onclick="scrollCategories(-1)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 5 16 12 9 19"/></svg></button>
       <div class="categories" id="categories">
-      <a class="cat reveal" href="#products" onclick="filterProducts('all')"><span class="cat-circle"><span class="cat-thumb cat4"></span></span><h3>الكل</h3></a>
-      <a class="cat reveal" href="#products" onclick="filterProducts('skincare')"><span class="cat-circle"><span class="cat-thumb cat1"></span></span><h3>العناية بالبشرة</h3></a>
-      <a class="cat reveal" href="#products" onclick="filterProducts('haircare')"><span class="cat-circle"><span class="cat-thumb cat2"></span></span><h3>العناية بالشعر</h3></a>
-      <a class="cat reveal" href="#products" onclick="filterProducts('beauty')"><span class="cat-circle"><span class="cat-thumb cat3"></span></span><h3>الجمال</h3></a>
+      <a class="cat reveal active" href="#products" data-cat="all" onclick="filterProducts('all')"><span class="cat-circle"><span class="cat-thumb cat4"></span></span><h3>الكل</h3></a>
+      <a class="cat reveal" href="#products" data-cat="skincare" onclick="filterProducts('skincare')"><span class="cat-circle"><span class="cat-thumb cat1"></span></span><h3>العناية بالبشرة</h3></a>
+      <a class="cat reveal" href="#products" data-cat="haircare" onclick="filterProducts('haircare')"><span class="cat-circle"><span class="cat-thumb cat2"></span></span><h3>العناية بالشعر</h3></a>
+      <a class="cat reveal" href="#products" data-cat="beauty" onclick="filterProducts('beauty')"><span class="cat-circle"><span class="cat-thumb cat3"></span></span><h3>الجمال</h3></a>
     </div>
       <button class="cat-nav cat-next" type="button" aria-label="الأقسام التالية" onclick="scrollCategories(1)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 5 8 12 15 19"/></svg></button>
-    </div>
-  
-    
-    <div class="filter-tabs reveal">
-      <button class="tab-btn active" onclick="filterProducts('all')">الكل</button>
-      <button class="tab-btn" onclick="filterProducts('skincare')">العناية بالبشرة</button>
-      <button class="tab-btn" onclick="filterProducts('haircare')">العناية بالشعر</button>
-      <button class="tab-btn" onclick="filterProducts('beauty')">الجمال</button>
-    </div>
-    <div class="products-tools reveal">
-      <label class="product-search" for="productSearch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg><input id="productSearch" type="search" inputmode="search" autocomplete="off" placeholder="ابحث عن منتج" aria-label="ابحث عن منتج"></label>
-      <select id="productSort" class="product-sort" aria-label="ترتيب المنتجات"><option value="default">الترتيب الافتراضي</option><option value="asc">السعر: من الأقل للأعلى</option><option value="desc">السعر: من الأعلى للأقل</option></select>
     </div>
     <div class="product-empty" id="productSearchEmpty" hidden>لا يوجد منتج بهذا الاسم</div>
 
@@ -1594,7 +1891,7 @@ img.tv-img.tv-img-on{opacity:1}
       <button class="slider-arrow next" type="button" onclick="scrollProducts(1)" aria-label="المنتجات التالية">→</button>
       <button class="slider-arrow prev" type="button" onclick="scrollProducts(-1)" aria-label="المنتجات السابقة">←</button>
       <div class="product-grid" id="productGrid">
-      <article class="product app-card reveal" data-category="skincare" onclick="openProduct('face')"><div class="product-img p1"></div><div class="app-card-body"><h3 class="app-name">Natural Face Care</h3><div class="app-price-row"><div class="app-prices"><span class="app-price">السعر يُضاف لاحقًا</span><s class="app-old"></s></div><button class="app-add" type="button" aria-label="إضافة إلى عربة التسوق" onclick="event.stopPropagation(); addToCart('face'); if (window.teves_cartToast) teves_cartToast('تمت الإضافة لعربة التسوق');"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button></div></div></article>
+      <article class="product app-card reveal" data-category="skincare" onclick="openProduct('face')"><div class="product-img p1"></div><div class="app-card-body"><h3 class="app-name">Natural Face Care</h3><div class="app-price-row"><div class="app-prices"><span class="app-price">السعر يُضاف لاحقًا</span><s class="app-old"></s></div></div></div><button class="app-add" type="button" aria-label="إضافة إلى عربة التسوق" onclick="event.stopPropagation(); addToCart('face'); if (window.teves_cartToast) teves_cartToast('تمت الإضافة لعربة التسوق');"><span>Add to cart</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l1 12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg></button></article>
       </div>
     </div>
   </div>
@@ -1613,6 +1910,17 @@ img.tv-img.tv-img-on{opacity:1}
   <div class="container"><div class="cat-divider" aria-hidden="true"><span></span></div></div>
   <div class="container social-grid">
     <div class="social-intro reveal"><div class="leaf-shadow ls-s1" aria-hidden="true"><svg viewBox="0 0 200 320" xmlns="http://www.w3.org/2000/svg"><path d="M100 318 C 88 250 84 160 106 12" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="119.2" cy="269.0" rx="26.0" ry="10.1" fill="currentColor" transform="rotate(42.6 96.1 269.0)"/><ellipse cx="72.6" cy="232.3" rx="24.1" ry="9.3" fill="currentColor" transform="rotate(-45.4 94.0 232.3)"/><ellipse cx="112.6" cy="195.6" rx="22.2" ry="8.6" fill="currentColor" transform="rotate(47.3 92.9 195.6)"/><ellipse cx="75.1" cy="158.9" rx="20.4" ry="7.9" fill="currentColor" transform="rotate(-48.0 93.1 158.9)"/><ellipse cx="111.2" cy="122.2" rx="18.5" ry="7.2" fill="currentColor" transform="rotate(47.4 94.8 122.2)"/><ellipse cx="83.0" cy="85.4" rx="16.6" ry="6.4" fill="currentColor" transform="rotate(-45.6 97.7 85.4)"/><ellipse cx="114.7" cy="48.7" rx="14.7" ry="5.7" fill="currentColor" transform="rotate(42.8 101.6 48.7)"/></svg></div><span class="eyebrow">STAY CONNECTED</span><h2>تابعي عالم Teves</h2><p>المحتوى الجديد، المنتجات، والتحديثات الرسمية، تابعي صفحات Teves الرسمية على منصات التواصل</p><a class="social-cta" target="_blank" rel="noopener noreferrer" data-setting="facebook_group_url" href="https://www.facebook.com/share/g/18Nfdqtuzd/?mibextid=NSMWBT"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2-.1-2 0-3.4 1.2-3.4 3.5V11H8.5v3h2.4v7z"/></svg>مجتمع Teves ladies الرسمي على فيسبوك</a><div class="social-alt"><a target="_blank" rel="noopener noreferrer" data-setting="facebook_page_url" href="https://www.facebook.com/share/14niUVBrLTy/"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2-.1-2 0-3.4 1.2-3.4 3.5V11H8.5v3h2.4v7z"/></svg>صفحة Teves الرسمية على فيسبوك</a><a target="_blank" rel="noopener noreferrer" data-setting="tiktok_url" href="https://www.tiktok.com/@vegan.cosmetics8?is_from_webapp=1&sender_device=pc"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>صفحة Teves الرسمية على TikTok</a></div></div>
+  </div>
+</section>
+
+<section class="section site-policies" id="sitePolicies" hidden>
+  <div class="container">
+    <div class="tv-pp-policies" id="ppPolicies" hidden>
+      <div class="tv-pp-pol" data-pkey="policy_shipping" hidden><h3>سياسة الشحن</h3><p></p></div>
+      <div class="tv-pp-pol" data-pkey="policy_returns" hidden><h3>الاستبدال والاسترجاع</h3><p></p></div>
+      <div class="tv-pp-pol" data-pkey="policy_privacy" hidden><h3>الخصوصية</h3><p></p></div>
+      <div class="tv-pp-pol" data-pkey="policy_terms" hidden><h3>الشروط والأحكام</h3><p></p></div>
+    </div>
   </div>
 </section>
 </main>
@@ -1671,15 +1979,31 @@ img.tv-img.tv-img-on{opacity:1}
 .receipt-msg{font-size:12.5px;color:#7d5f6d}
 .receipt-msg.err{color:#b3261e}
 
-    .products-tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;margin:0 0 22px}
+    .products-tools{position:relative;z-index:50;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;margin:0 0 22px}
+    .products-tools.reveal.visible{transform:none;will-change:auto}
     .product-search{position:relative;flex:1 1 260px;max-width:340px;display:flex;align-items:center;gap:8px;background:#fffdf9;border:1.5px solid rgba(94,0,45,.22);border-radius:999px;padding:0 14px;min-height:46px;box-shadow:0 6px 18px rgba(94,0,45,.06)}
     .product-search svg{flex:0 0 auto;color:#7d5f6d}
     .product-search input{flex:1 1 auto;width:100%;border:0;background:transparent;outline:none;font:inherit;font-size:14px;color:#5e002d;min-height:44px}
     .product-search input::placeholder{color:#9b7d89;opacity:1}
-    .product-sort{flex:0 1 auto;min-height:46px;padding:0 16px;border-radius:999px;border:1.5px solid rgba(94,0,45,.22);background:#fffdf9;color:#5e002d;font:inherit;font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 6px 18px rgba(94,0,45,.06)}
-    .product-search:focus-within,.product-sort:focus{border-color:#5e002d;outline:none}
+    .product-sort-wrap{position:relative;flex:0 0 auto;z-index:30}
+    .product-sort-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 15px;border-radius:999px;border:1.5px solid rgba(94,0,45,.22);background:#fffdf9;color:#5e002d;font:inherit;box-shadow:0 6px 18px rgba(94,0,45,.06);transition:border-color .2s,box-shadow .2s,background .2s;cursor:pointer}
+    .product-sort-btn:hover,.product-sort-wrap.open .product-sort-btn{border-color:#5e002d;box-shadow:0 8px 22px rgba(94,0,45,.12)}
+    .product-sort-btn .sort-ico{flex:0 0 auto;color:#5e002d;pointer-events:none}
+    .product-sort-btn .sort-label{font-size:13.5px;font-weight:700;color:#5e002d;white-space:nowrap;pointer-events:none}
+    .product-sort-btn .sort-chev{flex:0 0 auto;color:#9b7d89;pointer-events:none;transition:transform .25s ease}
+    .product-sort-wrap.open .product-sort-btn .sort-chev{transform:rotate(180deg)}
+    .sort-card-menu{direction:rtl;position:absolute;top:calc(100% + 10px);left:0;width:230px;background:rgba(255,253,249,.96);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(184,154,104,.38);border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:4px;box-shadow:0 20px 44px rgba(94,0,45,.16);z-index:60;opacity:0;transform:translateY(-8px) scale(.97);transition:opacity .28s cubic-bezier(.16,1,.3,1),transform .28s cubic-bezier(.16,1,.3,1)}
+    .sort-card-menu[hidden]{display:none}
+    .product-sort-wrap.open .sort-card-menu{opacity:1;transform:translateY(0) scale(1)}
+    .sort-opt{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border:0;border-bottom:1px solid rgba(94,0,45,.08);background:transparent;color:#5e002d;font:inherit;font-size:13.5px;font-weight:700;text-align:start;cursor:pointer;border-radius:12px;transition:background .18s,color .18s}
+    .sort-opt:last-child{border-bottom:none}
+    .sort-opt:hover{background:rgba(245,221,231,.55)}
+    .sort-opt.active{background:#f5dde7;color:#5e002d}
+    .sort-opt .sort-check{opacity:0;color:#b89a68;font-weight:800;font-size:14px}
+    .sort-opt.active .sort-check{opacity:1}
+    .product-search:focus-within{border-color:#5e002d;box-shadow:0 8px 22px rgba(94,0,45,.12);outline:none}
     .product-empty{margin:0 0 18px;text-align:center;color:#7d5f6d;font-size:14px}
-    @media(max-width:720px){.products-tools{gap:10px;flex-wrap:nowrap}.product-search{flex:1 1 0;min-width:0;max-width:none}.product-sort{flex:0 0 26%;max-width:26%;min-width:0;padding:0 10px;font-size:13px;text-overflow:ellipsis}}
+    @media(max-width:720px){.products-tools{gap:8px;flex-wrap:nowrap}.product-search{flex:1 1 0;min-width:0;max-width:none}.product-sort-btn{padding:0 13px;gap:5px}}
 
     
     .categories-wrap{position:relative}
@@ -1770,7 +2094,6 @@ img.tv-img.tv-img-on{opacity:1}
         <div class="footer-info">
            <span>Natural Luxury Perfect Care</span>
           <span>فخامة الطبيعة في كل قطرة.</span>
-          <span>صُنع في مصر 🇪🇬</span>
         </div>
       </div>
     </div>
@@ -1780,6 +2103,8 @@ img.tv-img.tv-img-on{opacity:1}
     </div>
   </div>
 </footer>
+
+<div class="page-shipping-bar tv-bar-wait" id="pageFreeShippingBox" role="region" aria-label="شريط الشحن المجاني"><div class="container page-shipping-inner" onclick="toggleCart(true)"><div class="free-shipping-text" id="pageFreeShippingText">متبقي لك <strong>1250 جنيه</strong> على الشحن المجاني</div><div class="free-shipping-track" role="progressbar" aria-label="التقدم نحو الشحن المجاني" aria-valuemin="0" aria-valuemax="1250" aria-valuenow="0" id="pageFreeShippingProgress"><div class="free-shipping-fill" id="pageFreeShippingFill"></div></div><span class="page-shipping-badge" id="pageFreeShippingBadge">شحن مجاني عند 1250 ج</span></div></div>
 
 <section class="section tv-pol-page" id="policyPage" hidden>
   <div class="tv-pp-inner">
@@ -2144,15 +2469,10 @@ img.tv-img.tv-img-on{opacity:1}
       grid.dataset.currentProductIndex = '0';
       grid.scrollTo({ left: 0, behavior: 'auto' });
     }
-    const tabs = document.querySelectorAll('.tab-btn');
-    
-    tabs.forEach(tab => {
-      const onclickAttr = tab.getAttribute('onclick') || '';
-      if(onclickAttr === "filterProducts('" + category + "')") {
-        tab.classList.add('active');
-      } else {
-        tab.classList.remove('active');
-      }
+    document.querySelectorAll('#categories .cat').forEach(catEl => {
+      const onclickAttr = catEl.getAttribute('onclick') || '';
+      const cKey = catEl.dataset.cat || ((/filterProducts\('([^']+)'\)/.exec(onclickAttr) || [])[1] || '');
+      catEl.classList.toggle('active', cKey === category);
     });
 
     products.forEach(p => {
@@ -2396,8 +2716,8 @@ try {
     const discTxt = tvDiscLabel(p.price, p.originalPrice, p.discountDisplay);
     const catAttr = (Array.isArray(p.categoryKeys) && p.categoryKeys.length ? p.categoryKeys : [p.categoryKey]).join(' ');
     const priceTxt = noPrice ? '\u0627\u0644\u0633\u0639\u0631 \u064a\u064f\u0636\u0627\u0641 \u0644\u0627\u062d\u0642\u064b\u0627' : fmtNum(p.price) + ' \u062c\u0646\u064a\u0647';
-    const oldTxt = hasDisc ? '\u0628\u062f\u0644\u0627\u064b \u0645\u0646 ' + fmtNum(p.originalPrice) + ' \u062c\u0646\u064a\u0647' : '';
-    return `<article class="product app-card reveal" data-category="${escapeValue(catAttr)}" onclick="openProduct('${escapeValue(id)}')"><div class="product-img ${escapeValue(p.image)}"${p.imageUrl ? ` style="background-image:url('${escapeValue(p.imageUrl)}')"` : PH_ATTR}>${best ? '<span class="badge-best" aria-label="الأكثر مبيعاً"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 2.2l2.9 6.5 7.1.7-5.3 4.8 1.5 7L12 17.3 5.8 21.2l1.5-7L2 9.4l7.1-.7z" fill="#b89a68" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round"/></svg></span>' : ''}${discTxt ? `<span class="app-disc app-disc-img">${escapeValue(discTxt)}</span>` : ''}</div><div class="app-card-body"><h3 class="app-name">${escapeValue(p.name)}</h3>${p.shortText ? `<p class="app-desc">${escapeValue(p.shortText)}</p>` : ''}<div class="app-price-row"><div class="app-prices"><span class="app-price">${escapeValue(priceTxt)}</span><s class="app-old">${escapeValue(oldTxt)}</s></div><button class="app-add" type="button" aria-label="\u0625\u0636\u0627\u0641\u0629 \u0625\u0644\u0649 \u0639\u0631\u0628\u0629 \u0627\u0644\u062a\u0633\u0648\u0642" onclick="event.stopPropagation(); addToCart('${escapeValue(id)}'); if (window.teves_cartToast) teves_cartToast('\u062a\u0645\u062a \u0627\u0644\u0625\u0636\u0627\u0641\u0629 \u0644\u0639\u0631\u0628\u0629 \u0627\u0644\u062a\u0633\u0648\u0642');">${ADD_SVG}</button></div></div></article>`;
+    const oldTxt = hasDisc ? fmtNum(p.originalPrice) : '';
+    return `<article class="product app-card reveal" data-category="${escapeValue(catAttr)}" onclick="openProduct('${escapeValue(id)}')"><div class="product-img ${escapeValue(p.image)}"${p.imageUrl ? ` style="background-image:url('${escapeValue(p.imageUrl)}')"` : PH_ATTR}>${(best || p.bestOrder != null) ? '<span class="badge-best">الأكثر مبيعاً</span>' : ''}${discTxt ? `<span class="app-disc app-disc-img">${escapeValue(discTxt)}</span>` : ''}</div><div class="app-card-body"><h3 class="app-name">${escapeValue(p.name)}</h3>${p.shortText ? `<p class="app-desc">${escapeValue(p.shortText)}</p>` : ''}<div class="app-price-row"><div class="app-prices"><span class="app-price">${escapeValue(priceTxt)}</span><s class="app-old">${escapeValue(oldTxt)}</s></div></div></div><button class="app-add" type="button" aria-label="\u0625\u0636\u0627\u0641\u0629 \u0625\u0644\u0649 \u0639\u0631\u0628\u0629 \u0627\u0644\u062a\u0633\u0648\u0642" onclick="event.stopPropagation(); addToCart('${escapeValue(id)}'); if (window.teves_cartToast) teves_cartToast('\u062a\u0645\u062a \u0627\u0644\u0625\u0636\u0627\u0641\u0629 \u0644\u0639\u0631\u0628\u0629 \u0627\u0644\u062a\u0633\u0648\u0642');"><span>Add to cart</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l1 12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg></button></article>`;
   }
 
   function renderBest(entries) {
@@ -2412,36 +2732,114 @@ try {
 
   let reviewList = [];
   let reviewIndex = 0;
+  let textReviewsList = [];
+
+  const DEFAULT_WA_REVIEWS = [];
+
+  let siteTextReviews = null;
+
+  function renderWaReviewCards(customItems) {
+    const section = document.getElementById('reviews');
+    const link = document.getElementById('navReviewsLink');
+    const gridEl = document.getElementById('reviewsGrid');
+    const items = Array.isArray(customItems)
+      ? customItems
+      : (Array.isArray(siteTextReviews) && siteTextReviews.length
+          ? siteTextReviews
+          : (textReviewsList.length ? textReviewsList : DEFAULT_WA_REVIEWS));
+    if (section) section.hidden = false;
+    if (link) link.hidden = false;
+    var isEmptyWall = !Array.isArray(items) || items.length === 0;
+    if (section) section.classList.toggle('tv-rv-empty', isEmptyWall);
+    var moreWrap0 = section ? section.querySelector('.reviews-more') : null;
+    if (moreWrap0) moreWrap0.hidden = isEmptyWall;
+    var oldNote = document.getElementById('tvReviewsEmptyNote');
+    if (oldNote) oldNote.parentNode.removeChild(oldNote);
+    if (isEmptyWall) {
+      if (gridEl) gridEl.innerHTML = '';
+      var note = document.createElement('p');
+      note.id = 'tvReviewsEmptyNote';
+      note.className = 'rv-empty-note';
+      note.textContent = 'رأيك يهمنا. شاركينا تجربتك مع Teves.';
+      var headEl = section ? section.querySelector('.section-head') : null;
+      if (headEl && headEl.parentNode) headEl.parentNode.insertBefore(note, headEl.nextSibling);
+      else if (section) section.appendChild(note);
+      return;
+    }
+    if (!gridEl) return;
+    gridEl.classList.add('text-reviews');
+    gridEl.innerHTML = items.map(r => {
+      const name = String(r.customer_name || r.name || 'عميلة Teves').trim() || 'عميلة Teves';
+      const displayName = r.fromSiteSettings ? name : (name.includes('عميلة Teves') ? name : (name + ' (عميلة Teves)'));
+      const initial = name.charAt(0) || 'ت';
+      const starsCount = Math.max(1, Math.min(5, Number(r.stars) || 5));
+      const starsStr = '★'.repeat(starsCount);
+      const role = r.role !== undefined && r.role !== null ? String(r.role).trim() : (r.city ? ('من ' + r.city) : (r.fromSiteSettings ? '' : 'إحدى عميلاتنا'));
+      const badge = r.badge !== undefined && r.badge !== null ? String(r.badge).trim() : 'رأي موثق عبر واتساب';
+      const time = r.time !== undefined && r.time !== null ? String(r.time).trim() : (r.fromSiteSettings ? '' : '9:46 am');
+      const cleanText = String(r.text || '').replace(/^"|"$/g, '').trim();
+      return '<article class="review-card wa-review-card">' +
+        '<div class="wa-rv-top">' +
+          (badge ? ('<span class="wa-rv-badge"><span class="wa-rv-check" aria-hidden="true">✓</span><span>' + escapeValue(badge) + '</span></span>') : '<span></span>') +
+          '<span class="wa-rv-stars" aria-label="تقييم ' + starsCount + ' من 5">' + starsStr + '</span>' +
+        '</div>' +
+        '<div class="wa-rv-author">' +
+          '<div class="wa-rv-avatar" aria-hidden="true">' + escapeValue(initial) + '</div>' +
+          '<div class="wa-rv-meta"><strong class="wa-rv-name">' + escapeValue(displayName) + '</strong>' + (role ? ('<span class="wa-rv-role">' + escapeValue(role) + '</span>') : '') + '</div>' +
+        '</div>' +
+        '<p class="wa-rv-text">' + escapeValue(cleanText) + '</p>' +
+        
+      '</article>';
+    }).join('');
+  }
 
   function renderReviews(rows) {
     reviewList = (rows || []).map(r => (r ? Object.assign({}, r, { image_url: safeUrl(r.image_url) }) : r)).filter(r => r && r.image_url);
     window.teves_reviewList = reviewList;
+    const withText = (rows || []).filter(r => r && r.text && String(r.text).trim());
+    if (withText.length) {
+      textReviewsList = withText;
+      renderWaReviewCards();
+    }
   }
 
   let wallList = [];
   let viewer = [];
   function renderWall(rows) {
-    let raw = '';
+    let raw = null;
     (rows || []).forEach(r => { if (r && r.key === 'site_reviews') raw = r.value; });
     let urls = [];
-    try {
-      const a = JSON.parse(raw || '[]');
-      if (Array.isArray(a)) urls = a.map(x => (typeof x === 'string' ? x : x && x.u)).filter(u => typeof u === 'string' && (/^https:\/\//i.test(u) || (DEMO && /^data:image\//i.test(u))));
-    } catch (e) { urls = []; }
+    let parsedText = null;
+    if (raw !== null && raw !== undefined && String(raw).trim() !== '') {
+      try {
+        const a = JSON.parse(raw);
+        if (Array.isArray(a)) {
+          const textItems = a.filter(x => x && typeof x === 'object' && typeof x.text === 'string' && x.text.trim()).map(x => ({
+            name: String(x.name || 'عميلة Teves').trim(),
+            role: x.role !== undefined && x.role !== null ? String(x.role).trim() : '',
+            badge: x.badge !== undefined && x.badge !== null ? String(x.badge).trim() : 'رأي موثق عبر واتساب',
+            stars: Math.max(1, Math.min(5, Number(x.stars) || 5)),
+            text: String(x.text).trim(),
+            time: x.time !== undefined && x.time !== null ? String(x.time).trim() : '',
+            fromSiteSettings: true
+          }));
+          if (textItems.length) {
+            parsedText = textItems;
+          } else if (a.length === 0) {
+            parsedText = [];
+          } else {
+            urls = a.map(x => (typeof x === 'string' ? x : x && x.u)).filter(u => typeof u === 'string' && (/^https:\/\//i.test(u) || (DEMO && /^data:image\//i.test(u))));
+          }
+        }
+      } catch (e) { urls = []; }
+    }
+    siteTextReviews = parsedText;
     wallList = urls.map(u => ({ image_url: u }));
-    const section = document.getElementById('reviews');
-    const link = document.getElementById('navReviewsLink');
-    const gridEl = document.getElementById('reviewsGrid');
+    renderWaReviewCards();
     const more = document.getElementById('reviewsMore');
-    const show = wallList.length > 0;
-    if (section) section.hidden = !show;
-    if (link) link.hidden = !show;
-    if (more) more.hidden = true;
-    if (!gridEl) return;
-    gridEl.classList.remove('text-reviews');
-    gridEl.innerHTML = wallList.map((r, i) =>
-      '<button type="button" class="review-thumb" data-src="wall" data-review="' + i + '" aria-label="عرض رأي العميل ' + (i + 1) + '"><img loading="lazy" decoding="async" alt="رأي عميل ' + (i + 1) + '" src="' + escapeValue(r.image_url) + '"></button>'
-    ).join('');
+    if (more) {
+      more.hidden = true;
+    }
   }
 
   function renderModalReviews(p) {
@@ -2563,6 +2961,8 @@ try {
     });
     box.innerHTML = html;
     box.hidden = !html;
+    var sec = document.getElementById('sitePolicies');
+    if (sec) sec.hidden = !html;
   }
 
   function applySettings(rows) {
@@ -2604,8 +3004,9 @@ try {
       if (!bar) return;
       bar.classList.remove('tv-bar-wait');
       var rawOn = String(s.bar_enabled == null ? '' : s.bar_enabled).trim().toLowerCase();
-      if (/^(false|0|off|no)$/.test(rawOn)) { bar.style.display = 'none'; return; }
+      if (/^(false|0|off|no)$/.test(rawOn)) { bar.style.display = 'none'; document.body.classList.remove('tv-bar-pad'); return; }
       bar.style.display = '';
+      document.body.classList.add('tv-bar-pad');
       var hex = tvHex(s.bar_color);
       var p = tvPalette(hex);
       bar.style.background = hex;
@@ -2637,10 +3038,14 @@ try {
     const ART = { skincare: 'cat1', haircare: 'cat2', beauty: 'cat3' };
     const circles = document.getElementById('categories');
     if (circles) {
+      const activeCatEl = circles.querySelector('.cat.active');
+      const activeCatKey = activeCatEl ? (activeCatEl.dataset.cat || ((/filterProducts\('([^']+)'\)/.exec(activeCatEl.getAttribute('onclick') || '') || [])[1] || '')) : 'all';
       [].slice.call(circles.querySelectorAll('.cat')).slice(1).forEach(n => n.remove());
       list.forEach(c => {
         const a = document.createElement('a');
-        a.className = 'cat reveal visible';
+        const cSlug = key(c);
+        a.className = 'cat reveal visible' + (activeCatKey === cSlug ? ' active' : '');
+        a.dataset.cat = cSlug;
         a.href = '#products';
         const ring = document.createElement('span'); ring.className = 'cat-circle';
         const th = document.createElement('span'); th.className = 'cat-thumb';
@@ -2742,7 +3147,7 @@ try {
         const hasDisc = p.price != null && p.originalPrice != null && p.originalPrice > p.price;
         const oldEl = document.getElementById('modalOldPrice');
         const chipEl = document.getElementById('modalDiscChip');
-        if (oldEl) { oldEl.hidden = !hasDisc; if (hasDisc) oldEl.textContent = 'بدلاً من ' + fmtNum(p.originalPrice) + ' جنيه'; }
+        if (oldEl) { oldEl.hidden = !hasDisc; if (hasDisc) oldEl.textContent = fmtNum(p.originalPrice); }
         var chipTxt = window.tvDiscLabel ? window.tvDiscLabel(p.price, p.originalPrice, p.discountDisplay) : '';
         if (chipEl) { chipEl.hidden = !chipTxt; chipEl.textContent = chipTxt; }
         if (window.teves_setModalQty) window.teves_setModalQty(1);
@@ -3756,8 +4161,36 @@ document.querySelectorAll('a.hero-cta[href="#bestSellers"]').forEach(function(a)
 
 (function () {
   var plan = {
-    products: [['vine', 'l flip', 'top:10%']],
-    contact: [['wave', 'l flip', 'top:0'], ['branch', 'r', 'bottom:8%']]
+    bestSellers: [
+      ['branch', 'r', 'top:6%'],
+      ['bf', 'r big', 'top:18%;right:6%'],
+      ['ht', 'l', 'bottom:14%;left:6%']
+    ],
+    products: [
+      ['vine', 'l flip', 'top:10%'],
+      ['branch', 'r', 'top:22%'],
+      ['bf', 'l', 'top:54%;left:4%'],
+      ['ht', 'r big', 'bottom:10%;right:5%'],
+      ['bf', 'r', 'top:8%;right:8%']
+    ],
+    reviews: [
+      ['wave', 'r', 'top:6%'],
+      ['bf', 'l big', 'bottom:12%;left:6%'],
+      ['ht', 'r', 'bottom:18%;right:7%']
+    ],
+    contact: [
+      ['wave', 'l flip', 'top:0'],
+      ['branch', 'r', 'bottom:8%'],
+      ['bf', 'r big', 'top:10%;right:7%'],
+      ['ht', 'l', 'bottom:16%;left:7%']
+    ],
+    productPage: [
+      ['vine', 'r', 'top:12%'],
+      ['branch', 'l flip', 'top:48%'],
+      ['bf', 'r big', 'top:6%;right:6%'],
+      ['ht', 'l big', 'bottom:14%;left:6%'],
+      ['bf', 'l', 'top:28%;left:5%']
+    ]
   };
   function sec(k) { return document.getElementById(k); }
   Object.keys(plan).forEach(function (k) {
@@ -3800,91 +4233,153 @@ document.querySelectorAll('a.hero-cta[href="#bestSellers"]').forEach(function(a)
   root.appendChild(ctr);
   var live = document.createElement('div'); live.className = 'fc-live'; live.setAttribute('aria-live', 'polite'); live.setAttribute('aria-atomic', 'true'); root.appendChild(live);
   var prev = ctr.querySelector('.fc-prev'), next = ctr.querySelector('.fc-next'), dotsBox = ctr.querySelector('.fc-dots');
-  var touching = false;
-  var slides = [], all = [], loop = false, dots = [], n = 0, cur = 0, userMoved = false, timer;
+  var slides = [], dots = [], n = 0, loop = false, idx = 0, stepPx = 300, baseOffset = 0, curX = 0;
+  var touching = false, dragging = false, userMoved = false;
+  var startX = 0, startY = 0, startTime = 0, dragDx = 0, lockDir = '';
   function rtl() { return getComputedStyle(vp).direction === 'rtl'; }
   function size() { root.style.setProperty('--fc-vw', vp.clientWidth + 'px'); }
+  function measure() {
+    if (!n) return;
+    var w = slides[0].getBoundingClientRect().width;
+    var gap = parseFloat(getComputedStyle(grid).columnGap) || 16;
+    stepPx = w + gap;
+    baseOffset = loop ? n : 0;
+  }
+  function xFor(pos) {
+    return (rtl() ? 1 : -1) * (baseOffset + pos) * stepPx;
+  }
+  function setTrack(x, animate, dur) {
+    curX = x;
+    if (!animate) {
+      grid.style.transition = 'none';
+      grid.style.transform = 'translate3d(' + x + 'px, 0, 0)';
+      void grid.offsetHeight;
+    } else {
+      var ms = dur || 450;
+      grid.style.transition = 'transform ' + ms + 'ms cubic-bezier(0.25, 0.85, 0.35, 1)';
+      grid.style.transform = 'translate3d(' + x + 'px, 0, 0)';
+    }
+  }
+  function normalize() {
+    if (!loop || !n) return;
+    if (idx < 0 || idx >= n) {
+      idx = ((idx % n) + n) % n;
+      setTrack(xFor(idx), false);
+    }
+  }
+  function updateUI() {
+    if (!n) return;
+    var active = loop ? (((idx % n) + n) % n) : Math.max(0, Math.min(n - 1, idx));
+    prev.setAttribute('aria-disabled', (!loop && active === 0) ? 'true' : 'false');
+    next.setAttribute('aria-disabled', (!loop && active === n - 1) ? 'true' : 'false');
+    dots.forEach(function (d, i) { if (i === active) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current'); });
+    if (userMoved) live.textContent = 'الشريحة ' + ar(active + 1) + ' من ' + ar(n);
+  }
+  function go(newIdx, animate, dur) {
+    if (!n) return;
+    if (!loop) newIdx = Math.max(0, Math.min(n - 1, newIdx));
+    else {
+      if (newIdx < -n) newIdx = -n;
+      if (newIdx >= 2 * n) newIdx = 2 * n - 1;
+    }
+    idx = newIdx;
+    setTrack(xFor(idx), animate !== false, dur);
+    updateUI();
+  }
   function collect() {
+    [].slice.call(grid.querySelectorAll('.rv-clone')).forEach(function (c) { c.remove(); });
     slides = [].slice.call(grid.children).filter(function (c) { return c.classList.contains('review-card') || c.classList.contains('review-thumb'); });
     n = slides.length; dotsBox.innerHTML = '';
     slides.forEach(function (s, i) {
       s.setAttribute('role', 'group'); s.setAttribute('aria-roledescription', 'slide'); s.setAttribute('aria-label', ar(i + 1) + ' من ' + ar(n));
       var b = document.createElement('button'); b.type = 'button'; b.className = 'fc-dot'; b.setAttribute('aria-label', 'الشريحة ' + ar(i + 1) + ' من ' + ar(n)); b.innerHTML = '<span></span>';
-      b.addEventListener('click', function () { userMoved = true; s.scrollIntoView({ inline: 'start', block: 'nearest', behavior: 'smooth' }); });
+      b.addEventListener('click', function () { userMoved = true; normalize(); go(i, true); });
       dotsBox.appendChild(b);
     });
     dots = [].slice.call(dotsBox.children); size();
-    
-    [].slice.call(grid.querySelectorAll('.rv-clone')).forEach(function (c) { c.remove(); });
-    loop = false; all = slides.slice();
-    if (n > 1 && grid.scrollWidth > vp.clientWidth - 8 + 1 && slides[0].getBoundingClientRect().width * n + 16 * (n - 1) > vp.clientWidth - 8 + 2) {
-      var k = Math.min(n, Math.ceil(vp.clientWidth / Math.max(1, slides[0].getBoundingClientRect().width)) + 1);
-      for (var j = 0; j < k; j++) {
-        var c = slides[j].cloneNode(true); c.classList.add('rv-clone'); c.setAttribute('aria-hidden', 'true'); c.setAttribute('tabindex', '-1'); c.removeAttribute('data-review');
-        grid.appendChild(c); all.push(c);
+    loop = false;
+    if (n > 1) {
+      var fragBefore = document.createDocumentFragment();
+      for (var j = 0; j < n; j++) {
+        var hc = slides[j].cloneNode(true); hc.classList.add('rv-clone'); hc.setAttribute('aria-hidden', 'true'); hc.setAttribute('tabindex', '-1'); hc.removeAttribute('data-review');
+        fragBefore.appendChild(hc);
+        var tc = slides[j].cloneNode(true); tc.classList.add('rv-clone'); tc.setAttribute('aria-hidden', 'true'); tc.setAttribute('tabindex', '-1'); tc.removeAttribute('data-review');
+        grid.appendChild(tc);
       }
+      grid.insertBefore(fragBefore, slides[0]);
       loop = true;
     }
-    update();
+    if (idx >= n) idx = 0;
+    measure();
+    setTrack(xFor(idx), false);
+    updateUI();
   }
-  function current() {
-    var r = vp.getBoundingClientRect(), rt = rtl(), edge = rt ? r.right : r.left, best = 0, bd = 1e9;
-    all.forEach(function (s, i) { var sr = s.getBoundingClientRect(), d = Math.abs((rt ? sr.right : sr.left) - edge); if (d < bd) { bd = d; best = i; } });
-    return best;
-  }
-  function atEnd() {
-    if (!n) return true;
-    if (loop) return false;
-    var r = vp.getBoundingClientRect(), s = slides[n - 1].getBoundingClientRect();
-    return rtl() ? s.left >= r.left - 6 : s.right <= r.right + 6;
-  }
-  function update() {
+  grid.addEventListener('transitionend', function (e) {
+    if (e.target === grid && e.propertyName === 'transform' && !touching) normalize();
+  });
+  function onStart(x, y) {
     if (!n) return;
-    cur = current(); if (loop) cur = cur % n; var end = atEnd();
-    prev.setAttribute('aria-disabled', cur === 0 ? 'true' : 'false');
-    next.setAttribute('aria-disabled', end ? 'true' : 'false');
-    dots.forEach(function (d, i) { if (i === cur) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current'); });
+    normalize();
+    touching = true; dragging = true; lockDir = ''; dragDx = 0;
+    startX = x; startY = y; startTime = Date.now();
+    setTrack(xFor(idx), false);
   }
-  function step(dir) {
-    if (!n) return;
-    var s = slides[0].getBoundingClientRect().width, gap = parseFloat(getComputedStyle(grid).columnGap) || 0;
-    vp.scrollBy({ left: (s + gap) * dir * (rtl() ? -1 : 1), behavior: 'smooth' });
+  function onMove(x, y, e) {
+    if (!dragging) return;
+    var dx = x - startX, dy = y - startY;
+    if (!lockDir) {
+      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+      lockDir = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
+    }
+    if (lockDir === 'y') { dragging = false; touching = false; return; }
+    if (e && e.cancelable) e.preventDefault();
+    dragDx = dx;
+    setTrack(xFor(idx) + dx, false);
   }
-  function wrap() {
-    if (!loop || touching) return;
-    var i = current(); if (i < n) return;
-    var r = vp.getBoundingClientRect(), rt = rtl(), a = slides[i - n].getBoundingClientRect(), b = all[i].getBoundingClientRect();
-    var delta = rt ? (a.right - b.right) : (a.left - b.left);
-    vp.style.scrollSnapType = 'none'; vp.scrollLeft += delta;
-    requestAnimationFrame(function () { vp.style.scrollSnapType = ''; });
+  function onEnd() {
+    if (!touching && !dragging) return;
+    touching = false; dragging = false; touch();
+    if (lockDir !== 'x') { go(idx, true); return; }
+    var dt = Math.max(1, Date.now() - startTime);
+    var vel = Math.abs(dragDx) / dt;
+    var threshold = Math.min(60, stepPx * 0.18);
+    if (Math.abs(dragDx) > threshold || vel > 0.25) {
+      userMoved = true;
+      var stepDir = (dragDx > 0 ? 1 : -1) * (rtl() ? 1 : -1);
+      go(idx + stepDir, true);
+    } else {
+      go(idx, true);
+    }
+    dragDx = 0; lockDir = '';
   }
-  prev.addEventListener('click', function () { if (prev.getAttribute('aria-disabled') === 'true') return; userMoved = true; step(-1); });
-  next.addEventListener('click', function () { if (next.getAttribute('aria-disabled') === 'true') return; userMoved = true; step(1); });
-  vp.addEventListener('keydown', function () { userMoved = true; });
-  vp.addEventListener('pointerdown', function () { userMoved = true; });
-  vp.addEventListener('scroll', function () { update(); clearTimeout(timer); timer = setTimeout(function () { wrap(); update(); if (userMoved && n) live.textContent = 'الشريحة ' + ar(cur + 1) + ' من ' + ar(n); }, 160); }, { passive: true });
-  window.addEventListener('resize', function () { clearTimeout(grid._rt); grid._rt = setTimeout(collect, 120); });
-  var INTERVAL = 2500, RESUME_AFTER = 2500;
+  vp.addEventListener('touchstart', function (e) { if (e.touches && e.touches.length === 1) { hovering = false; onStart(e.touches[0].clientX, e.touches[0].clientY); } }, { passive: true });
+  vp.addEventListener('touchmove', function (e) { if (e.touches && e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY, e); }, { passive: false });
+  vp.addEventListener('touchend', onEnd, { passive: true });
+  vp.addEventListener('touchcancel', onEnd, { passive: true });
+  vp.addEventListener('mousedown', function (e) { if (e.button !== 0) return; onStart(e.clientX, e.clientY); });
+  window.addEventListener('mousemove', function (e) { if (dragging) onMove(e.clientX, e.clientY, e); });
+  window.addEventListener('mouseup', function () { if (dragging) onEnd(); });
+  prev.addEventListener('click', function () { if (prev.getAttribute('aria-disabled') === 'true') return; userMoved = true; normalize(); go(idx - 1, true); });
+  next.addEventListener('click', function () { if (next.getAttribute('aria-disabled') === 'true') return; userMoved = true; normalize(); go(idx + 1, true); });
+  vp.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      userMoved = true; normalize();
+      var dir = (e.key === 'ArrowLeft' ? 1 : -1) * (rtl() ? 1 : -1);
+      go(idx + dir, true);
+    }
+  });
+  window.addEventListener('resize', function () { clearTimeout(grid._rt); grid._rt = setTimeout(function () { size(); measure(); setTrack(xFor(idx), false); }, 100); });
+  var INTERVAL = 2800, RESUME_AFTER = 1000;
   var mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
   var hovering = false, focused = false, lastTouch = 0, auto;
   function active() { return !mq.matches && !hovering && !focused && !touching && Date.now() - lastTouch >= RESUME_AFTER; }
   function touch() { lastTouch = Date.now(); }
-  function toFirst() {
-    var r = vp.getBoundingClientRect(), s = slides[0].getBoundingClientRect();
-    vp.scrollTo({ left: vp.scrollLeft + (rtl() ? (s.right - r.right + 4) : (s.left - r.left - 4)), behavior: 'smooth' });
-  }
-  function tick() { if (document.hidden || sect.hidden || !n || !active()) return; if (loop || !atEnd()) step(1); else toFirst(); }
-  root.addEventListener('mouseenter', function (e) { if (e.pointerType !== 'touch') hovering = true; });
-  root.addEventListener('mouseleave', function () { hovering = false; touch(); });
+  function tick() { if (document.hidden || sect.hidden || !n || !active()) return; normalize(); go(idx + 1, true, 560); }
+  root.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') hovering = true; });
+  root.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { hovering = false; touch(); } });
   root.addEventListener('focusin', function (e) { if (e.target.matches && e.target.matches(':focus-visible')) focused = true; });
   root.addEventListener('focusout', function () { focused = false; touch(); });
-  root.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse') touching = true; });
-  ['pointerup', 'pointercancel'].forEach(function (t) { document.addEventListener(t, function () { if (touching) { touching = false; touch(); } }); });
-  root.addEventListener('touchstart', function () { touching = true; }, { passive: true });
-  ['touchend', 'touchcancel'].forEach(function (t) { root.addEventListener(t, function () { touching = false; touch(); }, { passive: true }); });
-  root.addEventListener('wheel', touch, { passive: true });
-  root.addEventListener('keydown', touch);
-  var firstWait = 1000; 
+  var firstWait = 4200;
   function schedule() { clearTimeout(auto); var wait = firstWait || INTERVAL; firstWait = 0; auto = setTimeout(function () { tick(); schedule(); }, wait); }
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); schedule(); } }, { threshold: 0.3 });
@@ -3894,7 +4389,6 @@ document.querySelectorAll('a.hero-cta[href="#bestSellers"]').forEach(function(a)
   new MutationObserver(function (ms) { if (ms.every(function (m) { return [].every.call(m.addedNodes, function (x) { return x.classList && x.classList.contains('rv-clone'); }) && [].every.call(m.removedNodes, function (x) { return x.classList && x.classList.contains('rv-clone'); }); })) return; clearTimeout(grid._ct); grid._ct = setTimeout(collect, 30); }).observe(grid, { childList: true });
   collect();
 
-  
   if (!sect.querySelector('.orn-gap')) {
     var d = document.createElement('div'); d.className = 'orn-gap orn-top'; d.setAttribute('aria-hidden', 'true');
     d.style.backgroundImage = getComputedStyle(document.documentElement).getPropertyValue('--orn-hb');
@@ -4153,6 +4647,46 @@ document.querySelectorAll('a.hero-cta[href="#bestSellers"]').forEach(function(a)
   var sortEl = document.getElementById('productSort');
   var emptyEl = document.getElementById('productSearchEmpty');
   if (!grid || !searchEl || !sortEl) return;
+  (function () {
+    var wrap = document.getElementById('productSortWrap');
+    var btn = document.getElementById('productSortBtn');
+    var card = document.getElementById('productSortCard');
+    if (!wrap || !btn || !card) return;
+    function setOpen(on) {
+      if (on) {
+        card.hidden = false;
+        requestAnimationFrame(function () { wrap.classList.add('open'); });
+        btn.setAttribute('aria-expanded', 'true');
+      } else {
+        wrap.classList.remove('open');
+        btn.setAttribute('aria-expanded', 'false');
+        setTimeout(function () { if (!wrap.classList.contains('open')) card.hidden = true; }, 240);
+      }
+    }
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      setOpen(!wrap.classList.contains('open'));
+    });
+    card.addEventListener('click', function (e) {
+      var opt = e.target.closest('.sort-opt');
+      if (!opt) return;
+      var val = opt.getAttribute('data-sort') || 'default';
+      sortEl.value = val;
+      card.querySelectorAll('.sort-opt').forEach(function (o) {
+        var isA = o === opt;
+        o.classList.toggle('active', isA);
+        o.setAttribute('aria-selected', isA ? 'true' : 'false');
+      });
+      sortEl.dispatchEvent(new Event('change', { bubbles: true }));
+      setOpen(false);
+    });
+    document.addEventListener('click', function (e) {
+      if (wrap.classList.contains('open') && !wrap.contains(e.target)) setOpen(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && wrap.classList.contains('open')) setOpen(false);
+    });
+  })();
   var currentCat = 'all';
   var busy = false;
 
@@ -4452,6 +4986,7 @@ document.querySelectorAll('a.hero-cta[href="#bestSellers"]').forEach(function(a)
     qty = 1;
     var qEl = $('ppQtyValue'); if (qEl) qEl.textContent = '1';
 
+    var ppBest = $('ppBestBadge'); if (ppBest) ppBest.hidden = (p.bestOrder == null);
     var tvCatNames = { skincare: 'العناية بالبشرة', haircare: 'العناية بالشعر', beauty: 'الجمال', body: 'العناية بالجسم', makeup: 'مكياج' };
     var tvCatRaw = String(p.category || '').trim();
     var tvCatKey = String(p.categoryKey || tvCatRaw).toLowerCase();
@@ -4474,7 +5009,7 @@ document.querySelectorAll('a.hero-cta[href="#bestSellers"]').forEach(function(a)
       (discChip ? '<span class="tv-pp-chip">' + esc(discChip) + '</span>' : '') +
       '<span class="tv-pp-prices">' +
       '<span class="tv-pp-now">' + esc(noPrice ? 'السعر يُضاف لاحقًا' : fmt(p.price) + ' جنيه') + '</span>' +
-      (hasDisc ? '<span class="tv-pp-old">بدلاً من ' + esc(fmt(p.originalPrice)) + ' جنيه</span>' : '') +
+      (hasDisc ? '<span class="tv-pp-old">' + esc(fmt(p.originalPrice)) + '</span>' : '') +
       '</span>';
 
     
@@ -4557,14 +5092,14 @@ document.querySelectorAll('a.hero-cta[href="#bestSellers"]').forEach(function(a)
     var discTxt = tvDiscLabel(p.price, p.originalPrice, p.discountDisplay);
     return '<article class="app-card tv-rel-card" data-slug="' + esc(id) + '" onclick="openProduct(\'' + esc(id) + '\')">' +
       '<div class="product-img ' + esc(p.image || 'p1') + '"' + (p.imageUrl ? ' style="background-image:url(\'' + esc(p.imageUrl) + '\')"' : ' style="' + window.TEVES_PH_STYLE + '"') + '>' +
+      (p.bestOrder != null ? '<span class="badge-best">الأكثر مبيعاً</span>' : '') +
       (discTxt ? '<span class="app-disc app-disc-img">' + esc(discTxt) + '</span>' : '') + '</div>' +
       '<div class="app-card-body"><h3 class="app-name">' + esc(p.name) + '</h3>' +
       (p.shortText ? '<p class="app-desc">' + esc(p.shortText) + '</p>' : '') +
       '<div class="app-price-row"><div class="app-prices"><span class="app-price">' + esc(noPrice ? 'السعر يُضاف لاحقًا' : fmt(p.price) + ' جنيه') + '</span>' +
-      (hasDisc ? '<s class="app-old">بدلاً من ' + esc(fmt(p.originalPrice)) + ' جنيه</s>' : '') + '</div>' +
-      '<button class="app-add" type="button" aria-label="إضافة إلى عربة التسوق" onclick="event.stopPropagation(); addToCart(\'' + esc(id) + '\'); if (window.teves_cartToast) teves_cartToast(\'تمت الإضافة لعربة التسوق\');">' +
-      '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>' +
-      '</button></div></div></article>';
+      (hasDisc ? '<s class="app-old">' + esc(fmt(p.originalPrice)) + '</s>' : '') + '</div>' +
+      '</div></div>' +
+      '<button class="app-add" type="button" aria-label="إضافة إلى عربة التسوق" onclick="event.stopPropagation(); addToCart(\'' + esc(id) + '\'); if (window.teves_cartToast) teves_cartToast(\'تمت الإضافة لعربة التسوق\');"><span>Add to cart</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l1 12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg></button></article>';
   }
 
   function paintRelated() {
@@ -4651,7 +5186,7 @@ document.querySelectorAll('a.hero-cta[href="#bestSellers"]').forEach(function(a)
     var nowEl = $('ppOfferNow'), wasEl = $('ppOfferWas'), saveEl = $('ppOfferSave');
     if (m.disc > 0) {
       nowEl.textContent = fmt(m.total) + ' جنيه';
-      wasEl.hidden = false; wasEl.textContent = 'بدلاً من ' + fmt(m.sum) + ' جنيه';
+      wasEl.hidden = false; wasEl.textContent = fmt(m.sum);
       saveEl.hidden = true; saveEl.textContent = '';
     } else {
       nowEl.textContent = fmt(m.sum) + ' جنيه';
@@ -4753,8 +5288,19 @@ document.querySelectorAll('a.hero-cta[href="#bestSellers"]').forEach(function(a)
   });
 
   $('ppMore') && $('ppMore').addEventListener('click', function () {
-    relShown = Math.min(relAll.length, relShown + relCols() * 3);
-    paintRelated();
+    var grid = $('ppRelated');
+    var more = $('ppMore');
+    if (!grid) return;
+    var y = window.scrollY || window.pageYOffset || 0;
+    var prev = relShown;
+    var next = Math.min(relAll.length, relShown + relCols() * 3);
+    if (next > prev) {
+      var html = relAll.slice(prev, next).map(function (e) { return relCard(e[0], e[1]); }).join('');
+      grid.insertAdjacentHTML('beforeend', html);
+      relShown = next;
+    }
+    if (more) more.hidden = relAll.length <= relShown;
+    window.scrollTo({ top: y, behavior: 'auto' });
   });
 
   function back() {
@@ -5376,6 +5922,39 @@ body.tv-sub .reveal,body.tv-sub footer *{opacity:1!important;transform:none!impo
     ws.onerror = function () {};
   }
   connect();
+})();
+</script>
+<script id="tv-toast-bottom-js">
+(function () {
+  var root = document.documentElement;
+  function place() {
+    var bar = document.getElementById('pageFreeShippingBox') || document.querySelector('.page-shipping-bar');
+    var bottom = 24;
+    if (bar) {
+      var br = bar.getBoundingClientRect();
+      var cs = getComputedStyle(bar);
+      var onScreen = cs.visibility !== 'hidden' && br.height > 0 && br.bottom > window.innerHeight - 8;
+      if (onScreen) bottom = Math.round(window.innerHeight - br.top) + 12;
+    }
+    root.style.setProperty('--tv-toast-bottom', bottom + 'px');
+  }
+  function watch(node) {
+    if (!node || !node.classList || !node.classList.contains('teves-toast')) return;
+    place();
+    try { new MutationObserver(place).observe(node, { attributes: true, attributeFilter: ['class'] }); } catch (e) {}
+  }
+  document.addEventListener('DOMContentLoaded', function () {
+    [].forEach.call(document.querySelectorAll('.teves-toast'), watch);
+    try {
+      new MutationObserver(function (muts) {
+        muts.forEach(function (m) { [].forEach.call(m.addedNodes || [], watch); });
+      }).observe(document.body, { childList: true });
+    } catch (e) {}
+  });
+  window.addEventListener('scroll', place, { passive: true });
+  window.addEventListener('resize', place);
+  window.addEventListener('orientationchange', place);
+  place();
 })();
 </script>
 </body>
