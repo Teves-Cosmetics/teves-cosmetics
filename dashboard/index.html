@@ -2341,6 +2341,19 @@ button.view-tab{border-radius:0}
                 <span id="modalVisLabel" class="vis-label visible">ظاهر</span>
               </label>
             </div>
+            <div class="visibility-box" id="productNewBox">
+              <div>
+                <div style="font-weight:700; font-size:13px;">منتج جديد</div>
+                <div class="muted" style="font-size:11.5px;">لو مفعّل، المنتج يظهر في كاروسيل «الجديد من Teves» في الصفحة الرئيسية</div>
+              </div>
+              <label class="switch-wrap">
+                <span class="switch">
+                  <input type="checkbox" id="productNew">
+                  <span class="slider"></span>
+                </span>
+                <span class="vis-label" id="modalNewLabel">جديد</span>
+              </label>
+            </div>
 
             <div class="form-group full" id="galleryGroup">
               <label>صور المنتج <span class="muted" id="galleryCount">0 من 8</span></label>
@@ -4213,6 +4226,7 @@ window.TEVES_DEMO = (function () {
     switchModalTab('basicTab');
     $('productId').value = '';
     $('productVisible').checked = true;
+    if ($('productNew')) $('productNew').checked = false;
     $('productDiscountMode').value = 'amount';
     $('formTitle').textContent = 'إضافة منتج جديد';
     setFieldError('productPrice', ''); setFieldError('productOriginalPrice', ''); setFieldError('productName', '');
@@ -4238,6 +4252,7 @@ window.TEVES_DEMO = (function () {
     $('productId').value = p.id;
     $('productName').value = p.name || '';
     $('productVisible').checked = p.active !== false;
+    if ($('productNew')) $('productNew').checked = p.is_new === true;
     pickedCats = [];
     const curCat = String(p.category || '').trim();
     if (curCat) pickedCats.push(curCat);
@@ -4300,6 +4315,7 @@ window.TEVES_DEMO = (function () {
         price: v.price,
         original_price: v.orig,
         active: $('productVisible').checked,
+        is_new: (window.tvDash && window.tvDash.supportedIsNew && window.tvDash.supportedIsNew()) ? !!$('productNew').checked : undefined,
         short_description: $('productDescription').value.trim(),
         description: $('productFullDescription').value.trim(),
         suitable_for: $('productIndications').value.trim(),
@@ -5572,7 +5588,7 @@ window.TEVES_DEMO = (function () {
   if (!view) return;
   const KEY = 'site_reviews', MAX = 40;
   let list = [], loaded = false, loading = false, failed = false, busy = false, note = '', editIdx = -1;
-  let form = { name: '', role: 'إحدى عميلاتنا', badge: 'رأي موثق عبر واتساب', stars: 5, text: '', time: '' };
+  let form = { name: '', role: 'إحدى عميلاتنا', badge: '', stars: 5, text: '', time: '' };
   const esc = (v) => A().esc(v);
 
   const style = document.createElement('style');
@@ -5616,7 +5632,7 @@ window.TEVES_DEMO = (function () {
     return {
       name: String(x.name || x.customer_name || 'عميلة Teves').trim(),
       role: String(x.role || 'إحدى عميلاتنا').trim(),
-      badge: String(x.badge || 'رأي موثق عبر واتساب').trim(),
+      badge: String(x.badge || '').trim(),
       stars: Math.max(1, Math.min(5, Number(x.stars) || 5)),
       text: text,
       time: String(x.time || '').trim()
@@ -5643,7 +5659,7 @@ window.TEVES_DEMO = (function () {
 
   function resetForm() {
     editIdx = -1;
-    form = { name: '', role: 'إحدى عميلاتنا', badge: 'رأي موثق عبر واتساب', stars: 5, text: '', time: '' };
+    form = { name: '', role: 'إحدى عميلاتنا', badge: '', stars: 5, text: '', time: '' };
   }
 
   function render() {
@@ -5652,7 +5668,7 @@ window.TEVES_DEMO = (function () {
     const isEdit = editIdx >= 0 && editIdx < list.length;
     view.innerHTML =
       '<div class="sr-wrap">' +
-        '<div class="sr-head"><h3>آراء العملاء في الموقع (نصية)</h3><p>اكتب آراء العميلات، وعدّل عبارة التوثيق (مثل: رأي موثق عبر واتساب أو إنستغرام)، واسم العميلة والتقييم. لو القائمة فاضية القسم بيختفي من الموقع.</p></div>' +
+        '<div class="sr-head"><h3>آراء العملاء في الموقع (نصية)</h3><p>اكتب آراء العميلات واسم كل عميلة وتقييمها، وتظهر في الموقع بالترتيب.</p></div>' +
         '<div class="sr-form">' +
           '<h4 class="sr-form-title">' + (isEdit ? 'تعديل الرأي رقم ' + (editIdx + 1) : 'إضافة رأي عميل جديد') + '</h4>' +
           '<div class="sr-two">' +
@@ -5660,17 +5676,8 @@ window.TEVES_DEMO = (function () {
             '<div class="sr-f"><label for="srRole">الوصف تحت الاسم</label><input id="srRole" type="text" maxlength="60" placeholder="مثال: إحدى عميلاتنا" value="' + esc(form.role) + '"></div>' +
           '</div>' +
           '<div class="sr-two">' +
-            '<div class="sr-f"><label for="srBadge">عبارة التوثيق</label><input id="srBadge" type="text" maxlength="60" placeholder="مثال: رأي موثق عبر واتساب" value="' + esc(form.badge) + '">' +
-              '<div class="sr-presets">' +
-                '<button type="button" class="sr-pre" data-badge="رأي موثق عبر واتساب">واتساب</button>' +
-                '<button type="button" class="sr-pre" data-badge="رأي موثق عبر إنستغرام">إنستغرام</button>' +
-                '<button type="button" class="sr-pre" data-badge="رأي موثق عبر فيسبوك">فيسبوك</button>' +
-                '<button type="button" class="sr-pre" data-badge="تقييم عميلة مؤكدة">عميلة مؤكدة</button>' +
-              '</div>' +
-            '</div>' +
-            '<div class="sr-two">' +
-              '<div class="sr-f"><label for="srStars">التقييم</label><select id="srStars">' + [5,4,3,2,1].map(n => '<option value="' + n + '"' + (Number(form.stars) === n ? ' selected' : '') + '>' + n + ' نجوم</option>').join('') + '</select></div>' +
-              '<div class="sr-f"><label for="srTime">الوقت / التاريخ (اختياري)</label><input id="srTime" type="text" maxlength="30" placeholder="مثال: 9:46 am" value="' + esc(form.time) + '"></div>' +
+                        '<div class="sr-two">' +
+              '<div class="sr-f"><label for="srStars">التقييم</label><select id="srStars">' + [5,4,3,2,1].map(n => '<option value="' + n + '"' + (Number(form.stars) === n ? ' selected' : '') + '>' + n + ' نجوم</option>').join('') + '</select></div>' + esc(form.time) + '"></div>' +
             '</div>' +
           '</div>' +
           '<div class="sr-f"><label for="srText">نص الرأي *</label><textarea id="srText" maxlength="600" placeholder="اكتب نص تجربة العميلة هنا...">' + esc(form.text) + '</textarea></div>' +
@@ -5685,7 +5692,6 @@ window.TEVES_DEMO = (function () {
             '<div class="sr-tcard-top">' +
               '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
                 '<span class="sr-num-inline">' + (i + 1) + '</span>' +
-                (r.badge ? '<span class="sr-badge-pill"><i>✓</i><span>' + esc(r.badge) + '</span></span>' : '') +
               '</div>' +
               '<span class="sr-stars">' + '★'.repeat(r.stars || 5) + '</span>' +
             '</div>' +
@@ -5694,7 +5700,6 @@ window.TEVES_DEMO = (function () {
               '<div><strong>' + esc(r.name) + '</strong><span>' + esc(r.role) + '</span></div>' +
             '</div>' +
             '<p class="sr-text">' + esc(r.text) + '</p>' +
-            (r.time ? '<div class="sr-time">' + esc(r.time) + '</div>' : '') +
             '<div class="sr-acts">' +
               '<button type="button" class="sr-btn" data-act="edit" data-i="' + i + '"' + (busy ? ' disabled' : '') + '>تعديل</button>' +
               '<button type="button" class="sr-btn" data-act="up" data-i="' + i + '"' + (i === 0 || busy ? ' disabled' : '') + '>تقديم</button>' +
@@ -7880,9 +7885,17 @@ window.TEVES_DEMO = (function () {
       req('/rest/v1/products?select=related_mode&limit=1').then(function () { supported.related = true; }).catch(function () {}),
       req('/rest/v1/offers?select=id&limit=1').then(function () { supported.offers = true; }).catch(function () {}),
       req('/rest/v1/products?select=extra_categories&limit=1').then(function () { supported.cats = true; }).catch(function () {}),
-      req('/rest/v1/products?select=discount_display&limit=1').then(function () { supported.discount = true; }).catch(function () {})
+      req('/rest/v1/products?select=discount_display&limit=1').then(function () { supported.discount = true; }).catch(function () {}),
+      req('/rest/v1/products?select=is_new&limit=1').then(function () { supported.isNew = true; }).catch(function () {})
     ]).then(function () {
       if ($('relatedGroup')) $('relatedGroup').hidden = false;
+      if (!supported.isNew) {
+        var pn = $('productNew'), box = $('productNewBox');
+        if (pn) { pn.disabled = true; }
+        if (box) { box.style.opacity = '.5'; }
+        var lb = $('modalNewLabel');
+        if (lb) { lb.textContent = 'شغّل خطوة SQL أولاً'; }
+      }
     });
   }
   window.addEventListener('teves:dashboard', function () { probe(); });
@@ -7891,6 +7904,7 @@ window.TEVES_DEMO = (function () {
     supported: function () { return supported.related; },
     supportedCats: function () { return supported.cats; },
     supportedDiscount: function () { return supported.discount; },
+    supportedIsNew: function () { return !!supported.isNew; },
     mode: function () { return relMode; },
     ids: function () { return relIds.slice(); }
   };
