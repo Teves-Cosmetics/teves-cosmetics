@@ -5,7 +5,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <script>
-window.TEVES_BUILD = 'v74';
+window.TEVES_BUILD = 'v75';
 (function () {
   try {
     document.documentElement.setAttribute('data-teves-build', window.TEVES_BUILD);
@@ -1726,9 +1726,8 @@ body.tv-sub main {
 <style id="tv-pp-meta-gap-css">
 .tv-pp-meta-row{margin-bottom:12px}
 </style>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@12.2.0/swiper-bundle.min.css">
 <style id="tv-new-css">/* ===== «الجديد من Teves» — new arrivals carousel ===== */
-.tv-new{position:relative;overflow:hidden;padding:58px 0 48px;background:linear-gradient(180deg,rgba(255,250,249,0) 0%,rgba(255,249,248,.86) 9%,rgba(253,242,242,.93) 34%,rgba(253,242,242,.93) 80%,rgba(253,242,242,.86) 90%,rgba(253,242,242,0) 100%);border:0}
+.tv-new{position:relative;overflow:hidden;padding:58px 0 48px;background:none;border:0}
 .tv-new[hidden]{display:none!important}
 .tv-new .leaf-shadow{color:#e8cdb8;opacity:.5}
 .tv-new .ls-n1{width:150px;height:238px;inset-inline-start:-44px;top:10px}
@@ -1742,67 +1741,36 @@ body.tv-sub main {
 .tv-new-orn i{flex:1;height:1px;background:linear-gradient(90deg,rgba(201,160,148,0),rgba(201,160,148,.9))}
 .tv-new-orn i + i{background:linear-gradient(90deg,rgba(201,160,148,.9),rgba(201,160,148,0))}
 .tv-new-orn svg{width:30px;height:30px;flex:0 0 auto;color:#b89a68}
-.tv-new-carousel{position:relative;z-index:1}
-.tv-new-swiper{overflow:hidden;padding:6px 0 2px}
-.tv-new-swiper .swiper-wrapper{align-items:stretch}
-.tv-new-swiper .swiper-slide{height:auto;display:flex}
-.tv-new-card{width:100%;display:flex;flex-direction:column;background:#fffdf9;border:1px solid rgba(184,154,104,.34);border-radius:20px;overflow:hidden;box-shadow:0 12px 28px rgba(94,0,45,.09);cursor:pointer;transform:scale(.85);transform-origin:50% 50%;transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .45s ease,border-color .45s ease;outline:none;-webkit-tap-highlight-color:transparent}
-.tv-new-swiper .swiper-slide-active .tv-new-card{transform:scale(1);box-shadow:0 20px 44px rgba(94,0,45,.16);border-color:rgba(184,154,104,.66)}
-.tv-new-card:focus-visible{box-shadow:0 0 0 3px rgba(184,154,104,.5),0 20px 44px rgba(94,0,45,.16)}
-.tv-new-media{position:relative;width:100%;aspect-ratio:1/1;background:#faf6f2;overflow:hidden}
-.tv-new-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;padding:0;display:block}
-.tv-new-ph{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#fbe7e3,#f2d8d3)}
-.tv-new-badge{position:absolute;top:9px;inset-inline-start:9px;z-index:2;display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:999px;background:linear-gradient(135deg,#c9a227 0%,#e4c87e 46%,#d9b95e 62%,#c9a227 100%);color:#3b2408;font-size:10.5px;font-weight:800;letter-spacing:.04em;line-height:1.95;border:1px solid rgba(255,250,235,.55);box-shadow:0 3px 10px rgba(120,86,20,.3),inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 0 rgba(120,86,20,.25);pointer-events:none;text-shadow:0 1px 0 rgba(255,255,255,.35)}
-.tv-new-body{padding:11px 14px 15px;display:flex;flex-direction:column;gap:4px;flex:1;text-align:center}
-.tv-new-name{margin:0;color:var(--wine);font-size:14.5px;font-weight:800;line-height:1.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tv-new-desc{margin:0;color:#7d5f6d;font-size:12px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:calc(2 * 1.6em)}
-.tv-new-arrow{position:absolute;top:calc(50% - 46px);transform:translateY(-50%);z-index:6;width:34px;height:34px;padding:0;border-radius:50%;border:1px solid rgba(184,154,104,.7);background:rgba(255,253,249,.95);color:var(--wine);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 8px 20px rgba(94,0,45,.16);transition:background .25s,color .25s,border-color .25s}
-.tv-new-arrow:hover{background:var(--wine);color:#fdf3ec;border-color:var(--wine)}
-.tv-new-arrow[hidden]{display:none!important}
-.tv-new-prev{inset-inline-start:2px}
-.tv-new-next{inset-inline-end:2px}
-.tv-new-arrow svg{width:16px;height:16px;display:block}
-.tv-new-dots{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:16px;min-height:10px}
-.tv-new-dots[hidden]{display:none!important}
-.tv-new-dot{width:8px;height:8px;padding:0;border:0;border-radius:999px;background:rgba(94,0,45,.22);cursor:pointer;transition:width .3s ease,background .3s ease}
-.tv-new-dot.on{width:22px;background:linear-gradient(90deg,#b89a68,#c9a094)}
-.tv-new-single .tv-new-slide{width:min(360px,86%)!important;flex:0 0 auto;margin-inline:auto}
+/* ===== v16: spec-driven coverflow stage (المرفق) ===== */
+.tv-new-carousel{position:relative;z-index:1;width:100vw;margin-inline:calc(50% - 50vw);padding:0}
+.tvc-stage{position:relative;z-index:1;height:360px;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;perspective:1000px;direction:ltr;max-width:640px;margin:0 auto}
+.tvc-stage:active{cursor:grabbing}
+.tvc-glow{position:absolute;left:50%;top:180px;width:400px;height:360px;transform:translate(-50%,-50%);border-radius:50%;background:#fff;filter:blur(52px);opacity:.95;pointer-events:none;z-index:0}
+@media(min-width:768px){.tvc-glow{width:760px;height:400px;filter:blur(78px);opacity:1}}
+.tvc-card{position:absolute;left:50%;top:38px;width:196px;height:286px;margin-left:-98px;box-sizing:border-box;border-radius:22px;border:1.5px solid #CDB68C;background:#FFFDF8;overflow:hidden;will-change:transform}
+.tvc-card img{display:block;width:100%;height:206px;object-fit:cover;object-position:center;pointer-events:none;background:#f4ece2}
+.tvc-badge{position:absolute;top:8px;right:8px;z-index:2;display:inline-flex;align-items:center;gap:3px;padding:1px 9px;border-radius:999px;background:linear-gradient(135deg,#c9a227 0%,#e4c87e 46%,#d9b95e 62%,#c9a227 100%);color:#3b2408;font-size:10px;font-weight:800;line-height:1.95;letter-spacing:.02em;border:1px solid rgba(255,250,235,.55);box-shadow:0 3px 10px rgba(120,86,20,.35),inset 0 1px 0 rgba(255,255,255,.6);pointer-events:none;direction:rtl;text-shadow:0 1px 0 rgba(255,255,255,.35)}
+.tvc-name{direction:rtl;text-align:center;color:#5E0A2E;font-size:17px;font-weight:500;line-height:1.25;padding:18px 8px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tvc-desc{direction:rtl;text-align:center;color:#7d5f6d;font-size:11.5px;line-height:1.4;padding:4px 10px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tvc-shine{position:absolute;top:-50px;left:0;width:90px;height:390px;opacity:0;pointer-events:none;background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.15) 20%,rgba(255,255,255,.75) 48%,rgba(225,242,255,.3) 60%,transparent 70%,rgba(255,255,255,.55) 82%,transparent 90%)}
+.tvc-dots{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:9px;row-gap:8px;margin:14px auto 0;min-height:12px;max-width:calc(100% - 48px);direction:ltr}
+.tvc-dot{position:relative;width:7px;height:7px;padding:0;border:0;border-radius:999px;background:rgba(94,10,46,.22);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .25s ease,transform .25s ease,box-shadow .25s ease}
+.tvc-dot:after{content:"";position:absolute;inset:-9px;border-radius:999px}
+.tvc-dot.on{background:#B89A68;transform:scale(1.35);box-shadow:0 0 0 2px rgba(184,154,104,.18)}
+.tvc-dot:focus-visible{outline:2px solid #5E0A2E;outline-offset:3px}
 @media(max-width:600px){
   .tv-new{padding:44px 0 38px}
   .tv-new-head{margin-bottom:20px}
-  .tv-new-arrow{width:28px;height:28px;top:calc(50% - 40px)}
-  .tv-new-arrow svg{width:14px;height:14px}
-  .tv-new-prev{inset-inline-start:0}
-  .tv-new-next{inset-inline-end:0}
-  .tv-new-body{padding:9px 11px 13px}
-  .tv-new-name{font-size:13.5px}
-  .tv-new-desc{font-size:11.5px}
-  .tv-new-badge{font-size:9.5px;padding:1px 9px}
 }
 @media(min-width:768px){.tv-new{padding:70px 0 58px}}
-@media(min-width:1024px){.tv-new-name{font-size:15.5px}.tv-new-desc{font-size:12.5px}.tv-new-card{border-radius:22px}}
-@media(min-width:1300px){.tv-new-prev{inset-inline-start:-48px}.tv-new-next{inset-inline-end:-48px}}
-@media(prefers-reduced-motion:reduce){.tv-new-card{transition:none}.tv-new-dot{transition:none}}
+
 /* ===== review card, after removing the badge and the customer avatar ===== */
 .reviews .fc .reviews-grid > .review-card.wa-review-card{display:flex;flex-direction:column;height:auto;align-self:stretch}
 .wa-review-card .wa-rv-top{justify-content:flex-end;margin-bottom:8px}
 .wa-review-card .wa-rv-author{gap:0;margin-bottom:10px}
 .wa-review-card .wa-rv-text{margin-bottom:0}
 
-/* ===== v4: edge-to-edge slides, soft shadow, no clipping, vertical rise ===== */
 .tv-new-carousel{width:100vw;margin-inline:calc(50% - 50vw)}
-.tv-new-swiper{padding:6px 0 0}
-.tv-new-swiper .swiper-slide{height:auto;display:flex;box-sizing:border-box;padding:0 0 36px}
-.tv-new-swiper .tv-new-slide{width:min(280px,78vw)}
-.tv-new-card{box-shadow:0 18px 40px -20px rgba(94,0,45,.22),0 1px 2px -1px rgba(94,0,45,.05)}
-.tv-new-swiper .swiper-slide-active .tv-new-card{box-shadow:0 28px 56px -24px rgba(94,0,45,.26),0 1px 2px -1px rgba(94,0,45,.05)}
-@keyframes tvRiseIn{0%{transform:translate3d(0,104%,0) scale(.86);opacity:0}10%{opacity:1}70%{transform:translate3d(0,0,0) scale(1.012)}100%{transform:translate3d(0,0,0) scale(1);opacity:1}}
-@keyframes tvRiseOut{0%{transform:translate3d(0,0,0) scale(1);opacity:1}35%{opacity:.55}100%{transform:translate3d(0,-88%,0) scale(.88);opacity:0}}
-.tv-new-card.tv-rise-in{animation:tvRiseIn .58s cubic-bezier(.22,.68,.18,1) both}
-.tv-new-card.tv-rise-out{animation:tvRiseOut .58s cubic-bezier(.4,.1,.7,.2) both}
-@media(min-width:768px){.tv-new-swiper .tv-new-slide{width:min(430px,54vw)}}
-@media(min-width:1024px){.tv-new-swiper .tv-new-slide{width:min(525px,40vw)}}
-@media(prefers-reduced-motion:reduce){.tv-new-card.tv-rise-in,.tv-new-card.tv-rise-out{animation:none}}
 /* review cards: edge to edge */
 .reviews .fc{width:100vw;max-width:none;margin-inline:calc(50% - 50vw);padding-inline:0}
 .reviews .fc .fc-viewport{padding-inline:0;border-radius:0}
@@ -1947,14 +1915,7 @@ body.tv-sub main {
       <h2 id="tvNewTitle">الجديد من Teves</h2>
       <span class="tv-new-orn" aria-hidden="true"><i></i><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 22c0-6 0-11 1.6-16" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M13.4 9.6c2.2-.5 4-1.9 5-4-2.5-.3-4.6.7-5 4z" fill="currentColor" opacity=".85"/><path d="M12.9 14.2c-2.3-.4-4.2-1.8-5.3-4 2.6-.4 4.9.6 5.3 4z" fill="currentColor" opacity=".7"/><path d="M13.1 18.6c2-.5 3.6-1.7 4.5-3.6-2.3-.3-4.1.6-4.5 3.6z" fill="currentColor" opacity=".6"/></svg><i></i></span>
     </div>
-    <div class="tv-new-carousel">
-      <button class="tv-new-arrow tv-new-prev" type="button" id="tvNewPrev" aria-label="المنتج السابق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 5 16 12 9 19"/></svg></button>
-      <button class="tv-new-arrow tv-new-next" type="button" id="tvNewNext" aria-label="المنتج التالي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 5 8 12 15 19"/></svg></button>
-      <div class="swiper tv-new-swiper" id="tvNewSwiper" dir="rtl">
-        <div class="swiper-wrapper" id="tvNewWrapper"></div>
-      </div>
-    </div>
-    <div class="tv-new-dots" id="tvNewDots" aria-label="التنقل بين المنتجات الجديدة"></div>
+    <div class="tv-new-carousel" id="tevesNewCarousel"></div>
   </div>
 </section>
 
@@ -3136,6 +3097,11 @@ try {
       if (window.TEVES_BEST_HIDDEN) { secB.hidden = true; return; }
       var gridB = document.getElementById('bestGrid');
       if (gridB && gridB.querySelector('.product')) secB.hidden = false;
+    }());
+    (function () {
+      var rawNew = String(s.newarrivals_enabled == null ? '' : s.newarrivals_enabled).trim().toLowerCase();
+      window.TEVES_NEW_HIDDEN = /^(false|0|off|no)$/.test(rawNew);
+      if (window.TEVES_NEW_HIDDEN) { var secN = document.getElementById('newArrivals'); if (secN) secN.hidden = true; }
     }());
   }
 
@@ -6095,32 +6061,20 @@ body.tv-sub .reveal,body.tv-sub footer *{opacity:1!important;transform:none!impo
   place();
 })();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/swiper@12.2.0/swiper-bundle.min.js"></script>
 <script id="tv-new-js">
 (function () {
   'use strict';
   var sec = document.getElementById('newArrivals');
-  if (!sec) return;
-  var wrap = document.getElementById('tvNewWrapper');
-  var dotsEl = document.getElementById('tvNewDots');
-  var btnPrev = document.getElementById('tvNewPrev');
-  var btnNext = document.getElementById('tvNewNext');
-  var swEl = document.getElementById('tvNewSwiper');
-  if (!wrap || !dotsEl || !swEl) return;
+  var root = document.getElementById('tevesNewCarousel');
+  if (!sec || !root) return;
 
   var cfg = window.TEVES_CONFIG || {};
   var BASE = String(cfg.supabaseUrl || cfg.url || '').replace(/\/$/, '');
   var KEY = String(cfg.supabaseAnonKey || cfg.anonKey || '');
   if (!BASE || !KEY) return;
 
-  var reduce = false;
-  try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (eR) {}
+  var PH = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="196" height="206"><rect width="196" height="206" fill="#f4ece2"/></svg>');
 
-  function esc(v) {
-    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-    });
-  }
   function safeUrl(u) {
     var v = String(u == null ? '' : u).trim();
     if (!/^https:\/\//i.test(v)) return '';
@@ -6128,205 +6082,131 @@ body.tv-sub .reveal,body.tv-sub footer *{opacity:1!important;transform:none!impo
   }
   function cleanText(p) {
     var raw = String(p.short_description || p.description || '');
-    raw = raw.replace(/\[\[\/?b\]\]/g, ' ').replace(/\s+/g, ' ').trim();
-    return raw;
-  }
-  function cardHTML(p, i) {
-    var name = String(p.name == null ? '' : p.name).trim();
-    var desc = cleanText(p);
-    var img = safeUrl(p.image_url) || (Array.isArray(p.images) ? safeUrl(p.images[0]) : '');
-    var slug = String(p.slug == null ? '' : p.slug);
-    return '<div class="swiper-slide tv-new-slide" data-i="' + i + '">' +
-      '<article class="tv-new-card" role="button" tabindex="0" data-slug="' + esc(slug) + '" aria-label="' + esc(name) + '">' +
-        '<div class="tv-new-media">' +
-          (img ? '<img src="' + esc(img) + '" alt="' + esc(name) + '" loading="lazy" decoding="async">' : '<span class="tv-new-ph" aria-hidden="true"></span>') +
-          '<span class="tv-new-badge">\u2726 جديد</span>' +
-        '</div>' +
-        '<div class="tv-new-body">' +
-          '<h3 class="tv-new-name">' + esc(name) + '</h3>' +
-          (desc ? '<p class="tv-new-desc">' + esc(desc) + '</p>' : '') +
-        '</div>' +
-      '</article></div>';
+    return raw.replace(/\[\[\/?b\]\]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   function openProduct(slug) {
     if (!slug) return;
     if (typeof window.openProduct === 'function') { window.openProduct(slug); return; }
     location.hash = '#product/' + encodeURIComponent(slug);
   }
-  wrap.addEventListener('click', function (e) {
-    var card = e.target && e.target.closest ? e.target.closest('.tv-new-card') : null;
-    if (!card) return;
-    openProduct(card.getAttribute('data-slug'));
-  });
-  wrap.addEventListener('keydown', function (e) {
-    if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
-    var card = e.target && e.target.closest ? e.target.closest('.tv-new-card') : null;
-    if (!card) return;
-    e.preventDefault();
-    openProduct(card.getAttribute('data-slug'));
-  });
 
-  var dots = [];
-  function paintDots(n) {
-    dotsEl.innerHTML = '';
-    dots = [];
-    for (var i = 0; i < n; i++) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'tv-new-dot';
-      b.setAttribute('data-i', String(i));
-      b.setAttribute('aria-label', 'المنتج ' + (i + 1) + ' من ' + n);
-      dotsEl.appendChild(b);
-      dots.push(b);
-    }
-  }
-  function setDot(i) {
-    for (var k = 0; k < dots.length; k++) {
-      if (k === i) { dots[k].classList.add('on'); dots[k].setAttribute('aria-current', 'true'); }
-      else { dots[k].classList.remove('on'); dots[k].removeAttribute('aria-current'); }
-    }
-  }
-  function activeCardIndex() {
-    var sl = null;
-    try { if (swiper && swiper.slides && swiper.slides[swiper.activeIndex]) sl = swiper.slides[swiper.activeIndex]; } catch (eS) {}
-    if (!sl) sl = swEl.querySelector('.swiper-slide-active');
-    if (!sl) return 0;
-    var n = Number(sl.getAttribute('data-i'));
-    return isFinite(n) ? n : 0;
-  }
-
-  var swiper = null;
-  var realCount = 0;
-
-  function build(rows) {
-    var list = (rows || []).filter(function (p) { return p && p.slug && p.name; });
-    realCount = list.length;
-    if (!realCount) return;
-
-    var single = realCount === 1;
-    var cycles = 1;
-    if (!single) {
-      var need = 9;
-      cycles = Math.max(1, Math.ceil(need / realCount));
-    }
-    var one = '';
-    for (var i = 0; i < realCount; i++) one += cardHTML(list[i], i);
-    var html = '';
-    for (var c = 0; c < cycles; c++) html += one;
-    wrap.innerHTML = html;
-
-    sec.hidden = false;
-
-    if (single) {
-      sec.classList.add('tv-new-single');
-      dotsEl.hidden = true;
-      btnPrev.hidden = true;
-      btnNext.hidden = true;
-      return;
-    }
-
-    paintDots(realCount);
-    setDot(0);
-
-    if (!window.Swiper) {
-      swEl.classList.add('tv-new-fallback');
-      dotsEl.hidden = true;
-      btnPrev.hidden = true;
-      btnNext.hidden = true;
-      return;
-    }
-
-    swiper = new window.Swiper(swEl, {
-      slidesPerView: 'auto',
-      spaceBetween: 12,
-      centeredSlides: true,
-      autoHeight: true,
-      loop: true,
-      loopAdditionalSlides: 2,
-      speed: 620,
-      grabCursor: true,
-      watchSlidesProgress: true,
-      slideToClickedSlide: false,
-      autoplay: reduce ? false : { delay: 4000, disableOnInteraction: false, pauseOnMouseEnter: false },
-      navigation: { nextEl: btnNext, prevEl: btnPrev },
-      breakpoints: {
-        768: { spaceBetween: 16 },
-        1024: { spaceBetween: 20 }
-      },
-      on: {
-        init: function () { setDot(activeCardIndex()); },
-        slideChange: function () { setDot(activeCardIndex()); },
-        slideChangeTransitionStart: function () { riseStart(); }
-      }
+  /* ===== المرفق: TevesCarousel — نفس الأرقام والحركة، الاتجاه من اليمين لليسار ===== */
+  function TevesCarousel(root, products) {
+    if (!products.length) return;
+    var list = products.slice();
+    while (list.length < 6) list = list.concat(products);
+    root.innerHTML = '<span class="tvc-glow" aria-hidden="true"></span><div class="tvc-stage"></div><div class="tvc-dots" role="tablist" aria-label="\u0645\u0646\u062a\u062c\u0627\u062a \u0627\u0644\u062c\u062f\u064a\u062f"></div>';
+    var st = root.querySelector('.tvc-stage'), dotsBox = root.querySelector('.tvc-dots');
+    var N = list.length, WAIT = 2800, M = products.length;
+    var cards = list.map(function (p) {
+      var c = document.createElement('div'); c.className = 'tvc-card';
+      var img = document.createElement('img'); img.src = p.image || PH; img.alt = p.name; img.draggable = false;
+      var name = document.createElement('div'); name.className = 'tvc-name'; name.textContent = p.name;
+      var desc = document.createElement('div'); desc.className = 'tvc-desc'; desc.textContent = p.desc || '';
+      var badge = document.createElement('span'); badge.className = 'tvc-badge'; badge.textContent = '\u2726 جديد';
+      c.append(img, badge, name, desc);
+      var sh = document.createElement('div'); sh.className = 'tvc-shine';
+      c.appendChild(sh);
+      st.appendChild(c); return c;
     });
-
-    function riseClear() {
-      var on = swEl.querySelectorAll('.tv-new-card.tv-rise-in, .tv-new-card.tv-rise-out');
-      for (var i = 0; i < on.length; i++) { on[i].classList.remove('tv-rise-in'); on[i].classList.remove('tv-rise-out'); }
+    var dots = [];
+    for (var di = 0; di < M; di++) {
+      var d = document.createElement('button');
+      d.type = 'button'; d.className = 'tvc-dot'; d.setAttribute('role', 'tab');
+      d.setAttribute('aria-label', '\u0627\u0644\u0645\u0646\u062a\u062c ' + (di + 1));
+      d.dataset.i = String(di);
+      dotsBox.appendChild(d); dots.push(d);
     }
-    swEl.addEventListener('animationend', function (ev) {
-      var t = ev.target;
-      if (t && t.classList) { t.classList.remove('tv-rise-in'); t.classList.remove('tv-rise-out'); }
-    }, true);
-    function riseStart() {
-      if (reduce) return;
-      riseClear();
-      try {
-        var inSlide = swiper.slides[swiper.activeIndex];
-        var outSlide = swiper.slides[swiper.previousIndex];
-        var cin = inSlide ? inSlide.querySelector('.tv-new-card') : null;
-        var cout = outSlide ? outSlide.querySelector('.tv-new-card') : null;
-        if (cout && cout !== cin) cout.classList.add('tv-rise-out');
-        if (cin) cin.classList.add('tv-rise-in');
-      } catch (eR) {}
+    var curDot = -1;
+    function syncDots() {
+      var base = ((Math.round(pos) % N) + N) % N;
+      var idx = base % M;
+      if (idx === curDot) return;
+      curDot = idx;
+      dots.forEach(function (d2, j) {
+        var on = j === idx;
+        d2.classList.toggle('on', on);
+        d2.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
     }
-
-    try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { try { swiper.update(); } catch (eF) {} }); } catch (eFF) {}
-    window.addEventListener('resize', function () { try { swiper.update(); } catch (eW) {} });
-
-    function keepAlive() {
-      try {
-        if (!swiper || !swiper.autoplay || reduce) return;
-        swiper.autoplay.start();
-      } catch (eK) {}
-    }
-    function rearmSoon(ms) { return function () { setTimeout(keepAlive, ms || 60); }; }
-    swEl.addEventListener('touchend', rearmSoon(80), { passive: true });
-    swEl.addEventListener('touchcancel', rearmSoon(80), { passive: true });
-    swEl.addEventListener('pointerup', rearmSoon(80));
-    swEl.addEventListener('mouseup', rearmSoon(80));
-    swEl.addEventListener('mouseleave', rearmSoon(80));
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) keepAlive(); });
-    window.addEventListener('focus', keepAlive);
-    window.addEventListener('pageshow', function () { setTimeout(keepAlive, 120); setTimeout(keepAlive, 900); });
-    window.addEventListener('orientationchange', function () { setTimeout(keepAlive, 400); });
-    window.addEventListener('resize', function () { setTimeout(keepAlive, 400); });
-    setInterval(function () {
-      if (document.hidden || !swiper || !swiper.autoplay || reduce) return;
-      if (!swiper.autoplay.running) keepAlive();
-    }, 3000);
-
-    dotsEl.addEventListener('click', function (e) {
-      var b = e.target && e.target.closest ? e.target.closest('.tv-new-dot') : null;
-      if (!b || !swiper) return;
-      var want = Number(b.getAttribute('data-i'));
-      if (!isFinite(want)) want = 0;
-      var target = -1, best = 1e9;
-      for (var k = 0; k < swiper.slides.length; k++) {
-        var d = Number(swiper.slides[k].getAttribute('data-i'));
-        if (d !== want) continue;
-        var dist = Math.abs(k - swiper.activeIndex);
-        if (dist < best) { best = dist; target = k; }
-      }
-      if (target >= 0) swiper.slideTo(target);
+    dotsBox.addEventListener('click', function (e) {
+      var b2 = e.target.closest ? e.target.closest('.tvc-dot') : null;
+      if (!b2) return;
+      var j = parseInt(b2.dataset.i, 10); if (isNaN(j)) return;
+      var base = Math.round(pos), cur = ((base % M) + M) % M;
+      var delta = ((j - cur) % M + M) % M; if (delta > M / 2) delta -= M;
+      target = base + delta; vel = 0;
+      last = arrived = performance.now();
     });
+    var pos = 0, vel = 0, target = 0, drag = false, sx = 0, sy = 0, sp = 0, lx = 0, lt = 0, fling = 0, moved = false, hit = -1, last = performance.now(), prev = last, arrived = last;
+    var offset = function (i) { var o = ((i - pos) % N + N) % N; if (o > N / 2) o -= N; return o; };
+    function frame(t) {
+      var dt = Math.max(0, Math.min((t - prev) / 1000, 0.033)); prev = t;
+      if (!drag && t - last > WAIT) { target = Math.round(target) - 1; last = t; arrived = t; }
+      if (!drag) { vel += ((target - pos) * 90 - vel * 17) * dt; pos += vel * dt; }
+      cards.forEach(function (c, i) {
+        var o = offset(i), k = Math.abs(o), q = Math.max(-1, Math.min(1, o)), near = Math.max(0, 1 - k);
+        var y = near * Math.sin(t / 600) * 5 - near * 6;
+        c.style.transform = 'translate3d(' + (q * 118 + (o - q) * 46) + 'px,' + y + 'px,' + (-Math.min(k, 1) * 150 - Math.max(0, k - 1) * 60) + 'px) rotateY(' + (-q * 50) + 'deg) scale(' + (1 + near * 0.06) + ')';
+        c.style.zIndex = 100 - Math.round(k * 20);
+        c.style.opacity = Math.max(0, 1 - Math.max(0, k - 1.6) * 1.4);
+        c.style.filter = 'brightness(' + (1 - Math.min(k, 1.5) * 0.3) + ')';
+        var p = (t - arrived - 350) / 1100, s = c.lastChild;
+        s.style.opacity = near > 0.9 && p > 0 && p < 1 ? 1 : 0;
+        s.style.transform = 'translateX(' + (-130 + p * 400) + 'px) rotate(18deg)';
+      });
+      syncDots();
+      requestAnimationFrame(frame);
+    }
+    st.addEventListener('pointerdown', function (e) {
+      drag = true; moved = false; vel = 0; fling = 0; sx = lx = e.clientX; sy = e.clientY; lt = e.timeStamp; sp = pos;
+      hit = cards.findIndex(function (c) { return c.contains(e.target); });
+      try { st.setPointerCapture(e.pointerId); } catch (eC) {}
+    });
+    st.addEventListener('pointermove', function (e) {
+      if (!drag) return;
+      if (Math.abs(e.clientX - sx) > 6 || Math.abs(e.clientY - sy) > 8) moved = true;
+      pos = sp - (e.clientX - sx) / 150;
+      var d = e.timeStamp - lt; if (d > 0) fling = -(e.clientX - lx) / 150 / d * 1000;
+      lx = e.clientX; lt = e.timeStamp;
+    });
+    function up(e) {
+      if (!drag) return; drag = false;
+      if (e.type === 'pointercancel') { target = Math.round(pos); }
+      else if (!moved && hit >= 0) {
+        var o = offset(hit);
+        if (Math.abs(o) < 0.5) { var pr = list[hit]; if (pr && pr.slug) openProduct(pr.slug); target = Math.round(pos); }
+        else { target = Math.round(pos + o); }
+      } else { var f = e.timeStamp - lt < 80 ? fling : 0; target = Math.round(pos + Math.max(-2, Math.min(2, f * 0.2))); vel = f; }
+      last = arrived = performance.now();
+    }
+    st.addEventListener('pointerup', up);
+    st.addEventListener('pointercancel', up);
+    requestAnimationFrame(frame);
   }
 
-  var url = BASE + '/rest/v1/products?select=*&active=eq.true&is_new=eq.true&order=created_at.desc';
+  var Q = '/rest/v1/products?select=*&active=eq.true&is_new=eq.true&order=';
   var headers = /^sb_/.test(KEY) ? { apikey: KEY } : { apikey: KEY, Authorization: 'Bearer ' + KEY };
-  fetch(url, { cache: 'no-store', headers: headers })
-    .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
-    .then(function (rows) { build(Array.isArray(rows) ? rows : []); })
+  function load(orderClause) {
+    return fetch(BASE + Q + orderClause, { cache: 'no-store', headers: headers })
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); });
+  }
+  load('new_order.asc.nullslast,created_at.desc')
+    .catch(function () { return load('created_at.desc'); })
+    .then(function (rows) {
+      var list = (rows || []).filter(function (p) { return p && p.name; }).map(function (p) {
+        return {
+          name: String(p.name).trim(),
+          image: safeUrl(p.image_url) || (Array.isArray(p.images) ? safeUrl(p.images[0]) : ''),
+          desc: cleanText(p),
+          slug: String(p.slug == null ? '' : p.slug)
+        };
+      });
+      if (!list.length) return;
+      TevesCarousel(root, list);
+      if (window.TEVES_NEW_HIDDEN) { sec.hidden = true; return; }
+      sec.hidden = false;
+    })
     .catch(function () { /* zero products or failed load: the section stays hidden */ });
 })();
 </script>
