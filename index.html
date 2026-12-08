@@ -1401,12 +1401,12 @@ img.tv-img{opacity:0;transition:opacity .35s ease}
 img.tv-img.tv-img-on{opacity:1}
 @media(prefers-reduced-motion:reduce){.tv-shimmer{animation:none}img.tv-img{transition:none}}
 
-.tv-pp-buy{position:static;display:grid!important;gap:0;margin:18px 0 0}
-.tv-pp-actions{display:flex;align-items:center;gap:10px}
-.tv-pp-actions .tv-pp-add{flex:1;min-width:0;width:auto;margin:0;min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 16px}
-.tv-pp-actions .tv-pp-stepper{flex:0 0 auto;height:48px;border-radius:999px;background:#fff;border:1.5px solid rgba(184,154,104,.45);display:inline-flex;align-items:center;padding:0 4px;gap:2px}
-.tv-pp-actions .tv-pp-stepper .qty-step{width:34px;height:38px;border:0;background:transparent;color:var(--wine);font-size:18px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
-.tv-pp-actions .tv-pp-stepper .qty-value{min-width:24px;text-align:center;font-weight:800;font-size:15px;color:var(--bean)}
+.tv-pp-buy{position:static;display:grid!important;gap:0;margin:14px 0 18px}
+.tv-pp-actions{display:flex;align-items:center;gap:8px}
+.tv-pp-actions .tv-pp-add{flex:1;min-width:0;width:auto;margin:0;min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;font-size:clamp(12.5px,3.6vw,14.5px);white-space:nowrap}
+.tv-pp-actions .tv-pp-stepper{flex:0 0 auto;height:48px;border-radius:999px;background:#fff;border:1.5px solid rgba(184,154,104,.45);display:inline-flex;align-items:center;padding:0 4px;gap:0}
+.tv-pp-actions .tv-pp-stepper .qty-step{width:30px;height:38px;border:0;background:transparent;color:var(--wine);font-size:17px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.tv-pp-actions .tv-pp-stepper .qty-value{min-width:20px;text-align:center;font-weight:800;font-size:14.5px;color:var(--bean)}
 .cart-item-controls{position:relative;margin-top:10px!important}
 .cart-item-controls::before{content:"الكمية";position:static;order:9;margin-left:4px;font-size:13px;font-weight:800;color:#8a6a3a;direction:rtl;letter-spacing:.02em}
 
@@ -1468,6 +1468,17 @@ img.tv-img.tv-img-on{opacity:1}
           </button>
         </div>
         <p class="tv-pp-short" id="ppShort" hidden></p>
+        <div class="tv-pp-buy">
+          <div class="tv-pp-price" id="ppPrice"></div>
+          <div class="tv-pp-actions">
+            <button class="tv-pp-add" type="button" id="ppAdd">أضيفي لعربة التسوق</button>
+            <div class="qty-stepper tv-pp-stepper" role="group" aria-label="الكمية">
+              <button class="qty-step" type="button" id="ppQtyMinus" aria-label="تقليل الكمية">−</button>
+              <span class="qty-value" id="ppQtyValue">1</span>
+              <button class="qty-step" type="button" id="ppQtyPlus" aria-label="زيادة الكمية">+</button>
+            </div>
+          </div>
+        </div>
         <div class="tv-pp-details" id="ppDetails"></div>
         <div class="tv-offer" id="ppOffer" hidden>
           <div class="tv-offer-body">
@@ -1501,17 +1512,6 @@ img.tv-img.tv-img-on{opacity:1}
           </div>
         </div>
 
-        <div class="tv-pp-buy">
-          <div class="tv-pp-price" id="ppPrice"></div>
-          <div class="tv-pp-actions">
-            <button class="tv-pp-add" type="button" id="ppAdd">أضيفي لعربة التسوق</button>
-            <div class="qty-stepper tv-pp-stepper" role="group" aria-label="الكمية">
-              <button class="qty-step" type="button" id="ppQtyMinus" aria-label="تقليل الكمية">−</button>
-              <span class="qty-value" id="ppQtyValue">1</span>
-              <button class="qty-step" type="button" id="ppQtyPlus" aria-label="زيادة الكمية">+</button>
-            </div>
-          </div>
-        </div>
       </div>
     </div>
 
@@ -5231,5 +5231,94 @@ body.tv-sub .reveal,body.tv-sub footer *{opacity:1!important;transform:none!impo
 .tv-pp-more-btn[hidden]{display:none}
 #reviews.section{padding-top:0}
 </style>
+<script id="tv-fly-to-cart">
+(function () {
+  var BUTTONS = '.app-add, #ppAdd, #ppOfferAdd, .modal-add-btn';
+
+  function countNow() {
+    var el = document.getElementById('cartCount');
+    return el ? Number(el.textContent) || 0 : 0;
+  }
+  function visible(el) {
+    var r = el.getBoundingClientRect();
+    return r.width > 8 && r.height > 8 && r.bottom > 0 && r.top < innerHeight;
+  }
+  function bgUrl(el) {
+    var m = el && getComputedStyle(el).backgroundImage.match(/url\(["']?(.*?)["']?\)/);
+    return m ? m[1] : '';
+  }
+  function pictureOf(btn) {
+    var el;
+    if (btn.classList.contains('app-add')) {
+      var card = btn.closest('.app-card');
+      el = card && card.querySelector('.product-img');
+    } else {
+      el = document.getElementById(btn.classList.contains('modal-add-btn') ? 'modalImage' : 'ppGallery');
+    }
+    if (!el) return { url: '', rect: btn.getBoundingClientRect() };
+    var url = bgUrl(el);
+    if (!url) {
+      var img = el.querySelector('.tv-pp-slide.on img, .tv-pp-slide.active img, img');
+      url = img ? img.currentSrc || img.src : '';
+    }
+    var r = el.getBoundingClientRect();
+    var cy = r.top + r.height / 2;
+    var inView = r.width > 8 && cy > 60 && cy < innerHeight;
+    return { url: url, rect: inView ? r : btn.getBoundingClientRect() };
+  }
+  function bump(el) {
+    if (el && el.animate) el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.28)', offset: .3 }, { transform: 'scale(.94)', offset: .6 }, { transform: 'scale(1.03)', offset: .8 }, { transform: 'scale(1)' }], { duration: 600, easing: 'ease-out' });
+  }
+  function fly(from, url) {
+    var icon = document.querySelector('.header .cart-icon-wrap') || document.querySelector('.cart-icon-wrap');
+    if (!icon) return;
+    var t = icon.getBoundingClientRect();
+    var shown = visible(icon);
+    var to = shown ? { x: t.left + t.width / 2, y: t.top + t.height / 2 } : { x: 36, y: 28 };
+    var side = Math.max(90, Math.min(from.width, from.height, 220));
+    var a = { x: from.left + from.width / 2, y: from.top + from.height / 2 };
+    var c1 = { x: a.x, y: Math.max(20, a.y - 140) };
+    var c2 = { x: to.x + (a.x - to.x) * .35, y: to.y };
+    var frames = [], i, N = 60;
+    for (i = 0; i <= N; i++) {
+      var q = i / N, u = 1 - q;
+      var x = u * u * u * a.x + 3 * u * u * q * c1.x + 3 * u * q * q * c2.x + q * q * q * to.x;
+      var y = u * u * u * a.y + 3 * u * u * q * c1.y + 3 * u * q * q * c2.y + q * q * q * to.y;
+      var k = Math.sin(Math.min(q / .85, 1) * Math.PI / 2);
+      var scale = 1 + (28 / side - 1) * k;
+      frames.push({
+        offset: q,
+        transform: 'translate3d(' + (x - side / 2) + 'px,' + (y - side / 2) + 'px,0) scale(' + scale + ') rotate(' + (-Math.sin(q * Math.PI) * 12) + 'deg)',
+        borderRadius: (10 + 40 * k) + '%'
+      });
+    }
+    [0, 1, 2, 3].forEach(function (g) {
+      var el = document.createElement('div');
+      el.className = 'tv-fly';
+      el.setAttribute('aria-hidden', 'true');
+      el.style.cssText = 'position:fixed;left:0;top:0;width:' + side + 'px;height:' + side + 'px;pointer-events:none;background:#fff center/cover no-repeat;will-change:transform;z-index:' + (2147483000 - g) + ';opacity:0;' + (g ? '' : 'box-shadow:0 14px 34px rgba(94,0,45,.28);');
+      if (url) el.style.backgroundImage = 'url("' + url.replace(/"/g, '%22') + '")';
+      else el.style.backgroundColor = '#5e002d';
+      document.body.appendChild(el);
+      var o = g ? .28 - g * .07 : 1;
+      var list = frames.map(function (f) {
+        return { offset: f.offset, transform: f.transform, borderRadius: f.borderRadius, opacity: f.offset > .92 ? o * (1 - (f.offset - .92) / .08) : o };
+      });
+      var anim = el.animate(list, { duration: 1000, delay: g * 45, easing: 'cubic-bezier(.45,.05,.25,1)', fill: 'forwards' });
+      anim.onfinish = function () { el.remove(); if (!g) bump(icon); };
+      anim.oncancel = function () { el.remove(); };
+    });
+  }
+
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest && e.target.closest(BUTTONS);
+    if (!btn || !document.body.animate) return;
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var before = countNow();
+    var pic = pictureOf(btn);
+    setTimeout(function () { if (countNow() > before) fly(pic.rect, pic.url); }, 0);
+  }, true);
+})();
+</script>
 </body>
 </html>
