@@ -2770,7 +2770,7 @@ try {
   window.storeProductsFallbackHTML = grid ? grid.innerHTML : '';
   window.teves_liveRefresh = () => load(true);
   load(false);
-  setInterval(() => { if (document.visibilityState === 'visible') load(true); }, 5000);
+  setInterval(() => { if (document.visibilityState === 'visible') load(true); }, 300000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') load(true); });
   window.addEventListener('focus', () => load(true));
   window.addEventListener('pageshow', (e) => { if (e.persisted) load(true); });
