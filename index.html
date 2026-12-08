@@ -45,7 +45,7 @@ window.TEVES_PH_STYLE="background-image:url(\'" + window.TEVES_PH + "\');backgro
   <meta name="theme-color" content="#5e002d">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=(), usb=(), accelerometer=(), gyroscope=()">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; frame-src 'none'; connect-src 'self' https://*.supabase.co; form-action 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: https://images.unsplash.com https://*.supabase.co; media-src 'none'; worker-src 'none';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; frame-src 'none'; connect-src 'self' https://*.supabase.co wss://*.supabase.co; form-action 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: https://images.unsplash.com https://*.supabase.co; media-src 'none'; worker-src 'none';">
  <meta name="description" content="Teves — مستحضرات تجميل طبيعية تجمع بين العناية الراقية والجودة.">
  <meta name="google-site-verification" content="w4vPs81cLIuUMQ86EdmqALgf0K2SkvgPxxYw_KitnUA">
  <link rel="canonical" href="https://teves-cosmetics.github.io/teves-cosmetics/">
@@ -4978,6 +4978,14 @@ document.querySelectorAll('a.hero-cta[href="#bestSellers"]').forEach(function(a)
   }
 
   var offersPromise = fetchOffers();
+
+  window.teves_liveOffers = function () {
+    return fetchOffers().then(function (list) {
+      offers = list || [];
+      var mp = map();
+      if (currentSlug && mp && mp[currentSlug]) { try { renderOffer(mp[currentSlug]); } catch (e) {} }
+    }).catch(function () {});
+  };
   Promise.all([productsReady(), offersPromise]).then(function (res) {
     offers = res[1] || [];
     boot();
@@ -5320,6 +5328,54 @@ body.tv-sub .reveal,body.tv-sub footer *{opacity:1!important;transform:none!impo
     var pic = pictureOf(btn);
     setTimeout(function () { if (countNow() > before) fly(pic.rect, pic.url); }, 0);
   }, true);
+})();
+</script>
+<script id="tv-live">
+(function () {
+  var cfg = window.TEVES_CONFIG || {};
+  var base = cfg.supabaseUrl || cfg.url, key = cfg.supabaseAnonKey || cfg.anonKey;
+  if (!base || !key || !window.WebSocket) return;
+  var url = base.replace(/^http/, 'ws').replace(/\/$/, '') + '/realtime/v1/websocket?apikey=' + encodeURIComponent(key) + '&vsn=1.0.0';
+  var ws, beat, timer, retry = 1000, ref = 0, joined = false;
+
+  function send(topic, event, payload) {
+    if (ws && ws.readyState === 1) ws.send(JSON.stringify({ topic: topic, event: event, payload: payload, ref: String(++ref) }));
+  }
+  function refresh() {
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      if (document.visibilityState === 'visible' && window.teves_liveRefresh) window.teves_liveRefresh();
+    }, 800 + Math.random() * 1200);
+  }
+  function onChanged(data) {
+    try {
+      if (data && data.t === 'offers' && window.teves_liveOffers) window.teves_liveOffers();
+    } catch (e) {}
+    refresh();
+  }
+  function connect() {
+    try { ws = new WebSocket(url); } catch (e) { return; }
+    ws.onopen = function () {
+      retry = 1000;
+      send('realtime:teves-live', 'phx_join', { config: { broadcast: { self: false }, private: false } });
+      beat = setInterval(function () { send('phoenix', 'heartbeat', {}); }, 20000);
+      if (joined) refresh();
+      joined = true;
+    };
+    ws.onmessage = function (e) {
+      try {
+        var m = JSON.parse(e.data);
+        if (m.topic === 'realtime:teves-live' && m.event === 'broadcast') onChanged(m.payload && m.payload.payload);
+      } catch (err) {}
+    };
+    ws.onclose = function () {
+      clearInterval(beat);
+      setTimeout(connect, retry);
+      retry = Math.min(retry * 2, 60000);
+    };
+    ws.onerror = function () {};
+  }
+  connect();
 })();
 </script>
 </body>
