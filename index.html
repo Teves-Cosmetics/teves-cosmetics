@@ -1205,10 +1205,11 @@ body.tv-sub main > .tv-page-on{display:block!important}
 .tv-pp-info{padding:18px 6px 0}
 .tv-pp-cat{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.1em;color:var(--gold);text-transform:uppercase;margin:0 0 6px}
 .tv-pp-name{font-family:"Playfair Display",Cairo,serif;font-weight:600;font-size:clamp(26px,6vw,36px);line-height:1.3;color:var(--bean);margin:0 0 10px}
-.tv-pp-price{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 4px}
-.tv-pp-now{font-size:22px;font-weight:800;color:var(--wine)}
-.tv-pp-old{font-size:15.5px;font-weight:400;color:var(--muted);text-decoration:none}
-.tv-pp-chip{background:#1b7a43;color:#fff;font-size:11.5px;font-weight:700;border-radius:999px;padding:4px 10px}
+.tv-pp-price{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:0 0 14px}
+.tv-pp-prices{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.tv-pp-now{font-size:22px;font-weight:800;color:var(--wine);white-space:nowrap}
+.tv-pp-old{font-size:14.5px;font-weight:400;color:var(--muted);text-decoration:none;white-space:nowrap}
+.tv-pp-chip{background:#1b7a43;color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:5px 12px;white-space:nowrap;box-shadow:0 4px 12px rgba(27,122,67,.25)}
 .tv-pp-details{display:grid;gap:10px;margin:16px 0 0}
 .tv-pp-block{background:#faf6f2;border:1px solid rgba(184,154,104,.22);border-radius:14px;padding:13px 15px}
 .tv-pp-block h3{font-family:Cairo,system-ui,sans-serif;font-size:12.5px;font-weight:800;color:var(--gold);letter-spacing:.02em;margin:0 0 6px}
@@ -1400,15 +1401,14 @@ img.tv-img{opacity:0;transition:opacity .35s ease}
 img.tv-img.tv-img-on{opacity:1}
 @media(prefers-reduced-motion:reduce){.tv-shimmer{animation:none}img.tv-img{transition:none}}
 
-.tv-pp-buy{position:static}
-.tv-pp-buy .tv-pp-add{width:100%}
-.tv-qty-row{display:flex;align-items:center;justify-content:flex-start;gap:14px;margin:0 0 10px}
-.tv-qty-label{font-size:17px;font-weight:800;color:#8a6a3a;letter-spacing:.02em;white-space:nowrap}
+.tv-pp-buy{position:static;display:grid!important;gap:0;margin:18px 0 0}
+.tv-pp-actions{display:flex;align-items:center;gap:10px}
+.tv-pp-actions .tv-pp-add{flex:1;min-width:0;width:auto;margin:0;min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 16px}
+.tv-pp-actions .tv-pp-stepper{flex:0 0 auto;height:48px;border-radius:999px;background:#fff;border:1.5px solid rgba(184,154,104,.45);display:inline-flex;align-items:center;padding:0 4px;gap:2px}
+.tv-pp-actions .tv-pp-stepper .qty-step{width:34px;height:38px;border:0;background:transparent;color:var(--wine);font-size:18px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.tv-pp-actions .tv-pp-stepper .qty-value{min-width:24px;text-align:center;font-weight:800;font-size:15px;color:var(--bean)}
 .cart-item-controls{position:relative;margin-top:10px!important}
 .cart-item-controls::before{content:"الكمية";position:static;order:9;margin-left:4px;font-size:13px;font-weight:800;color:#8a6a3a;direction:rtl;letter-spacing:.02em}
-.tv-pp-buy{display:block!important}
-.tv-pp-buy .tv-qty-row{display:flex;align-items:center;justify-content:flex-start;gap:14px;margin:0 0 12px}
-.tv-pp-buy .tv-pp-add{width:100%;margin:0}
 
 </style>
 <script>try{if("scrollRestoration" in history)history.scrollRestoration="manual";}catch(e){}</script>
@@ -1502,16 +1502,15 @@ img.tv-img.tv-img-on{opacity:1}
         </div>
 
         <div class="tv-pp-buy">
-          <div class="tv-qty-row">
-          <span class="tv-qty-label">الكمية</span>
-          <div class="qty-stepper" role="group" aria-label="الكمية">
-            <button class="qty-step" type="button" id="ppQtyMinus" aria-label="تقليل الكمية">−</button>
-            <span class="qty-value" id="ppQtyValue">1</span>
-            <button class="qty-step" type="button" id="ppQtyPlus" aria-label="زيادة الكمية">+</button>
-          </div>
-          </div>
           <div class="tv-pp-price" id="ppPrice"></div>
-          <button class="tv-pp-add" type="button" id="ppAdd">أضيفي لعربة التسوق</button>
+          <div class="tv-pp-actions">
+            <button class="tv-pp-add" type="button" id="ppAdd">أضيفي لعربة التسوق</button>
+            <div class="qty-stepper tv-pp-stepper" role="group" aria-label="الكمية">
+              <button class="qty-step" type="button" id="ppQtyMinus" aria-label="تقليل الكمية">−</button>
+              <span class="qty-value" id="ppQtyValue">1</span>
+              <button class="qty-step" type="button" id="ppQtyPlus" aria-label="زيادة الكمية">+</button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -4472,9 +4471,11 @@ document.querySelectorAll('a.hero-cta[href="#bestSellers"]').forEach(function(a)
     var pct = hasDisc ? Math.round(((Number(p.originalPrice) - Number(p.price)) / Number(p.originalPrice)) * 100) : 0;
     var discChip = window.tvDiscLabel ? window.tvDiscLabel(p.price, p.originalPrice, p.discountDisplay) : '';
     $('ppPrice').innerHTML =
+      (discChip ? '<span class="tv-pp-chip">' + esc(discChip) + '</span>' : '') +
+      '<span class="tv-pp-prices">' +
       '<span class="tv-pp-now">' + esc(noPrice ? 'السعر يُضاف لاحقًا' : fmt(p.price) + ' جنيه') + '</span>' +
-      (hasDisc ? '<s class="tv-pp-old">بدلاً من ' + esc(fmt(p.originalPrice)) + ' جنيه</s>' : '') +
-      (discChip ? '<span class="tv-pp-chip">' + esc(discChip) + '</span>' : '');
+      (hasDisc ? '<span class="tv-pp-old">بدلاً من ' + esc(fmt(p.originalPrice)) + ' جنيه</span>' : '') +
+      '</span>';
 
     
     var blocks = [];
