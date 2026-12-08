@@ -4526,7 +4526,7 @@ document.querySelectorAll('a.hero-cta[href="#bestSellers"]').forEach(function(a)
         if (!r.ok) return;
         d = await r.json();
       } finally { if (t) clearTimeout(t); }
-      if (!d || (!d.body && !d.code)) return;
+      if (!d || (!d.body && !d.code && !d.title)) return;
       const v = String(d.version);
       if (get('sessionStorage', CLOSED) === v) return;
       if (d.frequency === 'once' && get('localStorage', SEEN) === v) return;
@@ -6213,5 +6213,6 @@ body.tv-sub .reveal,body.tv-sub footer *{opacity:1!important;transform:none!impo
     .catch(function () { /* zero products or failed load: the section stays hidden */ });
 })();
 </script>
+<style id="tv-wl-nobody">.tvw-card.no-body .tvw-title:after{display:none}.tvw-card.no-body .tvw-title{margin-bottom:14px}</style>
 </body>
 </html>
