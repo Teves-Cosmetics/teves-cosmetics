@@ -615,8 +615,9 @@ window.TEVES_PH_STYLE="background-image:url(\'" + window.TEVES_PH + "\');backgro
 .btn-copy{background:#fff;border:1px solid var(--line);color:var(--bean)}
 .btn-wa{background:#25d366;color:#fff;border:0}
 .order-back{background:none;border:0;color:var(--muted);cursor:pointer;font:inherit;padding:8px}
-.teves-toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,24px);opacity:0;background:#5e002d;color:#faf6f2;padding:12px 24px;border-radius:14px;font-weight:700;z-index:7000;box-shadow:0 10px 28px rgba(94,0,45,.15);transition:all .22s cubic-bezier(.4,0,.2,1)}
-.teves-toast.show{opacity:1;transform:translate(-50%,0)}
+.teves-toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,24px);opacity:0;pointer-events:none;background:#5e002d;color:#faf6f2;padding:12px 24px;border-radius:14px;font-weight:700;z-index:7000;box-shadow:0 10px 28px rgba(94,0,45,.15);transition:all .22s cubic-bezier(.4,0,.2,1)}
+.teves-toast.show{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+.teves-toast-act.show:active{transform:translate(-50%,0) scale(.97)}
 .cart-skeleton .cart-items{animation:tvpulse 1.2s ease-in-out infinite;opacity:.5}
 @keyframes tvpulse{50%{opacity:.35}}
 
@@ -1593,7 +1594,7 @@ img.tv-img.tv-img-on{opacity:1}
       <button class="slider-arrow next" type="button" onclick="scrollProducts(1)" aria-label="المنتجات التالية">→</button>
       <button class="slider-arrow prev" type="button" onclick="scrollProducts(-1)" aria-label="المنتجات السابقة">←</button>
       <div class="product-grid" id="productGrid">
-      <article class="product app-card reveal" data-category="skincare" onclick="openProduct('face')"><div class="product-img p1"></div><div class="app-card-body"><h3 class="app-name">Natural Face Care</h3><div class="app-price-row"><div class="app-prices"><span class="app-price">السعر يُضاف لاحقًا</span><s class="app-old"></s></div><button class="app-add" type="button" aria-label="إضافة إلى عربة التسوق" onclick="event.stopPropagation(); addToCart('face'); if (window.teves_toast) teves_toast('تمت الإضافة لعربة التسوق');"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button></div></div></article>
+      <article class="product app-card reveal" data-category="skincare" onclick="openProduct('face')"><div class="product-img p1"></div><div class="app-card-body"><h3 class="app-name">Natural Face Care</h3><div class="app-price-row"><div class="app-prices"><span class="app-price">السعر يُضاف لاحقًا</span><s class="app-old"></s></div><button class="app-add" type="button" aria-label="إضافة إلى عربة التسوق" onclick="event.stopPropagation(); addToCart('face'); if (window.teves_cartToast) teves_cartToast('تمت الإضافة لعربة التسوق');"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button></div></div></article>
       </div>
     </div>
   </div>
@@ -1949,7 +1950,7 @@ img.tv-img.tv-img-on{opacity:1}
     lastFocusedElement?.focus?.();
     lastFocusedElement = null;
   }
-  function addCurrentProduct() { if (currentProductId) { for (let i = 0; i < modalQty; i++) addToCart(currentProductId); } closeProduct(); if (window.teves_toast) window.teves_toast('تمت الإضافة لعربة التسوق'); }
+  function addCurrentProduct() { if (currentProductId) { for (let i = 0; i < modalQty; i++) addToCart(currentProductId); } closeProduct(); if (window.teves_cartToast) window.teves_cartToast('تمت الإضافة لعربة التسوق'); }
   window.setCurrentProduct = function (id) { currentProductId = id; };
   function addToCart(id) { const line = cart.find(item => item.id === id); if (line) line.quantity += 1; else cart.push({ id, quantity: 1 }); renderCart(); }
   function updateQuantity(id, delta) { const line = cart.find(item => item.id === id); if (!line) return; line.quantity += delta; if (line.quantity < 1) cart = cart.filter(item => item.id !== id); renderCart(); }
@@ -2396,7 +2397,7 @@ try {
     const catAttr = (Array.isArray(p.categoryKeys) && p.categoryKeys.length ? p.categoryKeys : [p.categoryKey]).join(' ');
     const priceTxt = noPrice ? '\u0627\u0644\u0633\u0639\u0631 \u064a\u064f\u0636\u0627\u0641 \u0644\u0627\u062d\u0642\u064b\u0627' : fmtNum(p.price) + ' \u062c\u0646\u064a\u0647';
     const oldTxt = hasDisc ? '\u0628\u062f\u0644\u0627\u064b \u0645\u0646 ' + fmtNum(p.originalPrice) + ' \u062c\u0646\u064a\u0647' : '';
-    return `<article class="product app-card reveal" data-category="${escapeValue(catAttr)}" onclick="openProduct('${escapeValue(id)}')"><div class="product-img ${escapeValue(p.image)}"${p.imageUrl ? ` style="background-image:url('${escapeValue(p.imageUrl)}')"` : PH_ATTR}>${best ? '<span class="badge-best" aria-label="الأكثر مبيعاً"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 2.2l2.9 6.5 7.1.7-5.3 4.8 1.5 7L12 17.3 5.8 21.2l1.5-7L2 9.4l7.1-.7z" fill="#b89a68" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round"/></svg></span>' : ''}${discTxt ? `<span class="app-disc app-disc-img">${escapeValue(discTxt)}</span>` : ''}</div><div class="app-card-body"><h3 class="app-name">${escapeValue(p.name)}</h3>${p.shortText ? `<p class="app-desc">${escapeValue(p.shortText)}</p>` : ''}<div class="app-price-row"><div class="app-prices"><span class="app-price">${escapeValue(priceTxt)}</span><s class="app-old">${escapeValue(oldTxt)}</s></div><button class="app-add" type="button" aria-label="\u0625\u0636\u0627\u0641\u0629 \u0625\u0644\u0649 \u0639\u0631\u0628\u0629 \u0627\u0644\u062a\u0633\u0648\u0642" onclick="event.stopPropagation(); addToCart('${escapeValue(id)}'); if (window.teves_toast) teves_toast('\u062a\u0645\u062a \u0627\u0644\u0625\u0636\u0627\u0641\u0629 \u0644\u0639\u0631\u0628\u0629 \u0627\u0644\u062a\u0633\u0648\u0642');">${ADD_SVG}</button></div></div></article>`;
+    return `<article class="product app-card reveal" data-category="${escapeValue(catAttr)}" onclick="openProduct('${escapeValue(id)}')"><div class="product-img ${escapeValue(p.image)}"${p.imageUrl ? ` style="background-image:url('${escapeValue(p.imageUrl)}')"` : PH_ATTR}>${best ? '<span class="badge-best" aria-label="الأكثر مبيعاً"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 2.2l2.9 6.5 7.1.7-5.3 4.8 1.5 7L12 17.3 5.8 21.2l1.5-7L2 9.4l7.1-.7z" fill="#b89a68" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round"/></svg></span>' : ''}${discTxt ? `<span class="app-disc app-disc-img">${escapeValue(discTxt)}</span>` : ''}</div><div class="app-card-body"><h3 class="app-name">${escapeValue(p.name)}</h3>${p.shortText ? `<p class="app-desc">${escapeValue(p.shortText)}</p>` : ''}<div class="app-price-row"><div class="app-prices"><span class="app-price">${escapeValue(priceTxt)}</span><s class="app-old">${escapeValue(oldTxt)}</s></div><button class="app-add" type="button" aria-label="\u0625\u0636\u0627\u0641\u0629 \u0625\u0644\u0649 \u0639\u0631\u0628\u0629 \u0627\u0644\u062a\u0633\u0648\u0642" onclick="event.stopPropagation(); addToCart('${escapeValue(id)}'); if (window.teves_cartToast) teves_cartToast('\u062a\u0645\u062a \u0627\u0644\u0625\u0636\u0627\u0641\u0629 \u0644\u0639\u0631\u0628\u0629 \u0627\u0644\u062a\u0633\u0648\u0642');">${ADD_SVG}</button></div></div></article>`;
   }
 
   function renderBest(entries) {
@@ -2805,11 +2806,17 @@ try {
       t.setAttribute('role', 'status'); t.removeAttribute('tabindex');
       t.onclick = null; t.onkeydown = null;
     }
+    const dur = act ? 4500 : 2600;
+    t.onmouseenter = act ? () => clearTimeout(t._h) : null;
+    t.onmouseleave = act ? () => { clearTimeout(t._h); t._h = setTimeout(hide, 1800); } : null;
     requestAnimationFrame(() => t.classList.add('show'));
     clearTimeout(t._h);
-    t._h = setTimeout(() => t.classList.remove('show'), act ? 5500 : 2600);
+    t._h = setTimeout(hide, dur);
   }
   window.teves_toast = toast;
+  window.teves_cartToast = (msg) => toast(msg || 'تمت الإضافة لعربة التسوق', {
+    fn: () => { if (window.toggleCart) window.toggleCart(true); }
+  });
 
   
   let sending = false;
@@ -4564,7 +4571,7 @@ document.querySelectorAll('a.hero-cta[href="#bestSellers"]').forEach(function(a)
       (p.shortText ? '<p class="app-desc">' + esc(p.shortText) + '</p>' : '') +
       '<div class="app-price-row"><div class="app-prices"><span class="app-price">' + esc(noPrice ? 'السعر يُضاف لاحقًا' : fmt(p.price) + ' جنيه') + '</span>' +
       (hasDisc ? '<s class="app-old">بدلاً من ' + esc(fmt(p.originalPrice)) + ' جنيه</s>' : '') + '</div>' +
-      '<button class="app-add" type="button" aria-label="إضافة إلى عربة التسوق" onclick="event.stopPropagation(); addToCart(\'' + esc(id) + '\'); if (window.teves_toast) teves_toast(\'أضيفت لعربة التسوق\');">' +
+      '<button class="app-add" type="button" aria-label="إضافة إلى عربة التسوق" onclick="event.stopPropagation(); addToCart(\'' + esc(id) + '\'); if (window.teves_cartToast) teves_cartToast(\'تمت الإضافة لعربة التسوق\');">' +
       '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>' +
       '</button></div></div></article>';
   }
@@ -4712,7 +4719,7 @@ document.querySelectorAll('a.hero-cta[href="#bestSellers"]').forEach(function(a)
   $('ppAdd') && $('ppAdd').addEventListener('click', function () {
     if (!currentSlug) return;
     for (var i = 0; i < qty; i++) addToCart(currentSlug);
-    if (window.teves_toast) window.teves_toast('تمت الإضافة لعربة التسوق');
+    if (window.teves_cartToast) window.teves_cartToast('تمت الإضافة لعربة التسوق');
   });
 
   $('ppOfferAdd') && $('ppOfferAdd').addEventListener('click', function () {
@@ -4728,8 +4735,8 @@ document.querySelectorAll('a.hero-cta[href="#bestSellers"]').forEach(function(a)
       if (mp[s]) addToCart(s);
     });
     try { localStorage.setItem(ck, '1'); } catch (e) {}
-    if (window.teves_toast) {
-      window.teves_toast('لقد حصلت على العرض');
+    if (window.teves_cartToast) {
+      window.teves_cartToast('لقد حصلت على العرض');
     }
   });
 
