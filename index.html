@@ -2664,31 +2664,59 @@ try {
     }
     const tabs = document.querySelector('.filter-tabs');
     if (tabs) {
+      const prevAct = tabs.querySelector('.tab-btn.active');
+      const prevOnclick = prevAct ? prevAct.getAttribute('onclick') : '';
       [].slice.call(tabs.querySelectorAll('.tab-btn')).slice(1).forEach(n => n.remove());
       list.forEach(c => {
         const b = document.createElement('button');
         b.type = 'button'; b.className = 'tab-btn'; b.textContent = c.name;
-        b.setAttribute('onclick', "filterProducts('" + key(c).replace(/[^\w\u0600-\u06FF-]/g, '') + "')");
+        const oc = "filterProducts('" + key(c).replace(/[^\w\u0600-\u06FF-]/g, '') + "')";
+        b.setAttribute('onclick', oc);
+        if (prevOnclick && prevOnclick === oc) {
+          if (prevAct && prevAct !== b) prevAct.classList.remove('active');
+          b.classList.add('active');
+        }
         tabs.appendChild(b);
       });
     }
   }
 
-  function load() {
-    clearError();
-    showSkeleton();
+  let lastSig = '';
+  let inflight = false;
+  function load(silent) {
+    if (inflight) return;
+    inflight = true;
+    if (!silent) {
+      clearError();
+      showSkeleton();
+    }
     const setsPromise = api('site_settings?select=*');
-    setsPromise.then((setsRows) => {
-      applySettings(setsRows);
-      renderWall(setsRows);
-      if (window.teves_tickerReady) { try { window.teves_tickerReady(); } catch (eTk) {} }
-    }).catch(() => {});
+    if (!silent) {
+      setsPromise.then((setsRows) => {
+        applySettings(setsRows);
+        renderWall(setsRows);
+        if (window.teves_tickerReady) { try { window.teves_tickerReady(); } catch (eTk) {} }
+      }).catch(() => {});
+    }
     Promise.allSettled([
       api('products?select=*&active=eq.true&order=sort_order.asc,created_at.asc'),
       api('product_reviews?select=*&order=sort_order.asc'),
       setsPromise,
       api('categories?select=*&order=sort_order.asc,created_at.asc')
     ]).then(([prods, revs, sets, cats]) => {
+      const sig = JSON.stringify([
+        prods.status === 'fulfilled' ? prods.value : null,
+        sets.status === 'fulfilled' ? sets.value : null,
+        cats.status === 'fulfilled' ? cats.value : null,
+        revs.status === 'fulfilled' ? revs.value : null
+      ]);
+      if (silent && sig === lastSig) return;
+      lastSig = sig;
+      if (silent && sets.status === 'fulfilled') {
+        applySettings(sets.value);
+        renderWall(sets.value);
+        if (window.teves_tickerReady) { try { window.teves_tickerReady(); } catch (eTk) {} }
+      }
       if (cats.status === 'fulfilled') renderFooterSections(cats.value);
       if (cats.status === 'fulfilled' && Array.isArray(cats.value)) {
         var cm = {};
@@ -2735,11 +2763,17 @@ try {
         if (window.teves_onProductOpened) window.teves_onProductOpened(p);
       };
     })
-    .catch(() => { showError(); renderFallback(); });
+    .catch(() => { if (!silent) { showError(); renderFallback(); } })
+    .finally(() => { inflight = false; });
   }
 
   window.storeProductsFallbackHTML = grid ? grid.innerHTML : '';
-  load();
+  window.teves_liveRefresh = () => load(true);
+  load(false);
+  setInterval(() => { if (document.visibilityState === 'visible') load(true); }, 5000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') load(true); });
+  window.addEventListener('focus', () => load(true));
+  window.addEventListener('pageshow', (e) => { if (e.persisted) load(true); });
 }());
 
 </script>
@@ -4820,6 +4854,14 @@ document.querySelectorAll('a.hero-cta[href="#bestSellers"]').forEach(function(a)
       var done = false, t = null;
       var go = function () { if (done) return; done = true; if (t) { clearInterval(t); t = null; } resolve(); };
       window.addEventListener('teves:products', go, { once: true });
+  window.addEventListener('teves:products', function () {
+    var pg = $('productPage');
+    if (pg && !pg.hidden && currentSlug && map() && map()[currentSlug]) {
+      var prevY = window.scrollY || 0;
+      renderProduct(currentSlug);
+      window.scrollTo(0, prevY);
+    }
+  });
       var n = 0;
       t = setInterval(function () { if (map() || n++ > 120) go(); }, 100);
     });
