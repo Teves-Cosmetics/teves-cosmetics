@@ -4915,7 +4915,7 @@ window.TEVES_DEMO = (function () {
   
   const tabs = document.createElement('div');
   tabs.className = 'view-tabs'; tabs.id = 'viewTabs'; tabs.hidden = true;
-  tabs.innerHTML = '<button type="button" class="view-tab on" data-v="products">المنتجات</button><button type="button" class="view-tab" data-v="orders">الطلبات <span class="new-count" id="newCount" hidden>0</span></button><button type="button" class="view-tab" data-v="customers">العملاء</button><button type="button" class="view-tab" data-v="coupons">الكوبونات</button><button type="button" class="view-tab" data-v="shipping">الشحن</button><button type="button" class="view-tab" data-v="welcome">الإعلانات والرسالة</button><button type="button" class="view-tab" data-v="stats">الاحصائيات</button><button type="button" class="view-tab" data-v="siterev">آراء العملاء</button><button type="button" class="view-tab" data-v="policies">السياسات</button><button type="button" class="view-tab" data-v="home">الصفحة الرئيسية</button>';
+  tabs.innerHTML = '<button type="button" class="view-tab on" data-v="products">المنتجات</button><button type="button" class="view-tab" data-v="orders">الطلبات <span class="new-count" id="newCount" hidden>0</span></button><button type="button" class="view-tab" data-v="customers">العملاء</button><button type="button" class="view-tab" data-v="coupons">الكوبونات</button><button type="button" class="view-tab" data-v="shipping">الشحن</button><button type="button" class="view-tab" data-v="welcome">الإعلانات والرسالة</button><button type="button" class="view-tab" data-v="stats">الاحصائيات</button><button type="button" class="view-tab" data-v="siterev">آراء العملاء</button><button type="button" class="view-tab" data-v="policies">السياسات</button><button type="button" class="view-tab" data-v="home">الأكثر مبيعًا</button>';
   const ordersView = document.createElement('section');
   ordersView.id = 'ordersView'; ordersView.hidden = true;
   const siteRevView = document.createElement('section');
@@ -5275,23 +5275,46 @@ window.TEVES_DEMO = (function () {
   bar.id = 'bestBar'; bar.className = 'best-bar'; bar.hidden = true;
   document.body.appendChild(bar);
 
+  const S = (v) => String(v == null ? '' : v);
   const changed = () => sel.length !== start.length || sel.some((id, i) => id !== start[i]);
   const eligible = () => A().products().filter((p) => p.active !== false);
 
   function enter() {
-    start = A().products().filter((p) => p.best_seller_order != null && p.active !== false).sort((a, b) => a.best_seller_order - b.best_seller_order).map((p) => p.id);
+    start = A().products().filter((p) => p.best_seller_order != null && p.active !== false).sort((a, b) => a.best_seller_order - b.best_seller_order).map((p) => S(p.id));
     sel = start.slice(); on = true; failed = false;
     btn.textContent = 'إنهاء'; list.hidden = true; host.hidden = false; bar.hidden = false; render();
   }
-  function leave() { on = false; btn.textContent = 'اختيار الأكثر مبيعاً'; list.hidden = false; host.hidden = true; bar.hidden = true; }
+  function askRemove(name) {
+    return new Promise((resolve) => {
+      const w = document.createElement('div');
+      w.id = 'bestConfirm';
+      w.setAttribute('role', 'dialog');
+      w.setAttribute('aria-modal', 'true');
+      w.innerHTML = '<div class="bc-box"><h4>هتشيل المنتج ده من الأكثر مبيعًا؟</h4>' +
+        (name ? '<p class="bc-name">' + esc(name) + '</p>' : '') +
+        '<p class="bc-note">لو أكدت، المنتج هيتشال من القسم على الموقع بعد ما تحفظ.</p>' +
+        '<div class="bc-actions"><button type="button" class="ord-btn primary" id="bcYes">تأكيد</button>' +
+        '<button type="button" class="ord-btn" id="bcNo">إلغاء</button></div></div>';
+      document.body.appendChild(w);
+      function done(v) { try { document.body.removeChild(w); } catch (e) {} resolve(v); }
+      w.addEventListener('click', (e) => {
+        if (e.target.id === 'bcYes') done(true);
+        else if (e.target.id === 'bcNo' || e.target === w) done(false);
+      });
+      const no = w.querySelector('#bcNo');
+      if (no) no.focus();
+    });
+  }
+
+  function leave() { on = false; list.hidden = false; host.hidden = true; bar.hidden = true; }
   window.tevesBestPicker = { open: function () { if (!on && !saving) enter(); }, close: function () { if (on && !saving) leave(); }, isOpen: function () { return on; } };
 
   function render() {
     const full = sel.length >= MAX;
-    const ordered = sel.map((id) => eligible().find((p) => p.id === id)).filter(Boolean);
-    const rest = eligible().filter((p) => !sel.includes(p.id));
+    const ordered = sel.map((id) => eligible().find((p) => S(p.id) === id)).filter(Boolean);
+    const rest = eligible().filter((p) => !sel.includes(S(p.id)));
     const card = (p, picked) => '<div class="best-card' + (picked ? ' picked' : '') + (!picked && full ? ' dis' : '') + '" data-id="' + p.id + '"' + (picked ? ' draggable="true"' : '') + ' role="button" tabindex="0" aria-pressed="' + picked + '">' +
-      (picked ? '<span class="best-num">' + (sel.indexOf(p.id) + 1) + '</span>' : '') + ('<img src="' + esc(p.image_url || window.TEVES_PH) + '" alt=""' + (p.image_url ? '' : ' class="best-ph"') + '>') + '<b>' + esc(p.name) + '</b></div>';
+      (picked ? '<span class="best-num">' + (sel.indexOf(S(p.id)) + 1) + '</span>' : '') + ('<img src="' + esc(p.image_url || window.TEVES_PH) + '" alt=""' + (p.image_url ? '' : ' class="best-ph"') + '>') + '<b>' + esc(p.name) + '</b></div>';
     host.innerHTML = '<div class="best-grid-admin">' + ordered.map((p) => card(p, true)).join('') + rest.map((p) => card(p, false)).join('') + '</div>' +
       (full ? '<p class="muted-sm">وصلت للحد الأقصى، امسح واحد قبل ما تضيف</p>' : '') +
       (failed ? '<div class="ord-error" role="alert"><span>تعذر الحفظ</span><button type="button" class="ord-btn" id="bestRetry">إعادة المحاولة</button></div>' : '');
@@ -5304,7 +5327,7 @@ window.TEVES_DEMO = (function () {
       const all = A().products();
       const jobs = [];
       for (const p of all) {
-        const idx = sel.indexOf(p.id);
+        const idx = sel.indexOf(S(p.id));
         const want = idx >= 0 ? idx + 1 : null;
         if ((p.best_seller_order == null ? null : Number(p.best_seller_order)) === want) continue;
         jobs.push(
@@ -5323,9 +5346,11 @@ window.TEVES_DEMO = (function () {
   host.addEventListener('click', (e) => {
     if (e.target.id === 'bestRetry') return save();
     const c = e.target.closest('.best-card'); if (!c || saving) return;
-    const id = c.dataset.id;
-    if (sel.includes(id)) sel = sel.filter((x) => x !== id); else if (sel.length < MAX) sel.push(id);
-    render();
+    const id = S(c.dataset.id);
+    if (sel.includes(id)) {
+      const prod = eligible().find((x) => S(x.id) === id);
+      askRemove(prod ? prod.name : '').then((ok) => { if (!ok) return; sel = sel.filter((x) => x !== id); render(); });
+    } else if (sel.length < MAX) { sel.push(id); render(); }
   });
   host.addEventListener('dragstart', (e) => { const c = e.target.closest('.best-card.picked'); if (c) { drag = c.dataset.id; c.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; } });
   host.addEventListener('dragover', (e) => { const c = e.target.closest('.best-card.picked'); if (c && drag) { e.preventDefault(); host.querySelectorAll('.drop').forEach((x) => x.classList.remove('drop')); if (c.dataset.id !== drag) c.classList.add('drop'); } });
@@ -8529,6 +8554,17 @@ window.TEVES_DEMO = (function () {
 
   var t = document.getElementById('viewTabs');
   if (!t) return;
+  var ORDER = ['orders', 'products', 'home', 'siterev', 'coupons', 'shipping', 'welcome', 'customers', 'stats', 'policies'];
+  function reorder() {
+    try {
+      var btns = Array.prototype.slice.call(t.querySelectorAll('.view-tab'));
+      ORDER.forEach(function (v) {
+        for (var i = 0; i < btns.length; i++) { if (btns[i].dataset.v === v) { t.appendChild(btns[i]); break; } }
+      });
+    } catch (eR) {}
+  }
+  reorder();
+  setTimeout(reorder, 250);
   function sync() {
     try { t.classList.toggle('tv-tabs-scroll', t.scrollWidth > t.clientWidth + 2); } catch (e) {}
   }
@@ -8544,6 +8580,94 @@ window.TEVES_DEMO = (function () {
   document.addEventListener('teves:dashboard', function () { setTimeout(sync, 120); });
   document.addEventListener('teves:view', function () { setTimeout(sync, 80); });
 
+
+  /* ===== mobile: hamburger + side menu (the top strip stays on desktop) ===== */
+  var st3 = document.createElement('style');
+  st3.id = 'tv-drawer-css';
+  st3.textContent =
+    '#tvMenuBtn{display:none;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border-radius:12px;border:1px solid rgba(184,154,104,.6);background:#fffdf9;color:#5e002d;cursor:pointer;flex:none;margin-inline-end:10px}' +
+    '#tvDrawer{position:fixed;inset:0;z-index:9998}' +
+    '#tvDrawer[hidden]{display:none}' +
+    '#tvDrawer .tvd-scrim{position:absolute;inset:0;background:rgba(44,8,1,.42)}' +
+    '#tvDrawer .tvd-panel{position:absolute;top:0;bottom:0;right:0;width:min(84vw,320px);background:#fffdf9;box-shadow:-12px 0 40px rgba(44,8,1,.25);display:flex;flex-direction:column;animation:tvdIn .2s ease}' +
+    '@keyframes tvdIn{from{transform:translateX(26px);opacity:.65}to{transform:translateX(0);opacity:1}}' +
+    '#tvDrawer .tvd-head{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 10px;border-bottom:1px solid rgba(184,154,104,.4)}' +
+    '#tvDrawer .tvd-head b{font-size:15px;color:#5e002d}' +
+    '#tvDrawer .tvd-close{width:34px;height:34px;padding:0;border-radius:50%;border:1px solid rgba(184,154,104,.6);background:#fff;color:#5e002d;font-size:15px;line-height:1;cursor:pointer}' +
+    '#tvDrawer .tvd-list{overflow-y:auto;padding:8px 10px 18px;display:flex;flex-direction:column;gap:4px}' +
+    '#tvDrawer .tvd-item{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:right;padding:13px 12px;border-radius:12px;border:0;background:transparent;color:#5e002d;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}' +
+    '#tvDrawer .tvd-item.on{background:rgba(184,154,104,.18);box-shadow:inset 3px 0 0 #b89a68}' +
+    '#tvDrawer .tvd-badge{min-width:20px;height:20px;border-radius:999px;background:#5e002d;color:#fff;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;padding:0 6px}' +
+    '@media(max-width:899px){#viewTabs{display:none!important}#tvMenuBtn{display:inline-flex}}';
+  document.head.appendChild(st3);
+
+  var hdr = document.querySelector('header') || document.body;
+  var menuBtn = document.createElement('button');
+  menuBtn.type = 'button';
+  menuBtn.id = 'tvMenuBtn';
+  menuBtn.setAttribute('aria-label', 'أقسام لوحة التحكم');
+  menuBtn.setAttribute('aria-expanded', 'false');
+  menuBtn.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>';
+  if (hdr && hdr.firstChild) hdr.insertBefore(menuBtn, hdr.firstChild);
+  else hdr.appendChild(menuBtn);
+
+  var drawer = document.createElement('div');
+  drawer.id = 'tvDrawer';
+  drawer.hidden = true;
+  drawer.innerHTML = '<div class="tvd-scrim"></div><aside class="tvd-panel" role="dialog" aria-modal="true" aria-label="أقسام لوحة التحكم"><div class="tvd-head"><b>الأقسام</b><button type="button" class="tvd-close" id="tvdClose" aria-label="إغلاق">&#10005;</button></div><nav class="tvd-list"></nav></aside>';
+  document.body.appendChild(drawer);
+
+  function markActive() {
+    var on = t.querySelector('.view-tab.on');
+    var v = on ? on.dataset.v : '';
+    Array.prototype.forEach.call(drawer.querySelectorAll('.tvd-item'), function (i) {
+      i.classList.toggle('on', i.dataset.v === v);
+      if (i.dataset.v === v) i.setAttribute('aria-current', 'true'); else i.removeAttribute('aria-current');
+    });
+  }
+  function buildList() {
+    var nav = drawer.querySelector('.tvd-list');
+    nav.innerHTML = '';
+    Array.prototype.forEach.call(t.querySelectorAll('.view-tab'), function (b) {
+      var item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'tvd-item';
+      item.dataset.v = b.dataset.v;
+      var label = (b.textContent || '').replace(/\s+/g, ' ').replace(/\s*\d+\s*$/, '').trim();
+      var span = document.createElement('span');
+      span.textContent = label;
+      item.appendChild(span);
+      if (b.dataset.v === 'orders') {
+        var c = document.getElementById('newCount');
+        var n = c && !c.hidden ? (c.textContent || '').trim() : '';
+        if (n && n !== '0') { var badge = document.createElement('span'); badge.className = 'tvd-badge'; badge.textContent = n; item.appendChild(badge); }
+      }
+      nav.appendChild(item);
+    });
+    markActive();
+  }
+  function openDrawer() {
+    buildList();
+    drawer.hidden = false;
+    menuBtn.setAttribute('aria-expanded', 'true');
+    try { document.body.style.overflow = 'hidden'; } catch (eO) {}
+  }
+  function closeDrawer() {
+    drawer.hidden = true;
+    menuBtn.setAttribute('aria-expanded', 'false');
+    try { document.body.style.overflow = ''; } catch (eC) {}
+  }
+  menuBtn.addEventListener('click', function () { drawer.hidden ? openDrawer() : closeDrawer(); });
+  drawer.addEventListener('click', function (e) {
+    if (e.target.closest('.tvd-scrim') || e.target.id === 'tvdClose') { closeDrawer(); return; }
+    var item = e.target.closest('.tvd-item');
+    if (!item) return;
+    var real = t.querySelector('.view-tab[data-v="' + item.dataset.v + '"]');
+    closeDrawer();
+    if (real) real.click();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !drawer.hidden) closeDrawer(); });
+  document.addEventListener('teves:view', function () { if (!drawer.hidden) markActive(); });
   try { t.scrollLeft = 0; } catch (e0) {}
 }());
 </script>
@@ -8555,8 +8679,9 @@ window.TEVES_DEMO = (function () {
   var list = document.getElementById('productsContainer');
   if (!actions || !list) return;
   var esc = function (v) { return A().esc(v); };
+  var S = function (v) { return String(v == null ? '' : v); };
   var MAX = 200;
-  var on = false, sel = [], start = [], saving = false, failed = false;
+  var on = false, sel = [], start = [], saving = false, failed = false, hasOrder = null;
 
   var st = document.createElement('style');
   st.id = 'tv-newpick-css';
@@ -8586,26 +8711,63 @@ window.TEVES_DEMO = (function () {
   function eligible() { return A().products().filter(function (p) { return p.active !== false; }); }
   function changed() { return sel.length !== start.length || sel.some(function (id, i) { return id !== start[i]; }); }
   function supported() { return !(A().supportedIsNew && !A().supportedIsNew()); }
+  function orderOf(p) { return p && p.new_order != null && isFinite(Number(p.new_order)) ? Number(p.new_order) : 1e9; }
+
+  function askRemove(name) {
+    return new Promise(function (resolve) {
+      var w = document.createElement('div');
+      w.id = 'newConfirm';
+      w.setAttribute('role', 'dialog');
+      w.setAttribute('aria-modal', 'true');
+      w.innerHTML = '<div class="bc-box"><h4>هتشيل المنتج ده من الجديد؟</h4>' +
+        (name ? '<p class="bc-name">' + esc(name) + '</p>' : '') +
+        '<p class="bc-note">لو أكدت، المنتج هيتشال من كاروسيل «الجديد من Teves» بعد ما تحفظ.</p>' +
+        '<div class="bc-actions"><button type="button" class="ord-btn primary" id="ncYes">تأكيد</button>' +
+        '<button type="button" class="ord-btn" id="ncNo">إلغاء</button></div></div>';
+      document.body.appendChild(w);
+      function done(v) { try { document.body.removeChild(w); } catch (e) {} resolve(v); }
+      w.addEventListener('click', function (e) {
+        if (e.target.id === 'ncYes') done(true);
+        else if (e.target.id === 'ncNo' || e.target === w) done(false);
+      });
+      var no = w.querySelector('#ncNo');
+      if (no) no.focus();
+    });
+  }
+
+  function probeOrder() {
+    if (hasOrder !== null) return Promise.resolve(hasOrder);
+    return A().request('/rest/v1/products?select=new_order&limit=1')
+      .then(function (r) { if (!r.ok) throw new Error('no col'); return r.json(); })
+      .then(function () { hasOrder = true; return true; })
+      .catch(function () { hasOrder = false; return false; });
+  }
 
   function enter() {
-    start = A().products().filter(function (p) { return p.is_new === true && p.active !== false; }).map(function (p) { return p.id; });
+    start = A().products()
+      .filter(function (p) { return p.is_new === true && p.active !== false; })
+      .sort(function (a, b) { return orderOf(a) - orderOf(b); })
+      .map(function (p) { return S(p.id); });
     sel = start.slice(); on = true; failed = false;
     btn.textContent = 'إنهاء'; list.hidden = true; host.hidden = false; bar.hidden = false; render();
+    probeOrder().then(function () { render(); });
   }
   function leave() { on = false; btn.textContent = 'اختيار المنتجات الجديدة'; list.hidden = false; host.hidden = true; bar.hidden = true; }
 
   function render() {
     var full = sel.length >= MAX;
     function card(p, picked) {
+      var n = picked ? sel.indexOf(S(p.id)) + 1 : 0;
       return '<div class="best-card' + (picked ? ' picked' : '') + (!picked && full ? ' dis' : '') + '" data-id="' + p.id + '" role="button" tabindex="0" aria-pressed="' + picked + '">' +
-        (picked ? '<span class="best-check">✓</span>' : '') +
+        (picked ? '<span class="best-num">' + n + '</span>' : '') +
         '<img src="' + esc(p.image_url || window.TEVES_PH) + '" alt=""' + (p.image_url ? '' : ' class="best-ph"') + '><b>' + esc(p.name) + '</b></div>';
     }
-    var pickedList = sel.map(function (id) { return eligible().filter(function (p) { return p.id === id; })[0]; }).filter(Boolean);
-    var rest = eligible().filter(function (p) { return sel.indexOf(p.id) < 0; });
+    var pickedList = sel.map(function (id) { return eligible().filter(function (p) { return S(p.id) === id; })[0]; }).filter(Boolean);
+    var rest = eligible().filter(function (p) { return sel.indexOf(S(p.id)) < 0; });
     host.innerHTML =
-      '<p class="muted-sm" style="margin:0 0 10px">اختاري المنتجات اللي تظهر في كاروسيل «الجديد من Teves» في الصفحة الرئيسية. الضغط على المنتج بيضيفه، والضغط تاني بيشيله.</p>' +
+      '<p class="muted-sm" style="margin:0 0 10px">اختاري المنتجات اللي تظهر في كاروسيل «الجديد من Teves». الرقم اللي بيظهر على المنتج هو ترتيب ظهوره في الكاروسيل، ولو عايز تشيل منتج مختار هيسألك تأكيد الأول.</p>' +
       (supported() ? '' : '<div class="ord-error" role="alert"><span>عمود is_new مش موجود في قاعدة البيانات. شغّل خطوة SQL الأول.</span></div>') +
+      (hasOrder === false ? '<div class="ord-error" role="alert"><span>عمود الترتيب (new_order) مش موجود، فالترتيب مش هيتحفظ. شغّل خطوة SQL.</span></div>' : '') +
       '<div class="best-grid-admin">' + pickedList.map(function (p) { return card(p, true); }).join('') + rest.map(function (p) { return card(p, false); }).join('') + '</div>' +
       (full ? '<p class="muted-sm">وصلت للحد الأقصى، امسح واحد قبل ما تضيف</p>' : '') +
       (failed ? '<div class="ord-error" role="alert"><span>تعذر الحفظ</span><button type="button" class="ord-btn" id="newRetry">إعادة المحاولة</button></div>' : '');
@@ -8618,17 +8780,24 @@ window.TEVES_DEMO = (function () {
     if (saving || !supported()) return;
     saving = true; failed = false; render();
     try {
+      var withOrder = await probeOrder();
       var jobs = [];
       A().products().forEach(function (p) {
-        var want = sel.indexOf(p.id) >= 0;
-        if (want === (p.is_new === true)) return;
-        jobs.push(A().request('/rest/v1/products?id=eq.' + p.id, { method: 'PATCH', headers: { 'Content-Type': 'application/json', Prefer: 'return=representation' }, body: JSON.stringify({ is_new: want }) })
+        var idx = sel.indexOf(S(p.id));
+        var want = idx >= 0;
+        var wantOrder = want ? idx + 1 : null;
+        var curOrder = p.new_order == null ? null : Number(p.new_order);
+        if (want === (p.is_new === true) && wantOrder === curOrder) return;
+        var body = withOrder ? { is_new: want, new_order: wantOrder } : { is_new: want };
+        jobs.push(A().request('/rest/v1/products?id=eq.' + p.id, { method: 'PATCH', headers: { 'Content-Type': 'application/json', Prefer: 'return=representation' }, body: JSON.stringify(body) })
           .then(function (r) { return r.json(); })
           .then(function (rows) { if (!rows.length) throw new Error('not saved'); }));
       });
       await Promise.all(jobs);
       await A().reload();
-      saving = false; A().showToast('تم حفظ المنتجات الجديدة'); leave();
+      saving = false;
+      A().showToast(withOrder ? 'تم حفظ المنتجات الجديدة وترتيبها' : 'تم حفظ المنتجات الجديدة (الترتيب محتاج تشغيل SQL)');
+      leave();
     } catch (e) { saving = false; failed = true; render(); }
   }
 
@@ -8636,12 +8805,14 @@ window.TEVES_DEMO = (function () {
   host.addEventListener('click', function (e) {
     if (e.target.id === 'newRetry') return save();
     var c = e.target.closest('.best-card'); if (!c || saving) return;
-    var id = c.dataset.id;
-    if (sel.indexOf(id) >= 0) sel = sel.filter(function (x) { return x !== id; });
-    else if (sel.length < MAX) sel.push(id);
-    render();
+    var id = S(c.dataset.id);
+    if (sel.indexOf(id) >= 0) {
+      var prod = eligible().filter(function (p) { return S(p.id) === id; })[0];
+      askRemove(prod ? prod.name : '').then(function (ok) { if (!ok) return; sel = sel.filter(function (x) { return x !== id; }); render(); });
+    } else if (sel.length < MAX) { sel.push(id); render(); }
   });
   bar.addEventListener('click', function (e) { if (e.target.id === 'newSave') save(); if (e.target.id === 'newCancel') leave(); });
+  window.tevesNewPicker = { open: function () { if (!on && !saving) enter(); }, close: function () { if (on && !saving) leave(); }, isOpen: function () { return on; } };
 }());
 </script>
 <script id="tv-home-js">
@@ -8683,18 +8854,23 @@ window.TEVES_DEMO = (function () {
       ? 'تعذر قراءة الحالة الحالية من الموقع. اضغط «إعادة المحاولة» قبل ما تغيّرها.'
       : 'لو قفلته، القسم كله مش هيظهر في الصفحة الرئيسية. المنتجات اللي جواه بتفضل زي ما هي في كل حاجة تانية: صفحات المنتج، والأقسام، والبحث، والعربة. مفيش أي تغيير في توفّر المنتجات ولا في ترتيبها ولا في علامة «الأكثر مبيعاً» اللي على المنتج نفسه.';
     view.innerHTML =
-      '<div class="cp-wrap"><div class="cp-head"><h3>قسم «الأكثر مبيعًا» في الصفحة الرئيسية</h3>' +
-      '<p>ده القسم اللي بيظهر بعد كاروسيل «الجديد من Teves» مباشرة. التحكم هنا في ظهور القسم نفسه بس.</p></div>' +
+      '<div class="cp-wrap"><div class="cp-head"><h3>الصفحة الرئيسية: الجديد والأكثر مبيعًا</h3>' +
+      '<p>من هنا تختار منتجات كاروسيل «الجديد من Teves» وترتيبها، وتختار منتجات «الأكثر مبيعًا»، وتتحكم في ظهور قسم الأكثر مبيعًا.</p></div>' +
       '<div class="cp-form" style="grid-template-columns:1fr">' +
-        '<div class="hm-field"><div class="hm-lbl">إظهار القسم في الصفحة الرئيسية</div>' +
+        '<div class="hm-field">' +
+        '<div class="hm-lbl">المنتجات الجديدة وترتيب ظهورها</div>' +
+        '<button type="button" class="ord-btn primary" id="hmPick">اختيار المنتجات الجديدة</button>' +
+        '<div class="hm-help">تختار المنتجات الجديدة وتحدد ترتيبها بالأرقام (1، 2، 3…)، والترتيب ده هو نفسه ترتيب ظهورها في كاروسيل «الجديد من Teves» على الموقع.</div></div>' +
+        '<div class="hm-field" style="margin-top:16px;border-top:1px solid rgba(184,154,104,.35);padding-top:14px">' +
+        '<div class="hm-lbl">منتجات «الأكثر مبيعًا» وترتيب ظهورها</div>' +
+        '<button type="button" class="ord-btn" id="hmPickBest">اختيار منتجات الأكثر مبيعًا</button>' +
+        '<div class="hm-help">تختار منتجات قسم «الأكثر مبيعًا» وترتيبها بالأرقام (1، 2، 3…)، والترتيب ده هو نفسه ترتيب ظهورها في القسم على الموقع.</div></div>' +
+        '<div class="hm-field" style="margin-top:16px;border-top:1px solid rgba(184,154,104,.35);padding-top:14px">' +
+        '<div class="hm-lbl">إظهار قسم «الأكثر مبيعًا» في الصفحة الرئيسية</div>' +
         '<label class="hm-sw"><input type="checkbox" id="hmBest"' + (on ? ' checked' : '') + ((busy || failed) ? ' disabled' : '') + '><span class="hm-track"></span><span id="hmBestState">' + (on ? 'ظاهر' : 'مخفي') + '</span></label>' +
         '<div><span class="hm-now ' + (on ? 'on' : 'off') + '" id="hmNow">' + (on ? 'الحالة المحفوظة: ظاهر' : 'الحالة المحفوظة: مخفي') + '</span></div>' +
         '<div class="hm-help">' + esc(help) + '</div></div>' +
         (failed ? '<div><button type="button" class="ord-btn" id="hmRetry"' + (loading ? ' disabled' : '') + '>إعادة المحاولة</button></div>' : '') +
-        '<div class="hm-field" style="margin-top:16px;border-top:1px solid rgba(184,154,104,.35);padding-top:14px">' +
-        '<div class="hm-lbl">منتجات القسم وترتيب ظهورها</div>' +
-        '<button type="button" class="ord-btn primary" id="hmPick">اختيار منتجات الأكثر مبيعًا</button>' +
-        '<div class="hm-help">تختار المنتجات وتحدد ترتيبها بالأرقام (1، 2، 3…)، والترتيب ده هو نفسه ترتيب ظهورها في القسم على الموقع.</div></div>' +
       '</div>' +
       '<div class="cp-msg' + (note.charAt(0) === '!' ? ' err' : '') + '" id="hmMsg" role="status">' + esc(note.replace(/^!/, '')) + '</div></div>';
   }
@@ -8738,20 +8914,21 @@ window.TEVES_DEMO = (function () {
   view.addEventListener('change', function (e) {
     if (e.target && e.target.id === 'hmBest') save(!!e.target.checked);
   });
-  function openPicker() {
+  function openVia(api) {
     var tab = document.querySelector('#viewTabs [data-v="products"]');
     if (tab) tab.click();
     setTimeout(function () {
       var list = document.getElementById('productsContainer');
       var visible = list && list.offsetParent !== null;
       if (!visible) { if (A().showToast) A().showToast('احفظ تعديلات المنتجات الأول'); return; }
-      if (window.tevesBestPicker) window.tevesBestPicker.open();
+      if (window[api]) window[api].open();
     }, 120);
   }
 
   view.addEventListener('click', function (e) {
     if (e.target && e.target.id === 'hmRetry') load();
-    if (e.target && e.target.id === 'hmPick') openPicker();
+    if (e.target && e.target.id === 'hmPick') openVia('tevesNewPicker');
+    if (e.target && e.target.id === 'hmPickBest') openVia('tevesBestPicker');
   });
   document.addEventListener('teves:view', function (e) {
     if (e.detail === 'home') { if (!loaded && !loading) load(); else render(); }
@@ -8759,5 +8936,6 @@ window.TEVES_DEMO = (function () {
 }());
 </script>
 <style id="tv-bestnum-css">.best-num{position:absolute;top:12px;inset-inline-start:12px;min-width:27px;height:27px;padding:0 7px;border-radius:999px;background:linear-gradient(135deg,#c9a227 0%,#e4c87e 48%,#c9a227 100%);color:#3b2408;font-weight:800;font-size:13.5px;line-height:27px;text-align:center;z-index:2;box-shadow:0 2px 8px rgba(120,86,20,.4),inset 0 1px 0 rgba(255,255,255,.55);font-family:Cairo,system-ui,sans-serif;letter-spacing:0}</style>
+<style id="tv-bestconfirm-css">#bestConfirm,#newConfirm{position:fixed;inset:0;z-index:9999;background:rgba(44,8,1,.45);display:flex;align-items:center;justify-content:center;padding:18px}#bestConfirm,#newConfirm .bc-box{width:100%;max-width:330px;background:#fffdf9;border-radius:18px;padding:18px 16px 14px;box-shadow:0 18px 50px rgba(44,8,1,.28);text-align:center;direction:rtl}#bestConfirm,#newConfirm h4{margin:0 0 8px;font-size:15.5px;color:#5e002d;font-weight:800;line-height:1.5}#bestConfirm,#newConfirm .bc-name{margin:0 0 6px;font-size:13.5px;font-weight:700;color:#5e002d}#bestConfirm,#newConfirm .bc-note{margin:0 0 14px;font-size:11.5px;color:#8a6b78;line-height:1.6}#bestConfirm,#newConfirm .bc-actions{display:flex;gap:10px;justify-content:center}#bestConfirm,#newConfirm .bc-actions .ord-btn{min-width:96px}</style>
 </body>
 </html>
