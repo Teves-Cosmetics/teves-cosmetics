@@ -3254,7 +3254,6 @@ try {
   window.storeProductsFallbackHTML = grid ? grid.innerHTML : '';
   window.teves_liveRefresh = () => load(true);
   load(false);
-  setInterval(() => { if (document.visibilityState === 'visible') load(true); }, 300000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') load(true); });
   window.addEventListener('focus', () => load(true));
   window.addEventListener('pageshow', (e) => { if (e.persisted) load(true); });
@@ -3345,6 +3344,7 @@ try {
       try { if (typeof updateProgressBars === 'function') updateProgressBars(getCartSubtotal()); } catch (e) {}
     } catch (e) {  }
   }
+  window.teves_liveShipping = fetchShipping;
   fetchShipping();
   (function () {
     const dr = $('cartDrawer');
@@ -3732,6 +3732,7 @@ try {
         if (!r.ok) { const t = await r.text().catch(() => ''); const e = new Error('status ' + r.status); e.limited = /rate_limited/.test(t); e.coupon = /bad coupon/.test(t); e.receipt = /receipt_required/.test(t); throw e; }
         data = await r.json();
         if (!data || !data.code) throw new Error('bad reply');
+        try { if (window.teves_liveBroadcast) window.teves_liveBroadcast('orders'); } catch (eOrd) {}
       }
       last = { fp, code: data.code };
       pending = null;
@@ -4527,7 +4528,7 @@ document.querySelectorAll('a.hero-cta[href="#bestSellers"]').forEach(function(a)
         d = await r.json();
       } finally { if (t) clearTimeout(t); }
       if (!d || (!d.body && !d.code && !d.title)) return;
-      const v = String(d.version);
+      const v = String(d.version) + '|' + String(d.title || '') + '|' + String(d.body || '') + '|' + String(d.code || '');
       if (get('sessionStorage', CLOSED) === v) return;
       if (d.frequency === 'once' && get('localStorage', SEEN) === v) return;
       show(d, v);
@@ -4739,6 +4740,7 @@ document.querySelectorAll('a.hero-cta[href="#bestSellers"]').forEach(function(a)
       });
       try { card.tabIndex = -1; card.focus({ preventScroll: true }); } catch (e) {  }
     }
+    window.teves_liveWelcome = () => run().catch(() => {});
     const start = () => setTimeout(() => { run().catch(() => {}); }, 1200);
     if (document.readyState === 'complete') start(); else window.addEventListener('load', start);
   } catch (e) {  }
@@ -5985,41 +5987,100 @@ body.tv-sub .reveal,body.tv-sub footer *{opacity:1!important;transform:none!impo
 </script>
 <script id="tv-live">
 (function () {
+  'use strict';
   var cfg = window.TEVES_CONFIG || {};
   var base = cfg.supabaseUrl || cfg.url, key = cfg.supabaseAnonKey || cfg.anonKey;
   if (!base || !key || !window.WebSocket) return;
-  var url = base.replace(/^http/, 'ws').replace(/\/$/, '') + '/realtime/v1/websocket?apikey=' + encodeURIComponent(key) + '&vsn=1.0.0';
-  var ws, beat, timer, retry = 1000, ref = 0, joined = false;
+  var wsUrl = String(base).replace(/^http/, 'ws').replace(/\/$/, '') + '/realtime/v1/websocket?apikey=' + encodeURIComponent(key) + '&vsn=1.0.0';
+
+  /* الجداول اللي الموقع بيسمع عليها تغييرات مباشرة (مستمع واحد لكل جدول) */
+  var TABLES = ['products', 'product_reviews', 'site_settings', 'categories', 'offers'];
+
+  var reg = {};              /* table -> [fn] */
+  var queue = [];            /* دوال مستنية تتنفذ */
+  var flushTimer = null;
+  var ws, beat, ref = 0, retry = 1000, joinedOnce = false;
 
   function send(topic, event, payload) {
     if (ws && ws.readyState === 1) ws.send(JSON.stringify({ topic: topic, event: event, payload: payload, ref: String(++ref) }));
   }
-  function refresh() {
-    clearTimeout(timer);
-    timer = setTimeout(function () {
-      if (document.visibilityState === 'visible' && window.teves_liveRefresh) window.teves_liveRefresh();
-    }, 800 + Math.random() * 1200);
+
+  /* أي موديول بيسجّل الدالة بتاعته على الجداول اللي بتخصّه */
+  window.teves_liveRegister = function (tables, fn) {
+    if (typeof fn !== 'function') return;
+    (Array.isArray(tables) ? tables : [tables]).forEach(function (t) {
+      if (!t) return;
+      (reg[t] = reg[t] || []).push(fn);
+    });
+  };
+
+  function schedule(fn) {
+    if (queue.indexOf(fn) < 0) queue.push(fn);
+    clearTimeout(flushTimer);
+    flushTimer = setTimeout(flush, 250);
   }
-  function onChanged(data) {
-    try {
-      if (data && data.t === 'offers' && window.teves_liveOffers) window.teves_liveOffers();
-    } catch (e) {}
-    refresh();
+  function flush() {
+    flushTimer = null;
+    var list = queue;
+    queue = [];
+    for (var i = 0; i < list.length; i++) { try { list[i](); } catch (e) {} }
   }
+  function fire(table) {
+    var fns = reg[table];
+    if (fns) for (var i = 0; i < fns.length; i++) schedule(fns[i]);
+  }
+  function fireAll() {
+    Object.keys(reg).forEach(function (t) { reg[t].forEach(schedule); });
+  }
+  window.teves_liveAll = fireAll;
+
+  var outbox = [];
+  window.teves_liveBroadcast = function (t) {
+    if (!t) return;
+    if (!ws || ws.readyState !== 1) { if (outbox.indexOf(t) < 0) outbox.push(t); return; }
+    send('realtime:teves-live', 'broadcast', { type: 'broadcast', event: 'tv', payload: { t: t, at: Date.now() } });
+  };
+  function flushOutbox() {
+    var list = outbox; outbox = [];
+    for (var i = 0; i < list.length; i++) window.teves_liveBroadcast(list[i]);
+  }
+
+  function join() {
+    send('realtime:teves-db', 'phx_join', {
+      config: {
+        broadcast: { self: false },
+        presence: { key: '' },
+        private: false,
+        postgres_changes: TABLES.map(function (t) { return { event: '*', schema: 'public', table: t }; })
+      }
+    });
+    send('realtime:teves-live', 'phx_join', { config: { broadcast: { self: false }, presence: { key: '' }, private: false } });
+  }
+
   function connect() {
-    try { ws = new WebSocket(url); } catch (e) { return; }
+    try { ws = new WebSocket(wsUrl); } catch (e) { return; }
     ws.onopen = function () {
       retry = 1000;
-      send('realtime:teves-live', 'phx_join', { config: { broadcast: { self: false }, private: false } });
+      join();
+      clearInterval(beat);
       beat = setInterval(function () { send('phoenix', 'heartbeat', {}); }, 20000);
-      if (joined) refresh();
-      joined = true;
+      /* بعد أي إعادة اتصال: تحديث واحد للمزامنة، مش تحديث دوري */
+      flushOutbox();
+      if (joinedOnce) fireAll();
+      joinedOnce = true;
     };
     ws.onmessage = function (e) {
-      try {
-        var m = JSON.parse(e.data);
-        if (m.topic === 'realtime:teves-live' && m.event === 'broadcast') onChanged(m.payload && m.payload.payload);
-      } catch (err) {}
+      var m;
+      try { m = JSON.parse(e.data); } catch (err) { return; }
+      if (m.event === 'postgres_changes') {
+        var t = m.payload && m.payload.data && m.payload.data.table;
+        if (t) fire(t); else fireAll();
+        return;
+      }
+      if (m.event === 'broadcast') {
+        var p = (m.payload && m.payload.payload) || {};
+        if (p && p.t) fire(p.t); else fireAll();
+      }
     };
     ws.onclose = function () {
       clearInterval(beat);
@@ -6028,6 +6089,7 @@ body.tv-sub .reveal,body.tv-sub footer *{opacity:1!important;transform:none!impo
     };
     ws.onerror = function () {};
   }
+
   connect();
 })();
 </script>
@@ -6096,6 +6158,9 @@ body.tv-sub .reveal,body.tv-sub footer *{opacity:1!important;transform:none!impo
   /* ===== المرفق: TevesCarousel — نفس الأرقام والحركة، الاتجاه من اليمين لليسار ===== */
   function TevesCarousel(root, products) {
     if (!products.length) return;
+    if (root.__tvStop) { try { root.__tvStop(); } catch (eS0) {} root.__tvStop = null; }
+    root.__tvDead = false;
+    root.__tvStop = function () { root.__tvDead = true; };
     var list = products.slice();
     while (list.length < 6) list = list.concat(products);
     root.innerHTML = '<span class="tvc-glow" aria-hidden="true"></span><div class="tvc-stage"></div><div class="tvc-dots" role="tablist" aria-label="\u0645\u0646\u062a\u062c\u0627\u062a \u0627\u0644\u062c\u062f\u064a\u062f"></div>';
@@ -6144,6 +6209,7 @@ body.tv-sub .reveal,body.tv-sub footer *{opacity:1!important;transform:none!impo
     var pos = 0, vel = 0, target = 0, drag = false, sx = 0, sy = 0, sp = 0, lx = 0, lt = 0, fling = 0, moved = false, hit = -1, last = performance.now(), prev = last, arrived = last;
     var offset = function (i) { var o = ((i - pos) % N + N) % N; if (o > N / 2) o -= N; return o; };
     function frame(t) {
+      if (root.__tvDead) return;
       var dt = Math.max(0, Math.min((t - prev) / 1000, 0.033)); prev = t;
       if (!drag && t - last > WAIT) { target = Math.round(target) - 1; last = t; arrived = t; }
       if (!drag) { vel += ((target - pos) * 90 - vel * 17) * dt; pos += vel * dt; }
@@ -6194,9 +6260,14 @@ body.tv-sub .reveal,body.tv-sub footer *{opacity:1!important;transform:none!impo
     return fetch(BASE + Q + orderClause, { cache: 'no-store', headers: headers })
       .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); });
   }
-  load('new_order.asc.nullslast,created_at.desc')
+  var lastSig = '';
+  function boot() {
+    return load('new_order.asc.nullslast,created_at.desc')
     .catch(function () { return load('created_at.desc'); })
     .then(function (rows) {
+      var sig = JSON.stringify((rows || []).map(function (p) { return [p && p.slug, p && p.name, p && p.image_url, p && p.new_order]; }));
+      if (sig === lastSig) { if (sec) sec.hidden = !!window.TEVES_NEW_HIDDEN; return; }
+      lastSig = sig;
       var list = (rows || []).filter(function (p) { return p && p.name; }).map(function (p) {
         return {
           name: String(p.name).trim(),
@@ -6205,14 +6276,27 @@ body.tv-sub .reveal,body.tv-sub footer *{opacity:1!important;transform:none!impo
           slug: String(p.slug == null ? '' : p.slug)
         };
       });
-      if (!list.length) return;
+      if (!list.length) { sec.hidden = true; return; }
       TevesCarousel(root, list);
-      if (window.TEVES_NEW_HIDDEN) { sec.hidden = true; return; }
-      sec.hidden = false;
+      sec.hidden = !!window.TEVES_NEW_HIDDEN;
     })
-    .catch(function () { /* zero products or failed load: the section stays hidden */ });
+    .catch(function () { sec.hidden = true; });
+  }
+  window.teves_liveNew = boot;
+  boot();
 })();
 </script>
 <style id="tv-wl-nobody">.tvw-card.no-body .tvw-title:after{display:none}.tvw-card.no-body .tvw-title{margin-bottom:14px}</style>
+<script id="tv-live-hooks">
+(function () {
+  var R = window.teves_liveRegister;
+  if (typeof R !== "function") return;
+  if (window.teves_liveRefresh) R(["products", "product_reviews", "site_settings", "categories"], window.teves_liveRefresh);
+  if (window.teves_liveNew) R(["products", "site_settings"], window.teves_liveNew);
+  if (window.teves_liveOffers) R(["offers"], window.teves_liveOffers);
+  if (window.teves_liveWelcome) R(["welcome_campaign"], window.teves_liveWelcome);
+  if (window.teves_liveShipping) R(["shipping", "site_settings"], window.teves_liveShipping);
+}());
+</script>
 </body>
 </html>
