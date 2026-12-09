@@ -5398,7 +5398,6 @@ window.TEVES_DEMO = (function () {
   const A = () => window.TevesAdmin;
   let panel = document.getElementById('dashboardPanel');
   const MAX = 120;
-  const DEFAULT_TEXT = 'عروض وخصومات الجمعة البيضاء من Teves';
 
   const style = document.createElement('style');
   style.textContent = '.tk-card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius-md);box-shadow:var(--shadow-sm);padding:18px 20px;margin:0 0 24px}' +
@@ -5451,7 +5450,7 @@ window.TEVES_DEMO = (function () {
     '<div class="tk-pv" id="tkPvWrap"><div class="tv-ticker" id="tkPv"></div><div class="tk-pv-off" id="tkPvOff" hidden>الشريط مخفي دلوقتي</div></div>' +
     '<div class="tk-err" id="tkErr" role="alert" hidden></div>' +
     '<label class="tk-lbl" for="tkText">نص الشريطين</label>' +
-    '<input type="text" id="tkText" class="tk-text" maxlength="120" placeholder="' + DEFAULT_TEXT + '" value="">' +
+    '<input type="text" id="tkText" class="tk-text" maxlength="120" placeholder="اكتب نص الشريط هنا" value="">' +
     '<label class="tk-lbl" for="tkDir">اتجاه الحركة</label>' +
     '<select id="tkDir" class="tk-text"><option value="rtl">عربي</option><option value="ltr">إنجليزي</option></select>' +
     '<div class="tk-colors"><div><label class="tk-lbl" for="tkColorBack">لون الشريط اللي ورا</label><input type="color" id="tkColorBack" class="tk-color" value="#b89a68"></div>' +
@@ -6403,6 +6402,7 @@ window.TEVES_DEMO = (function () {
     '.wl-stage{background:rgba(94,0,45,.38);border-radius:var(--radius-md);padding:22px 14px;display:grid;place-items:center}' +
     '.wp-card{position:relative;overflow:hidden;width:min(340px,100%);box-sizing:border-box;text-align:center;padding:32px 20px 22px;border-radius:24px;border:1.5px solid #b89a68;background:linear-gradient(180deg,#fffdf9 0%,#faf6f2 55%,#f3e1df 100%);color:#5e002d;box-shadow:inset 0 0 0 5px #fffdf9,inset 0 0 0 6px rgba(184,154,104,.45)}' +
     '.wp-title{margin:0 0 10px;font-weight:800;font-size:21px;line-height:1.5;color:#5e002d}.wp-title:after{content:"";display:block;width:40px;height:2px;margin:8px auto 0;background:#b89a68;border-radius:2px}' +
+    '.wp-cta{margin-top:16px;border-radius:999px;padding:11px 16px;background:#9c776e;color:#fff;font-weight:700;font-size:14px}' +
     '.wp-scratch{display:flex;align-items:center;justify-content:center;height:78px;margin:0 auto 18px;max-width:260px;border-radius:14px;font-weight:800;font-size:14px;color:#5e002d;background:repeating-linear-gradient(135deg,rgba(255,255,255,.22) 0 1px,transparent 1px 14px),linear-gradient(135deg,#ead9ae,#b89a68 40%,#dcc590 65%,#a98a58)}' +
     '.wp-body{margin:0 0 14px;font-weight:600;font-size:14.5px;line-height:1.9;white-space:pre-line}' +
     '.wp-code{display:block;margin:0 auto 14px;background:#fff;color:#5e002d;border:2px dashed #b89a68;border-radius:14px;padding:8px 22px 6px}' +
@@ -6506,7 +6506,7 @@ window.TEVES_DEMO = (function () {
   }
   function readForm() {
     const g = (id) => document.getElementById(id);
-    return { enabled: g('wlOn').checked, title: g('wlTitle').value, body: g('wlBody').value, coupon: g('wlCoupon').value === '__new__' ? (draft && draft.coupon ? draft.coupon : '') : g('wlCoupon').value,
+    return { enabled: g('wlOn').checked, title: g('wlTitle').value, body: g('wlBody').value, button: g('wlButton').value, coupon: g('wlCoupon').value === '__new__' ? (draft && draft.coupon ? draft.coupon : '') : g('wlCoupon').value,
       num: g('wlNum').value, unit: g('wlUnit').value, freq: g('wlFreq').value, mode: (document.getElementById('wlDurMode') || {}).value || 'manual' };
   }
   function stateOf(d) {
@@ -6527,6 +6527,7 @@ window.TEVES_DEMO = (function () {
     return '<div class="wp-card' + (d.body.trim() ? '' : ' no-body') + '">' + (d.title.trim() ? '<h4 class="wp-title">' + esc(fill(d.title, c)) + '</h4>' : '') +
       (d.body.trim() ? '<p class="wp-body">' + esc(fill(d.body, c)) + '</p>' : '') +
       (d.coupon ? '<div class="wp-scratch">خربش واحصل على كوبون خصم</div>' : '') +
+      '<div class="wp-cta">' + esc((d.button || '').trim() || (d.coupon ? 'احصل على الكوبون' : 'موافق')) + '</div>' +
       '</div>';
   }
   function updatePreview() {
@@ -6540,7 +6541,7 @@ window.TEVES_DEMO = (function () {
     if (loading && !loaded) { view.innerHTML = '<div class="ord-empty">جار التحميل...</div>'; return; }
     if (failed && !loaded) { view.innerHTML = '<div class="ord-error" role="alert"><span>تعذر تحميل الرسالة الترحيبية</span><button type="button" class="ord-btn" id="wlRetry">إعادة المحاولة</button></div>'; return; }
     const d = draft || {
-      enabled: camp ? !!camp.enabled : false, title: camp ? camp.title : '', body: camp ? camp.body : '',
+      enabled: camp ? !!camp.enabled : false, title: camp ? camp.title : '', body: camp ? camp.body : '', button: camp ? (camp.button_label || '') : '',
       coupon: camp && camp.coupon_code ? camp.coupon_code : '', num: splitMinutes(camp && camp.duration_minutes).num, unit: splitMinutes(camp && camp.duration_minutes).unit, freq: camp ? camp.frequency : 'always' };
     draft = d;
     const opts = '<option value="">من غير كوبون</option>' + coupons.map((c) => '<option value="' + esc(c.code) + '"' + (c.code === d.coupon ? ' selected' : '') + '>' + esc(c.code + ' - ' + kindText(c) + ' - ' + cstate(c)) + '</option>').join('') +
@@ -6552,6 +6553,8 @@ window.TEVES_DEMO = (function () {
       '<div><label class="wl-l" for="wlTitle">العنوان</label><input type="text" id="wlTitle" maxlength="80" placeholder="مثال: أهلًا بيك في Teves" value="' + esc(d.title) + '"></div>' +
       '<div><label class="wl-l" for="wlBody">نص الرسالة</label><textarea id="wlBody" maxlength="400" placeholder="اكتب أي جملة، أو سيبها فاضية">' + esc(d.body) + '</textarea>' +
       '<div class="wl-hint">اختياري. لو سيبتها فاضية، الكوبون هيظهر لوحده من غير كلام.</div></div>' +
+      '<div><label class="wl-l" for="wlButton">نص الزرار</label><input type="text" id="wlButton" maxlength="40" placeholder="موافق" value="' + esc(d.button || '') + '">' +
+      '<div class="wl-hint">اختياري. لو سيبتها فاضية، الزرار هيكتب «موافق» (أو «احصل على الكوبون» لو الرسالة فيها كوبون).</div></div>' +
       '<div><label class="wl-l" for="wlCoupon">الكوبون</label><select id="wlCoupon">' + opts + '</select><div class="wl-hint">اختياري. سيبها "من غير كوبون" لو الرسالة كلام بس. لو اخترت كوبون واتوقف أو انتهى الرسالة مش بتظهر خالص.</div></div>' +
       '<div><label class="wl-l" for="wlDurMode">مدة ظهور الرسالة</label><select id="wlDurMode"><option value="coupon">نفس مدة الكوبون</option><option value="manual">مدة معينة</option></select><div class="wl-two" style="margin-top:8px"><input type="text" id="wlNum" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="المدة (رقم)" value="' + esc(d.num) + '"><select id="wlUnit"><option value="min"' + (d.unit === 'min' ? ' selected' : '') + '>دقائق</option><option value="hour"' + (d.unit === 'hour' ? ' selected' : '') + '>ساعات</option><option value="day"' + (d.unit === 'day' ? ' selected' : '') + '>أيام</option></select></div>' +
       '<div class="wl-hint" id="wlDurHint">سيب الرقم فاضي لو عايز الرسالة تفضل لحد ما توقفها. المدة بتبدأ من لحظة ما تضغط حفظ.</div></div>' +
@@ -6624,7 +6627,7 @@ window.TEVES_DEMO = (function () {
     busy = true; note = ''; draft = d; render();
     try {
       await A().request('/rest/v1/rpc/save_welcome', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
-        p_enabled: d.enabled, p_title: d.title, p_body: (d.body.trim() ? d.body : ' '), p_button: '', p_coupon: d.coupon || null, p_minutes: minutes, p_frequency: d.freq }) });
+        p_enabled: d.enabled, p_title: d.title, p_body: (d.body.trim() ? d.body : ' '), p_button: (d.button || ''), p_coupon: d.coupon || null, p_minutes: minutes, p_frequency: d.freq }) });
       const w = await (await A().request('/rest/v1/welcome_campaign?select=*&id=eq.1')).json();
       camp = w && w[0] ? w[0] : camp; draft = null;
       note = 'تم حفظ الرسالة'; A().showToast('تم حفظ الرسالة'); verifySaved();
