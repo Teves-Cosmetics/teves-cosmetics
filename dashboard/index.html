@@ -1997,6 +1997,30 @@ button.view-tab{border-radius:0}
 .tv-soon-box{border:1px dashed rgba(94,0,45,.25);border-radius:12px;padding:16px;text-align:center;font-size:12.5px;color:#8a6f5e;background:#fffdf9}
 @media(prefers-reduced-motion:reduce){.lp-disc,.discount-badge{animation:none!important}}
 </style>
+<script id="tv-fresh-check">
+(function () {
+  var BUILD_TAG = 'tv-admin-2026-12-09-v2';
+  window.TEVES_ADMIN_BUILD = BUILD_TAG;
+  try {
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(function (regs) {
+        regs.forEach(function (r) { try { r.update(); } catch (e) {} });
+      }).catch(function () {});
+    }
+    var guardKey = 'tv_reloaded_' + BUILD_TAG;
+    if (sessionStorage.getItem(guardKey)) return;
+    fetch(location.href.split('#')[0], { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (txt) {
+      if (!txt) return;
+      var m = /var BUILD_TAG = '([^']+)'/.exec(txt);
+      if (m && m[1] && m[1] !== BUILD_TAG) {
+        sessionStorage.setItem(guardKey, '1');
+        var p = ('caches' in window) ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }) : Promise.resolve();
+        p.finally(function () { location.reload(); });
+      }
+    }).catch(function () {});
+  } catch (e) {}
+})();
+</script>
 </head>
 <body>
 
@@ -2905,7 +2929,7 @@ window.TEVES_DEMO = (function () {
     const headers = Object.assign({ apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + token }, opts.headers || {});
     let res;
     try {
-      res = await fetch(SUPABASE_URL + path, { method: opts.method || 'GET', headers, body: opts.body });
+      res = await fetch(SUPABASE_URL + path, { method: opts.method || 'GET', headers, body: opts.body, cache: 'no-store' });
     } catch (e) {
       throw new Error('تعذر الاتصال بالإنترنت أو بـ Supabase');
     }
@@ -10651,11 +10675,13 @@ window.TEVES_DEMO = (function () {
   async function loadAndCheckStatus() {
     if (!A()) return;
     try {
-      var [setsRes, revsRes] = await Promise.all([
+      var [setsRes, prodsRes, revsRes] = await Promise.all([
         A().request('/rest/v1/site_settings?select=key,value'),
+        A().request('/rest/v1/products?select=id,active,is_new,best_seller_order'),
         A().request('/rest/v1/product_reviews?select=id&limit=1')
       ]);
       var setsRows = await setsRes.json().catch(function () { return []; });
+      var prodsRows = await prodsRes.json().catch(function () { return []; });
       var revsRows = await revsRes.json().catch(function () { return []; });
       var sm = {};
       if (Array.isArray(setsRows)) setsRows.forEach(function (r) { if (r && r.key) sm[r.key] = r.value; });
@@ -10668,30 +10694,32 @@ window.TEVES_DEMO = (function () {
       }
       syncInputs();
 
+      var prods = (Array.isArray(prodsRows) && prodsRows.length) ? prodsRows : ((A().products && A().products()) || []);
+      var activeProds = prods.filter(function (p) { return p && p.active !== false; });
+
       // Check New Arrivals status
       var newOff = isOff(sm.newarrivals_enabled);
-      var newItems = [];
-      try { if (sm.newarrivals_items) newItems = JSON.parse(sm.newarrivals_items); } catch (eN) {}
+      var newCount = activeProds.filter(function (p) { return p.is_new === true; }).length;
       if (newOff) setBadge('ptBadgeNew', true, 'تم إخفاؤها من قسم المنتجات الجديدة');
-      else if (!Array.isArray(newItems) || !newItems.length) setBadge('ptBadgeNew', true, 'لا توجد منتجات مضافة في قسم الجديد');
+      else if (!newCount) setBadge('ptBadgeNew', true, 'لا توجد منتجات مضافة في قسم الجديد');
       else setBadge('ptBadgeNew', false);
 
       // Check Best Sellers status
       var bestOff = isOff(sm.bestsellers_enabled);
-      var bestItems = [];
-      try { if (sm.bestsellers_items) bestItems = JSON.parse(sm.bestsellers_items); } catch (eB) {}
+      var bestCount = activeProds.filter(function (p) { return p.best_seller_order != null && p.best_seller_order !== ''; }).length;
       if (bestOff) setBadge('ptBadgeBest', true, 'تم إخفاؤها من قسم الأكثر مبيعًا');
-      else if (!Array.isArray(bestItems) || !bestItems.length) setBadge('ptBadgeBest', true, 'لا توجد منتجات مضافة في الأكثر مبيعًا');
+      else if (!bestCount) setBadge('ptBadgeBest', true, 'لا توجد منتجات مضافة في الأكثر مبيعًا');
       else setBadge('ptBadgeBest', false);
 
       // Check Products status
-      var prods = (A().products && A().products()) || [];
-      var activeProds = prods.filter(function (p) { return p && p.active !== false; });
       if (!activeProds.length) setBadge('ptBadgeProducts', true, 'لا توجد منتجات مفعّلة في المتجر');
       else setBadge('ptBadgeProducts', false);
 
-      // Check Reviews status
-      if (!Array.isArray(revsRows) || !revsRows.length) setBadge('ptBadgeReviews', true, 'لا توجد آراء عملاء مضافة حاليًا');
+      // Check Reviews status (site_reviews in site_settings or product_reviews)
+      var siteRevs = [];
+      try { if (sm.site_reviews) siteRevs = JSON.parse(sm.site_reviews); } catch (eR) {}
+      var hasReviews = (Array.isArray(siteRevs) && siteRevs.length > 0) || (Array.isArray(revsRows) && revsRows.length > 0);
+      if (!hasReviews) setBadge('ptBadgeReviews', true, 'لا توجد آراء عملاء مضافة حاليًا');
       else setBadge('ptBadgeReviews', false);
     } catch (e) {}
   }
