@@ -1056,7 +1056,7 @@ window.TEVES_PH_STYLE="background-image:url(\'" + window.TEVES_PH + "\');backgro
 .free-shipping-box.is-free .free-shipping-fill{background-color:#1b7a43;background-image:repeating-linear-gradient(-45deg,rgba(255,255,255,.32) 0 8px,transparent 8px 16px),linear-gradient(90deg,#1b7a43,#2f9e5b);box-shadow:0 0 12px rgba(27,122,67,.45)}
 
 
-.page-shipping-bar{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:80;padding:9px 0 calc(9px + env(safe-area-inset-bottom,0px));background:#3A2118;border-top:1px solid rgba(184,154,104,.55);border-bottom:0;box-shadow:0 -8px 26px rgba(58,33,24,.28)}body.cart-page .page-shipping-bar{display:none!important}body.tv-bar-pad{padding-bottom:68px}
+.page-shipping-bar{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:80;padding:9px 0 calc(9px + env(safe-area-inset-bottom,0px));background:#3A2118;border-top:1px solid rgba(184,154,104,.55);border-bottom:0;box-shadow:0 -8px 26px rgba(58,33,24,.28)}body.cart-page .page-shipping-bar{display:none!important}body.tv-bar-pad{padding-bottom:var(--tv-bar-h,50px)}
 .page-shipping-bar.tv-bar-wait{visibility:hidden}
 .page-shipping-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;cursor:pointer}
 .page-shipping-bar .free-shipping-text{margin:0;text-align:start;font-size:14px;flex:1 1 240px}
@@ -3307,7 +3307,7 @@ try {
       var rawOn = String(s.bar_enabled == null ? '' : s.bar_enabled).trim().toLowerCase();
       if (/^(false|0|off|no)$/.test(rawOn)) { bar.style.display = 'none'; document.body.classList.remove('tv-bar-pad'); return; }
       bar.style.display = '';
-      document.body.classList.add('tv-bar-pad');
+      document.body.classList.add('tv-bar-pad');(function(){var fn=function(){var h=Math.ceil(bar.getBoundingClientRect().height||bar.offsetHeight||0);if(h>0)document.documentElement.style.setProperty('--tv-bar-h',h+'px');};requestAnimationFrame(fn);setTimeout(fn,120);if(!window._tvBarRz){window._tvBarRz=1;window.addEventListener('resize',fn,{passive:true});}})();
       var hex = tvHex(s.bar_color);
       var p = tvPalette(hex);
       bar.style.background = hex;
