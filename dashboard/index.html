@@ -1999,7 +1999,7 @@ button.view-tab{border-radius:0}
 </style>
 <script id="tv-fresh-check">
 (function () {
-  var BUILD_TAG = 'tv-admin-2026-12-09-v2';
+  var BUILD_TAG = 'tv-admin-2026-12-09-v6';
   window.TEVES_ADMIN_BUILD = BUILD_TAG;
   try {
     if ('serviceWorker' in navigator) {
@@ -2009,7 +2009,7 @@ button.view-tab{border-radius:0}
     }
     var guardKey = 'tv_reloaded_' + BUILD_TAG;
     if (sessionStorage.getItem(guardKey)) return;
-    fetch(location.href.split('#')[0], { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (txt) {
+    var baseHref = location.href.split('#')[0]; var bustUrl = baseHref + (baseHref.indexOf('?') >= 0 ? '&' : '?') + '_tvnc=' + Date.now(); fetch(bustUrl, { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (txt) {
       if (!txt) return;
       var m = /var BUILD_TAG = '([^']+)'/.exec(txt);
       if (m && m[1] && m[1] !== BUILD_TAG) {
@@ -9643,7 +9643,9 @@ window.TEVES_DEMO = (function () {
   .hp-preview.mobile-mode{width:390px;height:693px;padding:44px 22px}
   .hp-preview:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 75% 60% at 50% 45%,rgba(255,253,250,.55),rgba(255,253,250,.15) 78%);pointer-events:none}
   .hp-preview-inner{position:relative;z-index:2;max-width:740px;display:flex;flex-direction:column;align-items:center;gap:8px}
-  .hp-pv-halo{position:absolute;inset:-28px -40px;z-index:-1;pointer-events:none;border-radius:999px;background:radial-gradient(ellipse 75% 70% at 50% 50%,rgba(255,252,248,.36) 0%,rgba(255,252,248,.16) 55%,rgba(255,252,248,0) 100%);mask-image:radial-gradient(ellipse 76% 72% at 50% 50%,#000 32%,transparent 100%);-webkit-mask-image:radial-gradient(ellipse 76% 72% at 50% 50%,#000 32%,transparent 100%)}
+  .hp-pv-text-zone{position:relative;display:inline-flex;flex-direction:column;align-items:center;gap:8px;max-width:100%;z-index:1}
+  .hp-pv-text-zone.has-halo{text-shadow:0 2px 18px rgba(255,250,245,.42)}
+  .hp-pv-halo{position:absolute;inset:-18px -42px;z-index:-1;pointer-events:none;border-radius:999px;background:radial-gradient(ellipse 68% 64% at 50% 50%,rgba(255,250,245,.16) 0%,rgba(255,250,245,.06) 54%,rgba(255,250,245,0) 100%);mask-image:radial-gradient(ellipse 68% 64% at 50% 50%,rgba(0,0,0,1) 0%,rgba(0,0,0,.62) 40%,rgba(0,0,0,.15) 72%,rgba(0,0,0,0) 100%);-webkit-mask-image:radial-gradient(ellipse 68% 64% at 50% 50%,rgba(0,0,0,1) 0%,rgba(0,0,0,.62) 40%,rgba(0,0,0,.15) 72%,rgba(0,0,0,0) 100%)}
   .hp-pv-eyebrow{letter-spacing:.14em;font-weight:700;text-transform:uppercase}
   .hp-pv-title{margin:0;font-weight:800;line-height:1.15}
   .hp-pv-sub{display:block;font-weight:600;line-height:1.5;margin-top:4px}
@@ -9660,8 +9662,9 @@ window.TEVES_DEMO = (function () {
   .hp-thumb-box.mobile{width:110px;aspect-ratio:9/16}
 
   .hp-bg-actions{display:flex;flex-direction:column;gap:10px}
-  .hp-bg-actions-sub{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
-  #homepageView .hp-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 16px;border-radius:12px!important;border:1px solid rgba(184,154,104,.75)!important;background:#fff!important;color:#5e002d!important;font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer;transition:all .16s ease;box-shadow:0 2px 8px rgba(94,0,45,.04);width:auto;min-height:42px;text-align:center}
+  .hp-bg-actions-sub{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;width:100%}
+  .hp-bg-actions-sub .hp-btn{width:100%;min-width:0;padding:10px 10px;font-size:13px}
+  #homepageView .hp-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 16px;border-radius:12px!important;border:1px solid rgba(184,154,104,.75)!important;background:#fff!important;color:#5e002d!important;font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer;transition:all .16s ease;box-shadow:0 2px 8px rgba(94,0,45,.04);width:auto;max-width:100%;height:auto;min-height:42px;line-height:1.35;white-space:normal;box-sizing:border-box;text-align:center}
   #homepageView .hp-btn:hover,#homepageView .hp-btn:focus{background:#faf2e8!important;color:#5e002d!important}
   #homepageView .hp-btn.primary,#homepageView .hp-btn.primary:hover,#homepageView .hp-btn.primary:focus,#homepageView .hp-btn.primary:active{background:linear-gradient(135deg,#5e002d 0%,#7a0a3f 100%)!important;color:#fff!important;border-color:#5e002d!important;box-shadow:0 5px 14px rgba(94,0,45,.22)}
   #homepageView .hp-btn.soft,#homepageView .hp-btn.soft:hover,#homepageView .hp-btn.soft:focus{background:#f9f1e7!important;border-color:rgba(184,154,104,.7)!important;color:#5e002d!important}
@@ -9832,30 +9835,6 @@ window.TEVES_DEMO = (function () {
         '</div>' +
 
         '<div class="hp-card">' +
-          '<div class="hp-card-title">' +
-            '<span>معاينة مباشرة للصفحة الرئيسية</span>' +
-            '<div class="hp-seg">' +
-              '<button type="button" class="hp-seg-btn on" data-pv="desktop">شاشة الكمبيوتر</button>' +
-              '<button type="button" class="hp-seg-btn" data-pv="mobile">شاشة الموبايل</button>' +
-            '</div>' +
-          '</div>' +
-          '<div class="hp-preview-stage">' +
-            '<div class="hp-pv-viewport" id="hpPvViewport">' +
-              '<div class="hp-preview" id="hpPreview">' +
-                '<div class="hp-preview-inner">' +
-                  '<div class="hp-pv-halo" id="hpPvHalo" hidden></div>' +
-                  '<span class="hp-pv-eyebrow" id="hpPvEyebrow"></span>' +
-                  '<h3 class="hp-pv-title" id="hpPvTitle"><span id="hpPvTitleText"></span><span class="hp-pv-sub" id="hpPvSub"></span></h3>' +
-                  '<p class="hp-pv-desc" id="hpPvDesc"></p>' +
-                  '<span class="hp-pv-cta" id="hpPvCta"></span>' +
-                  '<p class="hp-pv-tag" id="hpPvTag"></p>' +
-                '</div>' +
-              '</div>' +
-            '</div>' +
-          '</div>' +
-        '</div>' +
-
-        '<div class="hp-card">' +
           '<div class="hp-card-title"><span>صورة خلفية الصفحة الرئيسية</span></div>' +
           '<div class="hp-bg-thumbs">' +
             '<div class="hp-thumb-card"><b>الجزء الظاهر على الكمبيوتر (16:9)</b><div class="hp-thumb-box desktop" id="hpDesktopThumb">الصورة الافتراضية</div></div>' +
@@ -9863,7 +9842,7 @@ window.TEVES_DEMO = (function () {
           '</div>' +
           '<div class="hp-bg-actions">' +
             '<input type="file" id="hpBgFile" accept="image/*" hidden>' +
-            '<button type="button" class="hp-btn primary" id="hpUploadBgBtn">رفع صورة وتحديد الأجزاء</button>' +
+            '<button type="button" class="hp-btn primary" id="hpUploadBgBtn">رفع صورة</button>' +
             '<div class="hp-bg-actions-sub">' +
               '<button type="button" class="hp-btn soft" id="hpReCropBtn" hidden>تعديل القص الحالي</button>' +
               '<button type="button" class="hp-btn" id="hpRestoreBgBtn">استعادة الصورة الافتراضية</button>' +
@@ -9899,6 +9878,43 @@ window.TEVES_DEMO = (function () {
         '</div>' +
 
         '<div class="hp-card">' +
+          '<div class="hp-card-title">' +
+            '<span>معاينة مباشرة للصفحة الرئيسية</span>' +
+            '<div class="hp-seg">' +
+              '<button type="button" class="hp-seg-btn on" data-pv="desktop">شاشة الكمبيوتر</button>' +
+              '<button type="button" class="hp-seg-btn" data-pv="mobile">شاشة الموبايل</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="hp-preview-stage">' +
+            '<div class="hp-pv-viewport" id="hpPvViewport">' +
+              '<div class="hp-preview" id="hpPreview">' +
+                '<div class="hp-preview-inner">' +
+                  '<div class="hp-pv-text-zone" id="hpPvTextZone">' +
+                    '<div class="hp-pv-halo" id="hpPvHalo" hidden></div>' +
+                    '<span class="hp-pv-eyebrow" id="hpPvEyebrow"></span>' +
+                    '<h3 class="hp-pv-title" id="hpPvTitle"><span id="hpPvTitleText"></span><span class="hp-pv-sub" id="hpPvSub"></span></h3>' +
+                    '<p class="hp-pv-desc" id="hpPvDesc"></p>' +
+                  '</div>' +
+                  '<span class="hp-pv-cta" id="hpPvCta"></span>' +
+                  '<p class="hp-pv-tag" id="hpPvTag"></p>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="hp-halo-box" style="margin-top:14px;margin-bottom:0">' +
+            '<div class="hp-halo-top">' +
+              '<div><b style="color:#5e002d;font-size:14px">هالة ضبابية خفيفة خلف الكلام (Blur)</b><div style="font-size:12.5px;color:rgba(94,0,45,.72)">تأثير ضبابي ناعم ومتدرج خلف النصوص لزيادة الوضوح فوق الخلفية</div></div>' +
+              '<label class="wl-sw"><input type="checkbox" id="hpHaloEnabled"></label>' +
+            '</div>' +
+            '<div class="hp-halo-slider" id="hpHaloSliderRow" hidden>' +
+              '<span style="font-size:13px;font-weight:700;color:#5e002d;white-space:nowrap">نسبة الـ Blur</span>' +
+              '<input type="range" id="hpHaloBlur" min="2" max="24" step="1" value="8">' +
+              '<span class="hp-crop-zoom-val" id="hpHaloBlurVal">8px</span>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="hp-card">' +
           '<div class="hp-card-title"><span>الزرار الرئيسي (اكتشفي المنتجات)</span></div>' +
           '<div class="hp-switch-row" style="margin-bottom:14px">' +
             '<div><b style="color:#5e002d;font-size:14px">إظهار الزرار في الصفحة الرئيسية</b><div style="font-size:12.5px;color:rgba(94,0,45,.72)">يمكنك إخفاء الزرار أو إظهاره في أي وقت</div></div>' +
@@ -9920,17 +9936,6 @@ window.TEVES_DEMO = (function () {
 
         '<div class="hp-card">' +
           '<div class="hp-card-title"><span>الكلام في الصفحة الرئيسية (المحتوى والحجم واللون)</span></div>' +
-          '<div class="hp-halo-box">' +
-            '<div class="hp-halo-top">' +
-              '<div><b style="color:#5e002d;font-size:14px">هالة ضبابية خفيفة خلف الكلام (Blur)</b><div style="font-size:12.5px;color:rgba(94,0,45,.72)">تساعد على وضوح الكلام فوق صور الخلفية بدون صندوق حاد</div></div>' +
-              '<label class="wl-sw"><input type="checkbox" id="hpHaloEnabled"></label>' +
-            '</div>' +
-            '<div class="hp-halo-slider" id="hpHaloSliderRow" hidden>' +
-              '<span style="font-size:13px;font-weight:700;color:#5e002d;white-space:nowrap">نسبة الـ Blur</span>' +
-              '<input type="range" id="hpHaloBlur" min="2" max="24" step="1" value="8">' +
-              '<span class="hp-crop-zoom-val" id="hpHaloBlurVal">8px</span>' +
-            '</div>' +
-          '</div>' +
           '<div class="hp-texts-grid">' + textRowsHtml + '</div>' +
         '</div>' +
 
@@ -10161,10 +10166,11 @@ window.TEVES_DEMO = (function () {
     var haloEl = document.getElementById('hpPvHalo');
     if (haloEl) {
       haloEl.hidden = !state.textHaloEnabled;
+      if (haloEl.parentNode) haloEl.parentNode.classList.toggle('has-halo', !!state.textHaloEnabled);
       if (state.textHaloEnabled) {
         var bPx = clampNum(state.textHaloBlur, 2, 24, DEFAULTS.textHaloBlur);
-        haloEl.style.backdropFilter = 'blur(' + bPx + 'px)';
-        haloEl.style.webkitBackdropFilter = 'blur(' + bPx + 'px)';
+        haloEl.style.backdropFilter = 'blur(' + bPx + 'px) saturate(1.06)';
+        haloEl.style.webkitBackdropFilter = 'blur(' + bPx + 'px) saturate(1.06)';
       } else {
         haloEl.style.backdropFilter = '';
         haloEl.style.webkitBackdropFilter = '';
@@ -10384,7 +10390,9 @@ window.TEVES_DEMO = (function () {
     }
 
     if (restBgBtn) {
-      restBgBtn.addEventListener('click', function () {
+      restBgBtn.addEventListener('click', async function () {
+        var okBg = await A().customConfirm('هل تريد استعادة الصورة الافتراضية وإلغاء الصورة المرفوعة؟');
+        if (!okBg) return;
         sourceImg = null;
         pendingDesktopBlob = null;
         pendingMobileBlob = null;
@@ -10584,7 +10592,7 @@ window.TEVES_DEMO = (function () {
         '</div>' +
 
         '<div class="pt-card">' +
-          '<div class="pt-card-top"><b>صفحة / قسم المنتجات الجديدة</b><span class="pt-badge on" id="ptBadgeNew">جاري الفحص...</span></div>' +
+          '<div class="pt-card-top"><b>صفحة المنتجات الجديدة</b><span class="pt-badge on" id="ptBadgeNew">جاري الفحص...</span></div>' +
           '<div class="pt-grid">' +
             '<div class="pt-field"><label for="pt_secNewTitle">العنوان الرئيسي للقسم</label><input type="text" class="pt-input" id="pt_secNewTitle" placeholder="الجديد من Teves"></div>' +
             '<div class="pt-field"><label for="pt_secNewEyebrow">الكلمة الصغيرة أعلى العنوان</label><input type="text" class="pt-input" id="pt_secNewEyebrow" placeholder="NEW"></div>' +
@@ -10592,12 +10600,12 @@ window.TEVES_DEMO = (function () {
         '</div>' +
 
         '<div class="pt-card">' +
-          '<div class="pt-card-top"><b>صفحة / قسم الأكثر مبيعًا</b><span class="pt-badge on" id="ptBadgeBest">جاري الفحص...</span></div>' +
+          '<div class="pt-card-top"><b>صفحة الأكثر مبيعًا</b><span class="pt-badge on" id="ptBadgeBest">جاري الفحص...</span></div>' +
           '<div class="pt-field"><label for="pt_secBestTitle">العنوان الرئيسي للقسم</label><input type="text" class="pt-input" id="pt_secBestTitle" placeholder="الأكثر مبيعاً"></div>' +
         '</div>' +
 
         '<div class="pt-card">' +
-          '<div class="pt-card-top"><b>صفحة / قسم كل المنتجات</b><span class="pt-badge on" id="ptBadgeProducts">جاري الفحص...</span></div>' +
+          '<div class="pt-card-top"><b>صفحة كل المنتجات</b><span class="pt-badge on" id="ptBadgeProducts">جاري الفحص...</span></div>' +
           '<div class="pt-grid">' +
             '<div class="pt-field"><label for="pt_secProductsTitle">العنوان الرئيسي للقسم</label><input type="text" class="pt-input" id="pt_secProductsTitle" placeholder="منتجات Teves"></div>' +
             '<div class="pt-field"><label for="pt_secProductsEyebrow">الكلمة الصغيرة أعلى العنوان (اختياري)</label><input type="text" class="pt-input" id="pt_secProductsEyebrow" placeholder="اتركه فارغًا لإخفائه"></div>' +
@@ -10605,7 +10613,7 @@ window.TEVES_DEMO = (function () {
         '</div>' +
 
         '<div class="pt-card">' +
-          '<div class="pt-card-top"><b>صفحة / قسم آراء العملاء</b><span class="pt-badge on" id="ptBadgeReviews">جاري الفحص...</span></div>' +
+          '<div class="pt-card-top"><b>صفحة آراء العملاء</b><span class="pt-badge on" id="ptBadgeReviews">جاري الفحص...</span></div>' +
           '<div class="pt-grid">' +
             '<div class="pt-field"><label for="pt_secReviewsTitle">العنوان الرئيسي للقسم</label><input type="text" class="pt-input" id="pt_secReviewsTitle" placeholder="آراء عملائنا"></div>' +
             '<div class="pt-field"><label for="pt_secReviewsEyebrow">الكلمة الصغيرة أعلى العنوان</label><input type="text" class="pt-input" id="pt_secReviewsEyebrow" placeholder="CUSTOMER LOVE"></div>' +
@@ -10675,14 +10683,12 @@ window.TEVES_DEMO = (function () {
   async function loadAndCheckStatus() {
     if (!A()) return;
     try {
-      var [setsRes, prodsRes, revsRes] = await Promise.all([
-        A().request('/rest/v1/site_settings?select=key,value'),
-        A().request('/rest/v1/products?select=id,active,is_new,best_seller_order'),
-        A().request('/rest/v1/product_reviews?select=id&limit=1')
+      var safeJson = function (p) { return p.then(function (r) { return r && r.ok ? r.json() : []; }).catch(function () { return []; }); };
+      var [setsRows, prodsRows, revsRows] = await Promise.all([
+        safeJson(A().request('/rest/v1/site_settings?select=key,value')),
+        safeJson(A().request('/rest/v1/products?select=*')),
+        safeJson(A().request('/rest/v1/product_reviews?select=id&limit=1'))
       ]);
-      var setsRows = await setsRes.json().catch(function () { return []; });
-      var prodsRows = await prodsRes.json().catch(function () { return []; });
-      var revsRows = await revsRes.json().catch(function () { return []; });
       var sm = {};
       if (Array.isArray(setsRows)) setsRows.forEach(function (r) { if (r && r.key) sm[r.key] = r.value; });
 
