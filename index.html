@@ -3108,7 +3108,13 @@ try {
         ctaVisible: true,
         ctaText: 'اكتشفي المنتجات',
         ctaBgColor: '#a06a72',
-        ctaTextColor: '#ffffff'
+        ctaTextColor: '#ffffff',
+        pageTitle: 'Teves Cosmetics',
+        secNewTitle: 'الجديد من Teves',
+        secBestTitle: 'الأكثر مبيعاً',
+        secProductsTitle: 'منتجات Teves',
+        secReviewsTitle: 'آراء عملائنا',
+        secReviewsSub: 'تجارب فعلية من عميلاتنا بعد استخدام منتجاتنا.'
       };
       function validHex(v, fb) {
         var m = /^#?([0-9a-f]{6}|[0-9a-f]{3})$/i.exec(String(v == null ? '' : v).trim());
@@ -3228,6 +3234,7 @@ try {
             ctaEl.style.color = '';
           }
         }
+
       };
       if (s.home_hero_settings !== undefined) {
         window.teves_applyHeroSettings(s.home_hero_settings, false);
@@ -3236,6 +3243,50 @@ try {
           var existingCache = localStorage.getItem(HERO_CACHE_KEY);
           if (existingCache) window.teves_applyHeroSettings(existingCache, true);
         } catch (eC2) {}
+      }
+    }());
+
+    (function () {
+      var PT_CACHE_KEY = 'teves_pagetitles_cache_v1';
+      var PT_DEF = {
+        pageTitle: 'Teves Cosmetics',
+        secNewEyebrow: 'NEW',
+        secNewTitle: 'الجديد من Teves',
+        secBestTitle: 'الأكثر مبيعاً',
+        secProductsEyebrow: '',
+        secProductsTitle: 'منتجات Teves',
+        secReviewsEyebrow: 'CUSTOMER LOVE',
+        secReviewsTitle: 'آراء عملائنا',
+        secReviewsSub: 'تجارب فعلية من عميلاتنا بعد استخدام منتجاتنا.'
+      };
+      function applyPT(raw) {
+        var c = Object.assign({}, PT_DEF);
+        if (typeof raw === 'string' && raw.trim()) {
+          try { var p = JSON.parse(raw); if (p && typeof p === 'object') Object.assign(c, p); } catch (e) {}
+        } else if (raw && typeof raw === 'object') Object.assign(c, raw);
+        if (c.pageTitle && String(c.pageTitle).trim()) document.title = String(c.pageTitle).trim();
+        var elNewE = document.querySelector('#newArrivals .tv-new-eyebrow');
+        if (elNewE && c.secNewEyebrow != null) elNewE.textContent = String(c.secNewEyebrow).trim();
+        var elNewT = document.getElementById('tvNewTitle');
+        if (elNewT && c.secNewTitle != null) elNewT.textContent = String(c.secNewTitle).trim() || PT_DEF.secNewTitle;
+        var elBestT = document.querySelector('#bestSellers .section-head h2');
+        if (elBestT && c.secBestTitle != null) elBestT.textContent = String(c.secBestTitle).trim() || PT_DEF.secBestTitle;
+        var elProdE = document.querySelector('#products .section-head .eyebrow');
+        if (elProdE && c.secProductsEyebrow != null) elProdE.textContent = String(c.secProductsEyebrow).trim();
+        var elProdT = document.querySelector('#products .section-head h2');
+        if (elProdT && c.secProductsTitle != null) elProdT.textContent = String(c.secProductsTitle).trim() || PT_DEF.secProductsTitle;
+        var elRevE = document.querySelector('#reviews .section-head .eyebrow');
+        if (elRevE && c.secReviewsEyebrow != null) elRevE.textContent = String(c.secReviewsEyebrow).trim();
+        var elRevT = document.querySelector('#reviews .section-head h2');
+        if (elRevT && c.secReviewsTitle != null) elRevT.textContent = String(c.secReviewsTitle).trim() || PT_DEF.secReviewsTitle;
+        var elRevS = document.querySelector('#reviews .section-head p');
+        if (elRevS && c.secReviewsSub != null) elRevS.textContent = String(c.secReviewsSub).trim();
+      }
+      if (s.page_titles_settings !== undefined) {
+        applyPT(s.page_titles_settings);
+        try { localStorage.setItem(PT_CACHE_KEY, typeof s.page_titles_settings === 'string' ? s.page_titles_settings : JSON.stringify(s.page_titles_settings)); } catch (e) {}
+      } else {
+        try { var cp = localStorage.getItem(PT_CACHE_KEY); if (cp) applyPT(cp); } catch (e) {}
       }
     }());
 
