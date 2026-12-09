@@ -254,7 +254,7 @@ window.TEVES_PH_STYLE="background-image:url(\'" + window.TEVES_PH + "\');backgro
     .hero h1 #heroSubtitle{display:block;font-family:Cairo;font-size:.34em;font-weight:600;letter-spacing:0;line-height:1.6;margin-top:8px;color:var(--wine)}
     .hero.has-custom-bg{background-image:var(--hero-bg-desktop);background-position:center center;background-size:cover;background-repeat:no-repeat}
     @media(max-width:768px){.hero.has-custom-bg-mobile{background-image:var(--hero-bg-mobile);background-position:center center;background-size:cover;background-repeat:no-repeat}}
-    .hero-halo{position:absolute;inset:-28px -40px;z-index:-1;pointer-events:none;border-radius:999px;background:radial-gradient(ellipse 75% 70% at 50% 50%,rgba(255,252,248,.36) 0%,rgba(255,252,248,.16) 55%,rgba(255,252,248,0) 100%);mask-image:radial-gradient(ellipse 76% 72% at 50% 50%,#000 32%,transparent 100%);-webkit-mask-image:radial-gradient(ellipse 76% 72% at 50% 50%,#000 32%,transparent 100%);transition:backdrop-filter .2s,opacity .2s}
+    .hero-text-zone{position:relative;display:inline-flex;flex-direction:column;align-items:center;max-width:100%;z-index:1}.hero-text-zone.has-halo{text-shadow:0 2px 18px rgba(255,250,245,.42)}.hero-halo{position:absolute;inset:-18px -42px;z-index:-1;pointer-events:none;border-radius:999px;background:radial-gradient(ellipse 68% 64% at 50% 50%,rgba(255,250,245,.16) 0%,rgba(255,250,245,.06) 54%,rgba(255,250,245,0) 100%);mask-image:radial-gradient(ellipse 68% 64% at 50% 50%,rgba(0,0,0,1) 0%,rgba(0,0,0,.62) 40%,rgba(0,0,0,.15) 72%,rgba(0,0,0,0) 100%);-webkit-mask-image:radial-gradient(ellipse 68% 64% at 50% 50%,rgba(0,0,0,1) 0%,rgba(0,0,0,.62) 40%,rgba(0,0,0,.15) 72%,rgba(0,0,0,0) 100%);transition:backdrop-filter .2s,opacity .2s}
     .hero-copy{font-size:18px;max-width:650px;color:rgba(94,0,45,.82);margin:0 0 30px;min-height:3.4em;white-space:pre-line;line-height:1.9}
     .hero-cta{display:inline-block;background:linear-gradient(90deg,#a06a72 0%,#b58880 55%,#c9a094 100%);color:#fff;font:500 16px Cairo,system-ui,sans-serif;padding:11px 38px;border-radius:999px;border:1px solid rgba(184,154,104,.95);text-decoration:none;box-shadow:0 10px 26px rgba(166,118,119,.35),inset 0 1px 0 rgba(255,255,255,.22);transition:.25s;margin-bottom:26px}
     .hero-cta:hover{filter:brightness(1.06);transform:translateY(-2px)}
@@ -1914,10 +1914,12 @@ body.tv-sub main {
   <div class="tv-ticker" id="tvTicker" aria-label="شريط إعلانات الموقع"></div>
 
   <div class="container hero-content">
-    <div class="hero-halo" id="heroHalo" aria-hidden="true" hidden></div>
-    <span class="eyebrow reveal" id="heroEyebrow">NATURAL BEAUTY</span>
-    <h1 id="heroTitle"><span id="heroTitleText">Natural Luxury</span><span id="heroSubtitle"></span></h1>
-    <p class="hero-copy" id="heroDesc"></p>
+    <div class="hero-text-zone" id="heroTextZone">
+      <div class="hero-halo" id="heroHalo" aria-hidden="true" hidden></div>
+      <span class="eyebrow reveal" id="heroEyebrow">NATURAL BEAUTY</span>
+      <h1 id="heroTitle"><span id="heroTitleText">Natural Luxury</span><span id="heroSubtitle"></span></h1>
+      <p class="hero-copy" id="heroDesc"></p>
+    </div>
     <a class="hero-cta reveal" id="heroCta" href="#bestSellers">اكتشفي المنتجات</a>
     <p class="hero-tagline reveal" id="heroTagline">Teves.... لأنك تستحقين الأفضل.</p>
   </div>
@@ -3164,9 +3166,10 @@ try {
           var haloOn = cfg.textHaloEnabled === true || /^(true|1|on|yes)$/i.test(String(cfg.textHaloEnabled));
           var blurPx = clampNum(cfg.textHaloBlur, 2, 24, DEFAULTS.textHaloBlur);
           haloEl.hidden = !haloOn;
+          if (haloEl.parentNode) haloEl.parentNode.classList.toggle('has-halo', haloOn);
           if (haloOn) {
-            haloEl.style.backdropFilter = 'blur(' + blurPx + 'px)';
-            haloEl.style.webkitBackdropFilter = 'blur(' + blurPx + 'px)';
+            haloEl.style.backdropFilter = 'blur(' + blurPx + 'px) saturate(1.06)';
+            haloEl.style.webkitBackdropFilter = 'blur(' + blurPx + 'px) saturate(1.06)';
           } else {
             haloEl.style.backdropFilter = '';
             haloEl.style.webkitBackdropFilter = '';
