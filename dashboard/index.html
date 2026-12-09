@@ -2728,7 +2728,7 @@ window.TEVES_DEMO = (function () {
   const SESSION_KEY = 'teves_session';
   const VIEW_MODE_KEY = 'teves_admin_view_mode_v1';
   const MAX_UPLOAD_BYTES = 2 * 1024 * 1024;
-  const LIMITS = { product: 300 * 1024, category: 300 * 1024, review: 400 * 1024 };
+  const LIMITS = { product: 300 * 1024, category: 300 * 1024, review: 400 * 1024, hero: 500 * 1024 };
   const FULL_MSG = 'مساحة التخزين ممتلئة، احذف صوراً أو راجع الخطة';
 
   
@@ -4941,7 +4941,7 @@ window.TEVES_DEMO = (function () {
   
   const tabs = document.createElement('div');
   tabs.className = 'view-tabs'; tabs.id = 'viewTabs'; tabs.hidden = true;
-  tabs.innerHTML = '<button type="button" class="view-tab on" data-v="products">المنتجات</button><button type="button" class="view-tab" data-v="orders">الطلبات <span class="new-count" id="newCount" hidden>0</span></button><button type="button" class="view-tab" data-v="customers">العملاء</button><button type="button" class="view-tab" data-v="coupons">الكوبونات</button><button type="button" class="view-tab" data-v="shipping">الشحن</button><button type="button" class="view-tab" data-v="welcome">الإعلانات والرسالة</button><button type="button" class="view-tab" data-v="stats">الاحصائيات</button><button type="button" class="view-tab" data-v="siterev">آراء العملاء</button><button type="button" class="view-tab" data-v="policies">السياسات</button><button type="button" class="view-tab" data-v="home">الأكثر مبيعًا</button>';
+  tabs.innerHTML = '<button type="button" class="view-tab on" data-v="products">المنتجات</button><button type="button" class="view-tab" data-v="orders">الطلبات <span class="new-count" id="newCount" hidden>0</span></button><button type="button" class="view-tab" data-v="customers">العملاء</button><button type="button" class="view-tab" data-v="coupons">الكوبونات</button><button type="button" class="view-tab" data-v="shipping">الشحن</button><button type="button" class="view-tab" data-v="welcome">الإعلانات والرسالة</button><button type="button" class="view-tab" data-v="stats">الاحصائيات</button><button type="button" class="view-tab" data-v="siterev">آراء العملاء</button><button type="button" class="view-tab" data-v="policies">السياسات</button><button type="button" class="view-tab" data-v="homepage">الصفحة الرئيسية</button><button type="button" class="view-tab" data-v="home">الأكثر مبيعًا</button>';
   const ordersView = document.createElement('section');
   ordersView.id = 'ordersView'; ordersView.hidden = true;
   const siteRevView = document.createElement('section');
@@ -4958,10 +4958,12 @@ window.TEVES_DEMO = (function () {
   statsView.id = 'statsView'; statsView.hidden = true;
   const policiesView = document.createElement('section');
   policiesView.id = 'policiesView'; policiesView.hidden = true;
+  const homepageView = document.createElement('section');
+  homepageView.id = 'homepageView'; homepageView.hidden = true;
   const homeView = document.createElement('section');
   homeView.id = 'homeView'; homeView.hidden = true;
   tabs.style.alignItems = 'center'; 
-  panel.prepend(tabs); panel.appendChild(ordersView); panel.appendChild(siteRevView); panel.appendChild(couponsView); panel.appendChild(shippingView); panel.appendChild(welcomeView); panel.appendChild(customersView); panel.appendChild(statsView); panel.appendChild(policiesView); panel.appendChild(homeView);
+  panel.prepend(tabs); panel.appendChild(ordersView); panel.appendChild(siteRevView); panel.appendChild(couponsView); panel.appendChild(shippingView); panel.appendChild(welcomeView); panel.appendChild(customersView); panel.appendChild(statsView); panel.appendChild(policiesView); panel.appendChild(homepageView); panel.appendChild(homeView);
 
   function blinkSave() {
     document.querySelectorAll('.ord-save').forEach((b) => { b.classList.remove('blink'); void b.offsetWidth; b.classList.add('blink'); });
@@ -4995,6 +4997,7 @@ window.TEVES_DEMO = (function () {
       else if (c === customersView) c.hidden = v !== 'customers';
       else if (c === statsView) c.hidden = v !== 'stats';
       else if (c === policiesView) c.hidden = v !== 'policies';
+      else if (c === homepageView) c.hidden = v !== 'homepage';
       else if (c === homeView) c.hidden = v !== 'home';
       else if (v !== 'products') { if (c.dataset.wasHidden === undefined) c.dataset.wasHidden = c.hidden ? '1' : ''; c.hidden = true; }
       else if (c.dataset.wasHidden !== undefined) { c.hidden = c.dataset.wasHidden === '1'; delete c.dataset.wasHidden; }
@@ -8217,6 +8220,16 @@ window.TEVES_DEMO = (function () {
   };
 
   document.addEventListener('click', function (e) {
+    var col = e.target && e.target.closest ? e.target.closest('input[type="color"]') : null;
+    if (col) {
+      e.preventDefault();
+      window.tvPickColor(col.value || '#B89A68', function (hex) {
+        col.value = hex;
+        col.dispatchEvent(new Event('input', { bubbles: true }));
+        col.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      return;
+    }
     var b = e.target && e.target.closest ? e.target.closest('[data-tvpick-target]') : null;
     if (!b) return;
     e.preventDefault();
@@ -8632,7 +8645,7 @@ window.TEVES_DEMO = (function () {
 
   var t = document.getElementById('viewTabs');
   if (!t) return;
-  var ORDER = ['orders', 'products', 'new', 'home', 'siterev', 'coupons', 'shipping', 'ads', 'welcome', 'customers', 'stats', 'policies'];
+  var ORDER = ['orders', 'homepage', 'products', 'new', 'home', 'siterev', 'coupons', 'shipping', 'ads', 'welcome', 'customers', 'stats', 'policies'];
   function reorder() {
     try {
       var btns = Array.prototype.slice.call(t.querySelectorAll('.view-tab'));
@@ -9569,5 +9582,752 @@ window.TEVES_DEMO = (function () {
 })();
 </script>
 <style id="tv-wl-nobody">.wp-card.no-body .wp-title:after{display:none}.wp-card.no-body .wp-title{margin-bottom:0}</style>
+
+<style id="tv-homepage-css">
+  .hp-wrap{display:flex;flex-direction:column;gap:20px;max-width:1020px;margin:0 auto;padding-bottom:44px}
+  .hp-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;background:linear-gradient(135deg,#fffdf9 0%,#faf3ea 100%);border:1px solid rgba(184,154,104,.5);border-radius:18px;padding:18px 22px;box-shadow:0 8px 26px rgba(94,0,45,.05)}
+  .hp-head h2{margin:0;font-size:21px;font-weight:800;color:#5e002d}
+  .hp-head p{margin:4px 0 0;font-size:13.5px;color:rgba(94,0,45,.74)}
+  .hp-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+  .hp-card{background:#fffdf9;border:1px solid rgba(184,154,104,.44);border-radius:18px;padding:20px 22px;box-shadow:0 8px 24px rgba(94,0,45,.04)}
+  .hp-card-title{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px;font-size:16.5px;font-weight:800;color:#5e002d;border-bottom:1px solid rgba(184,154,104,.3);padding-bottom:12px}
+
+  .hp-seg{display:inline-flex;gap:4px;background:#f3e8dc;padding:4px;border-radius:999px;border:1px solid rgba(184,154,104,.35)}
+  .hp-seg-btn{border:0;background:transparent;color:#5e002d;font-family:inherit;font-size:12.5px;font-weight:700;padding:7px 15px;border-radius:999px;cursor:pointer;transition:.18s}
+  .hp-seg-btn.on{background:#5e002d;color:#fff;box-shadow:0 4px 12px rgba(94,0,45,.22)}
+
+  .hp-preview-stage{display:flex;justify-content:center;padding:6px 0}
+  .hp-preview{position:relative;width:100%;min-height:300px;border-radius:16px;overflow:hidden;border:1px solid rgba(184,154,104,.58);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px 22px;background-color:#faf4ed;background-size:cover;background-repeat:no-repeat;background-position:center center;transition:max-width .24s ease,min-height .24s ease;box-shadow:0 12px 30px rgba(94,0,45,.07)}
+  .hp-preview.mobile-mode{max-width:295px;min-height:495px;border-radius:30px;border-width:4px;border-color:#5e002d}
+  .hp-preview:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 75% 60% at 50% 45%,rgba(255,253,250,.55),rgba(255,253,250,.15) 78%);pointer-events:none}
+  .hp-preview-inner{position:relative;z-index:2;max-width:640px;display:flex;flex-direction:column;align-items:center;gap:8px}
+  .hp-pv-eyebrow{letter-spacing:.14em;font-weight:700;text-transform:uppercase}
+  .hp-pv-title{margin:0;font-weight:800;line-height:1.15}
+  .hp-pv-sub{display:block;font-weight:600;line-height:1.5;margin-top:4px}
+  .hp-pv-desc{margin:4px 0 8px;white-space:pre-line;line-height:1.7}
+  .hp-pv-cta{display:inline-block;padding:10px 30px;border-radius:999px;border:1px solid rgba(184,154,104,.95);font-weight:700;text-decoration:none;box-shadow:0 8px 20px rgba(166,118,119,.28);cursor:default}
+  .hp-pv-tag{margin:4px 0 0;font-weight:600}
+
+  .hp-bg-thumbs{display:grid;grid-template-columns:1.45fr 1fr;gap:16px;margin-bottom:16px}
+  @media(max-width:680px){.hp-bg-thumbs{grid-template-columns:1fr}}
+  .hp-thumb-card{border:1px solid rgba(184,154,104,.42);border-radius:14px;padding:14px;background:#fff;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center}
+  .hp-thumb-card b{font-size:13px;color:#5e002d}
+  .hp-thumb-box{width:100%;border-radius:12px;border:1px solid rgba(184,154,104,.45);background:#f7efe6 center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:rgba(94,0,45,.65);font-size:12px;text-align:center;overflow:hidden}
+  .hp-thumb-box.desktop{aspect-ratio:16/9}
+  .hp-thumb-box.mobile{width:115px;aspect-ratio:9/16}
+
+  .hp-btn-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-start}
+  .hp-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 20px;border-radius:999px;border:1px solid rgba(184,154,104,.75);background:#fff;color:#5e002d;font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer;transition:all .18s ease;box-shadow:0 2px 8px rgba(94,0,45,.04)}
+  .hp-btn:hover{background:#faf2e8;transform:translateY(-1px);box-shadow:0 5px 14px rgba(94,0,45,.09)}
+  .hp-btn.primary{background:linear-gradient(135deg,#5e002d 0%,#7a0a3f 100%);color:#fff;border-color:#5e002d;box-shadow:0 6px 16px rgba(94,0,45,.22)}
+  .hp-btn.primary:hover{background:linear-gradient(135deg,#4c0024 0%,#680835 100%);box-shadow:0 8px 20px rgba(94,0,45,.28)}
+  .hp-btn.soft{background:#f9f1e7;border-color:rgba(184,154,104,.7);color:#5e002d}
+  .hp-btn.danger{color:#a12626;border-color:rgba(161,38,38,.35);background:#fff8f8}
+  .hp-btn.danger:hover{background:#ffecec;border-color:rgba(161,38,38,.55)}
+  .hp-btn[disabled]{opacity:.58;cursor:not-allowed;transform:none}
+
+  .hp-crop-box{margin-top:16px;padding:18px;border-radius:16px;background:#faf4ec;border:1px solid rgba(184,154,104,.55);display:flex;flex-direction:column;gap:16px}
+  .hp-crop-box[hidden]{display:none}
+  .hp-crop-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+  .hp-crop-stage-wrap{display:flex;flex-direction:column;align-items:center;gap:14px}
+  .hp-crop-frame{position:relative;overflow:hidden;border-radius:16px;border:2px solid #5e002d;box-shadow:0 12px 30px rgba(94,0,45,.16);background:#2c0801;cursor:grab;touch-action:none;user-select:none}
+  .hp-crop-frame:active{cursor:grabbing}
+  .hp-crop-frame.desktop{width:min(100%,580px);aspect-ratio:16/9}
+  .hp-crop-frame.mobile{width:min(100%,240px);aspect-ratio:9/16}
+  .hp-crop-canvas{display:block;width:100%;height:100%}
+  .hp-crop-guide{position:absolute;inset:0;pointer-events:none;border:1px dashed rgba(255,255,255,.55)}
+  .hp-crop-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;width:100%;background:#fffdf9;border:1px solid rgba(184,154,104,.4);border-radius:999px;padding:10px 16px}
+  .hp-crop-controls label{font-size:13px;font-weight:700;color:#5e002d;display:flex;align-items:center;gap:8px}
+  .hp-crop-controls input[type=range]{width:170px;accent-color:#5e002d}
+
+  .hp-field{display:flex;flex-direction:column;gap:6px}
+  .hp-field label{font-size:13px;font-weight:700;color:#5e002d}
+  .hp-input,.hp-textarea{width:100%;box-sizing:border-box;padding:10px 13px;border-radius:11px;border:1px solid rgba(184,154,104,.55);background:#fff;color:#2c0801;font-family:inherit;font-size:14px;transition:border-color .15s}
+  .hp-input:focus,.hp-textarea:focus{outline:none;border-color:#5e002d}
+  .hp-textarea{min-height:74px;resize:vertical}
+  .hp-row-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  @media(max-width:720px){.hp-row-2{grid-template-columns:1fr}}
+
+  .hp-texts-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  @media(max-width:760px){.hp-texts-grid{grid-template-columns:1fr}}
+  .hp-text-item{border:1px solid rgba(184,154,104,.38);border-radius:14px;padding:15px;background:#fff;display:flex;flex-direction:column;gap:12px}
+  .hp-text-item.full{grid-column:1 / -1}
+  .hp-text-item-head{font-size:14px;font-weight:800;color:#5e002d;display:flex;align-items:center;justify-content:space-between}
+  .hp-style-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding-top:4px}
+  .hp-size-box{display:inline-flex;align-items:center;gap:8px;background:#faf4ec;padding:5px 10px;border-radius:999px;border:1px solid rgba(184,154,104,.4)}
+  .hp-size-box input[type=number]{width:62px;padding:4px 6px;border-radius:999px;border:1px solid rgba(184,154,104,.55);background:#fff;font-family:inherit;font-size:13.5px;font-weight:700;text-align:center;color:#5e002d}
+  .hp-color-pill{display:inline-flex;align-items:center;gap:7px;background:#faf4ec;padding:4px 10px 4px 6px;border-radius:999px;border:1px solid rgba(184,154,104,.45)}
+  .hp-color-btn{width:28px;height:28px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(94,0,45,.3);cursor:pointer;padding:0;flex:none;transition:transform .15s}
+  .hp-color-btn:hover{transform:scale(1.08)}
+  .hp-hex-in{width:76px;padding:4px 6px;border-radius:999px;border:0;background:transparent;font-family:monospace;font-size:13px;font-weight:700;color:#5e002d;direction:ltr;text-align:center}
+  .hp-hex-in:focus{outline:none;background:#fff}
+
+  .hp-note{font-size:12.5px;color:rgba(94,0,45,.8);background:rgba(184,154,104,.14);border:1px solid rgba(184,154,104,.4);border-radius:12px;padding:10px 14px}
+  .hp-switch-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-radius:14px;background:#faf4ec;border:1px solid rgba(184,154,104,.4)}
+  .hp-footer-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;background:#fffdf9;border:1px solid rgba(184,154,104,.5);border-radius:16px;padding:14px 20px;box-shadow:0 6px 20px rgba(94,0,45,.05)}
+</style>
+<script id="tv-homepage-js">
+(function () {
+  'use strict';
+  var view = document.getElementById('homepageView');
+  if (!view) return;
+
+  var SETTING_KEY = 'home_hero_settings';
+  var DEFAULTS = {
+    bgImageUrl: '',
+    bgImageDesktopUrl: '',
+    bgImageMobileUrl: '',
+    eyebrowText: 'NATURAL BEAUTY',
+    eyebrowColor: '#b89a68',
+    eyebrowSize: 13,
+    titleText: 'Natural Luxury',
+    titleColor: '#5e002d',
+    titleSize: 80,
+    subtitleText: 'فخامة الطبيعة في كل قطرة',
+    subtitleColor: '#5e002d',
+    subtitleSize: 27,
+    descText: 'عناية راقية بالبشرة والشعر والجمال،\nجودة عالمية.',
+    descColor: '#5e002d',
+    descSize: 18,
+    taglineText: 'Teves.... لأنك تستحقين الأفضل.',
+    taglineColor: '#5e002d',
+    taglineSize: 15,
+    ctaVisible: true,
+    ctaText: 'اكتشفي المنتجات',
+    ctaBgColor: '#a06a72',
+    ctaTextColor: '#ffffff'
+  };
+
+  var state = Object.assign({}, DEFAULTS);
+  var previewDevice = 'desktop';
+  var loadedOnce = false;
+  var built = false;
+
+  var sourceImg = null;
+  var activeCropDevice = 'desktop';
+  var cropParams = {
+    desktop: { zoom: 1, panX: 0, panY: 0 },
+    mobile: { zoom: 1, panX: 0, panY: 0 }
+  };
+  var pendingDesktopBlob = null;
+  var pendingMobileBlob = null;
+  var pendingDesktopPreviewUrl = '';
+  var pendingMobilePreviewUrl = '';
+  var savedDesktopUrl = '';
+  var savedMobileUrl = '';
+
+  function A() { return window.TevesAdmin; }
+  function validHex(v, fb) {
+    var m = /^#?([0-9a-f]{6}|[0-9a-f]{3})$/i.exec(String(v == null ? '' : v).trim());
+    return m ? '#' + m[1].toLowerCase() : fb;
+  }
+  function clampNum(v, min, max, fb) {
+    var n = Number(v);
+    return Number.isFinite(n) ? Math.min(max, Math.max(min, Math.round(n))) : fb;
+  }
+
+  var TEXT_ITEMS = [
+    { key: 'eyebrow', label: 'الشريط العلوي الصغير (Eyebrow)', multi: false, min: 10, max: 36 },
+    { key: 'title', label: 'العنوان الرئيسي (Title)', multi: false, min: 24, max: 120 },
+    { key: 'subtitle', label: 'العنوان الفرعي (Subtitle)', multi: false, min: 14, max: 64 },
+    { key: 'tagline', label: 'الجملة السفلية (Tagline)', multi: false, min: 11, max: 38 },
+    { key: 'desc', label: 'النص الوصفي (Description)', multi: true, min: 12, max: 42, full: true }
+  ];
+
+  function buildUI() {
+    if (built) return;
+    built = true;
+
+    var textRowsHtml = TEXT_ITEMS.map(function (item) {
+      var inputId = 'hp_' + item.key + '_text';
+      var sizeId = 'hp_' + item.key + '_size';
+      var colorId = 'hp_' + item.key + '_color';
+      var pickId = 'hp_' + item.key + '_pick';
+      var fieldHtml = item.multi
+        ? '<textarea class="hp-textarea" id="' + inputId + '" placeholder="اكتب النص هنا..."></textarea>'
+        : '<input type="text" class="hp-input" id="' + inputId + '" placeholder="اكتب النص هنا...">';
+      return (
+        '<div class="hp-text-item' + (item.full ? ' full' : '') + '">' +
+          '<div class="hp-text-item-head"><span>' + item.label + '</span></div>' +
+          '<div class="hp-field">' + fieldHtml + '</div>' +
+          '<div class="hp-style-bar">' +
+            '<div class="hp-size-box"><label for="' + sizeId + '" style="font-size:12.5px;font-weight:700;color:#5e002d">الحجم (px)</label>' +
+              '<input type="number" id="' + sizeId + '" min="' + item.min + '" max="' + item.max + '" step="1"></div>' +
+            '<div class="hp-color-pill"><span style="font-size:12.5px;font-weight:700;color:#5e002d">اللون</span>' +
+              '<button type="button" class="hp-color-btn" id="' + pickId + '" data-tvpick-target="' + colorId + '" title="اختيار اللون"></button>' +
+              '<input type="text" class="hp-hex-in" id="' + colorId + '" maxlength="7" placeholder="#5e002d"></div>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join('');
+
+    view.innerHTML =
+      '<div class="hp-wrap">' +
+        '<div class="hp-head">' +
+          '<div><h2>إعدادات الصفحة الرئيسية</h2><p>تحكم كامل في صورة الخلفية للكمبيوتر والموبايل، النصوص وأحجامها وألوانها، وإظهار أو إخفاء الزرار.</p></div>' +
+        '</div>' +
+
+        '<div class="hp-card">' +
+          '<div class="hp-card-title">' +
+            '<span>معاينة مباشرة للصفحة الرئيسية</span>' +
+            '<div class="hp-seg">' +
+              '<button type="button" class="hp-seg-btn on" data-pv="desktop">شاشة الكمبيوتر</button>' +
+              '<button type="button" class="hp-seg-btn" data-pv="mobile">شاشة الموبايل</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="hp-preview-stage">' +
+            '<div class="hp-preview" id="hpPreview">' +
+              '<div class="hp-preview-inner">' +
+                '<span class="hp-pv-eyebrow" id="hpPvEyebrow"></span>' +
+                '<h3 class="hp-pv-title" id="hpPvTitle"><span id="hpPvTitleText"></span><span class="hp-pv-sub" id="hpPvSub"></span></h3>' +
+                '<p class="hp-pv-desc" id="hpPvDesc"></p>' +
+                '<span class="hp-pv-cta" id="hpPvCta"></span>' +
+                '<p class="hp-pv-tag" id="hpPvTag"></p>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="hp-card">' +
+          '<div class="hp-card-title">' +
+            '<span>صورة خلفية الصفحة الرئيسية</span>' +
+            '<div class="hp-btn-row">' +
+              '<input type="file" id="hpBgFile" accept="image/*" hidden>' +
+              '<button type="button" class="hp-btn primary" id="hpUploadBgBtn">رفع صورة وتحديد الأجزاء</button>' +
+              '<button type="button" class="hp-btn soft" id="hpReCropBtn" hidden>تعديل القص الحالي</button>' +
+              '<button type="button" class="hp-btn" id="hpRestoreBgBtn">استعادة الصورة الافتراضية</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="hp-bg-thumbs">' +
+            '<div class="hp-thumb-card"><b>الجزء الظاهر على الكمبيوتر (ملء الشاشة 16:9)</b><div class="hp-thumb-box desktop" id="hpDesktopThumb">الصورة الافتراضية</div></div>' +
+            '<div class="hp-thumb-card"><b>الجزء الظاهر على الموبايل (شاشة الهاتف 9:16)</b><div class="hp-thumb-box mobile" id="hpMobileThumb">الصورة الافتراضية</div></div>' +
+          '</div>' +
+
+          '<div class="hp-crop-box" id="hpCropBox" hidden>' +
+            '<div class="hp-crop-head">' +
+              '<div class="hp-seg">' +
+                '<button type="button" class="hp-seg-btn on" data-crop="desktop">1. تحديد للكمبيوتر (16:9)</button>' +
+                '<button type="button" class="hp-seg-btn" data-crop="mobile">2. تحديد للموبايل (9:16)</button>' +
+              '</div>' +
+              '<span style="font-size:12.5px;font-weight:600;color:rgba(94,0,45,.8)">اسحب الصورة بالماوس أو الإصبع لاختيار الجزء الظاهر</span>' +
+            '</div>' +
+            '<div class="hp-crop-stage-wrap">' +
+              '<div class="hp-crop-frame desktop" id="hpCropFrame">' +
+                '<canvas class="hp-crop-canvas" id="hpCropCanvas"></canvas>' +
+                '<div class="hp-crop-guide"></div>' +
+              '</div>' +
+              '<div class="hp-crop-controls">' +
+                '<label>التكبير: <input type="range" id="hpCropZoom" min="1" max="3" step="0.02" value="1"> <span id="hpCropZoomVal">100%</span></label>' +
+                '<button type="button" class="hp-btn soft" id="hpCropCenterBtn">توسيط</button>' +
+                '<button type="button" class="hp-btn primary" id="hpCropApplyBtn">تطبيق القص على المعاينة</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="hp-card">' +
+          '<div class="hp-card-title"><span>الزرار الرئيسي (اكتشفي المنتجات)</span></div>' +
+          '<div class="hp-switch-row" style="margin-bottom:14px">' +
+            '<div><b style="color:#5e002d;font-size:14px">إظهار الزرار في الصفحة الرئيسية</b><div style="font-size:12.5px;color:rgba(94,0,45,.72)">يمكنك إخفاء الزرار أو إظهاره في أي وقت</div></div>' +
+            '<label class="wl-sw"><input type="checkbox" id="hpCtaVisible" checked></label>' +
+          '</div>' +
+          '<div class="hp-row-2" style="margin-bottom:14px;align-items:end">' +
+            '<div class="hp-field"><label for="hpCtaText">الكلام المكتوب على الزرار</label><input type="text" class="hp-input" id="hpCtaText" placeholder="اكتشفي المنتجات"></div>' +
+            '<div class="hp-style-bar">' +
+              '<div class="hp-color-pill"><span style="font-size:12.5px;font-weight:700;color:#5e002d">خلفية الزرار</span>' +
+                '<button type="button" class="hp-color-btn" id="hpCtaBgPick" data-tvpick-target="hpCtaBgColor"></button>' +
+                '<input type="text" class="hp-hex-in" id="hpCtaBgColor" maxlength="7"></div>' +
+              '<div class="hp-color-pill"><span style="font-size:12.5px;font-weight:700;color:#5e002d">لون النص</span>' +
+                '<button type="button" class="hp-color-btn" id="hpCtaTextPick" data-tvpick-target="hpCtaTextColor"></button>' +
+                '<input type="text" class="hp-hex-in" id="hpCtaTextColor" maxlength="7"></div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="hp-note">وظيفة الزرار ثابتة دائمًا: عند الضغط عليه ينتقل الزائر مباشرة إلى قسم المنتجات.</div>' +
+        '</div>' +
+
+        '<div class="hp-card">' +
+          '<div class="hp-card-title"><span>الكلام في الصفحة الرئيسية (المحتوى والحجم واللون)</span></div>' +
+          '<div class="hp-texts-grid">' + textRowsHtml + '</div>' +
+        '</div>' +
+
+        '<div class="hp-footer-bar">' +
+          '<span style="font-size:13px;font-weight:600;color:rgba(94,0,45,.78)">بعد الانتهاء من التعديلات اضغط حفظ ليتم تطبيقها فورًا على المتجر.</span>' +
+          '<div class="hp-actions">' +
+            '<button type="button" class="hp-btn danger" id="hpResetBtnBottom">استعادة الافتراضي</button>' +
+            '<button type="button" class="hp-btn primary" id="hpSaveBtnBottom">حفظ التعديلات</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
+    bindEvents();
+    syncInputsFromState();
+    renderPreview();
+  }
+
+  function getCropGeometry(img, frameW, frameH, params) {
+    var baseScale = Math.max(frameW / img.naturalWidth, frameH / img.naturalHeight);
+    var scale = baseScale * params.zoom;
+    var drawW = img.naturalWidth * scale;
+    var drawH = img.naturalHeight * scale;
+    var maxPanX = Math.max(0, (drawW - frameW) / 2);
+    var maxPanY = Math.max(0, (drawH - frameH) / 2);
+    params.panX = Math.max(-maxPanX, Math.min(maxPanX, params.panX));
+    params.panY = Math.max(-maxPanY, Math.min(maxPanY, params.panY));
+    var x = (frameW - drawW) / 2 + params.panX;
+    var y = (frameH - drawH) / 2 + params.panY;
+    return { x: x, y: y, drawW: drawW, drawH: drawH };
+  }
+
+  function drawCropCanvas() {
+    if (!sourceImg) return;
+    var canvas = document.getElementById('hpCropCanvas');
+    if (!canvas) return;
+    var w = activeCropDevice === 'desktop' ? 640 : 270;
+    var h = activeCropDevice === 'desktop' ? 360 : 480;
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+    var ctx = canvas.getContext('2d');
+    var p = cropParams[activeCropDevice];
+    var g = getCropGeometry(sourceImg, w, h, p);
+    ctx.clearRect(0, 0, w, h);
+    ctx.drawImage(sourceImg, g.x, g.y, g.drawW, g.drawH);
+  }
+
+  function renderCroppedBlob(device) {
+    return new Promise(function (resolve, reject) {
+      if (!sourceImg) return resolve(null);
+      var outW = device === 'desktop' ? 1600 : 900;
+      var outH = device === 'desktop' ? 900 : 1600;
+      var previewW = device === 'desktop' ? 640 : 270;
+      var previewH = device === 'desktop' ? 360 : 480;
+      var ratio = outW / previewW;
+
+      var canvas = document.createElement('canvas');
+      canvas.width = outW;
+      canvas.height = outH;
+      var ctx = canvas.getContext('2d');
+      var p = cropParams[device];
+      var g = getCropGeometry(sourceImg, previewW, previewH, p);
+      ctx.drawImage(sourceImg, g.x * ratio, g.y * ratio, g.drawW * ratio, g.drawH * ratio);
+
+      var limit = device === 'desktop' ? 500 * 1024 : 400 * 1024;
+      var q = 0.9;
+      function tryEncode() {
+        canvas.toBlob(function (blob) {
+          if (!blob) return reject(new Error('تعذر تجهيز الصورة'));
+          if (blob.size <= limit || q <= 0.52) return resolve(blob);
+          q -= 0.08;
+          tryEncode();
+        }, 'image/jpeg', q);
+      }
+      tryEncode();
+    });
+  }
+
+  async function applyBothCrops(showMsg) {
+    if (!sourceImg) return;
+    pendingDesktopBlob = await renderCroppedBlob('desktop');
+    pendingMobileBlob = await renderCroppedBlob('mobile');
+    if (pendingDesktopPreviewUrl) { try { URL.revokeObjectURL(pendingDesktopPreviewUrl); } catch (e1) {} }
+    if (pendingMobilePreviewUrl) { try { URL.revokeObjectURL(pendingMobilePreviewUrl); } catch (e2) {} }
+    pendingDesktopPreviewUrl = pendingDesktopBlob ? URL.createObjectURL(pendingDesktopBlob) : '';
+    pendingMobilePreviewUrl = pendingMobileBlob ? URL.createObjectURL(pendingMobileBlob) : '';
+    renderPreview();
+    if (showMsg) A().showToast('تم تحديث معاينة الكمبيوتر والموبايل — اضغط حفظ التعديلات');
+  }
+
+  function syncInputsFromState() {
+    TEXT_ITEMS.forEach(function (item) {
+      var k = item.key;
+      var tEl = document.getElementById('hp_' + k + '_text');
+      var sEl = document.getElementById('hp_' + k + '_size');
+      var cEl = document.getElementById('hp_' + k + '_color');
+      var pEl = document.getElementById('hp_' + k + '_pick');
+      if (tEl) tEl.value = state[k + 'Text'] != null ? state[k + 'Text'] : DEFAULTS[k + 'Text'];
+      if (sEl) sEl.value = clampNum(state[k + 'Size'], item.min, item.max, DEFAULTS[k + 'Size']);
+      var hex = validHex(state[k + 'Color'], DEFAULTS[k + 'Color']);
+      if (cEl) { cEl.value = hex; cEl.setAttribute('data-hex', hex); }
+      if (pEl) { pEl.style.background = hex; pEl.setAttribute('data-hex', hex); }
+    });
+
+    var ctaVis = document.getElementById('hpCtaVisible');
+    var ctaTxt = document.getElementById('hpCtaText');
+    var ctaBg = document.getElementById('hpCtaBgColor');
+    var ctaBgP = document.getElementById('hpCtaBgPick');
+    var ctaTc = document.getElementById('hpCtaTextColor');
+    var ctaTcP = document.getElementById('hpCtaTextPick');
+    if (ctaVis) ctaVis.checked = state.ctaVisible !== false;
+    if (ctaTxt) ctaTxt.value = state.ctaText != null ? state.ctaText : DEFAULTS.ctaText;
+    var bgHex = validHex(state.ctaBgColor, DEFAULTS.ctaBgColor);
+    var tcHex = validHex(state.ctaTextColor, DEFAULTS.ctaTextColor);
+    if (ctaBg) { ctaBg.value = bgHex; ctaBg.setAttribute('data-hex', bgHex); }
+    if (ctaBgP) { ctaBgP.style.background = bgHex; ctaBgP.setAttribute('data-hex', bgHex); }
+    if (ctaTc) { ctaTc.value = tcHex; ctaTc.setAttribute('data-hex', tcHex); }
+    if (ctaTcP) { ctaTcP.style.background = tcHex; ctaTcP.setAttribute('data-hex', tcHex); }
+  }
+
+  function readStateFromInputs() {
+    TEXT_ITEMS.forEach(function (item) {
+      var k = item.key;
+      var tEl = document.getElementById('hp_' + k + '_text');
+      var sEl = document.getElementById('hp_' + k + '_size');
+      var cEl = document.getElementById('hp_' + k + '_color');
+      if (tEl) state[k + 'Text'] = tEl.value;
+      if (sEl) state[k + 'Size'] = clampNum(sEl.value, item.min, item.max, DEFAULTS[k + 'Size']);
+      if (cEl) state[k + 'Color'] = validHex(cEl.value, DEFAULTS[k + 'Color']);
+    });
+    var ctaVis = document.getElementById('hpCtaVisible');
+    var ctaTxt = document.getElementById('hpCtaText');
+    var ctaBg = document.getElementById('hpCtaBgColor');
+    var ctaTc = document.getElementById('hpCtaTextColor');
+    state.ctaVisible = ctaVis ? !!ctaVis.checked : true;
+    state.ctaText = ctaTxt ? ctaTxt.value : DEFAULTS.ctaText;
+    state.ctaBgColor = ctaBg ? validHex(ctaBg.value, DEFAULTS.ctaBgColor) : DEFAULTS.ctaBgColor;
+    state.ctaTextColor = ctaTc ? validHex(ctaTc.value, DEFAULTS.ctaTextColor) : DEFAULTS.ctaTextColor;
+  }
+
+  function renderPreview() {
+    var pv = document.getElementById('hpPreview');
+    var dThumb = document.getElementById('hpDesktopThumb');
+    var mThumb = document.getElementById('hpMobileThumb');
+
+    var desktopBg = pendingDesktopPreviewUrl || state.bgImageDesktopUrl || state.bgImageUrl || '';
+    var mobileBg = pendingMobilePreviewUrl || state.bgImageMobileUrl || desktopBg || '';
+    var activeBg = previewDevice === 'mobile' ? mobileBg : desktopBg;
+
+    if (pv) {
+      pv.classList.toggle('mobile-mode', previewDevice === 'mobile');
+      if (activeBg) {
+        pv.style.backgroundImage = 'linear-gradient(rgba(255,252,248,.20),rgba(255,246,240,.14)), url("' + activeBg + '")';
+      } else {
+        pv.style.backgroundImage = 'linear-gradient(135deg,#f8efe7 0%,#efe0d2 55%,#e6d0be 100%)';
+      }
+    }
+    if (dThumb) {
+      if (desktopBg) { dThumb.style.backgroundImage = 'url("' + desktopBg + '")'; dThumb.textContent = ''; }
+      else { dThumb.style.backgroundImage = ''; dThumb.textContent = 'الصورة الافتراضية'; }
+    }
+    if (mThumb) {
+      if (mobileBg) { mThumb.style.backgroundImage = 'url("' + mobileBg + '")'; mThumb.textContent = ''; }
+      else { mThumb.style.backgroundImage = ''; mThumb.textContent = 'الصورة الافتراضية'; }
+    }
+
+    var eEl = document.getElementById('hpPvEyebrow');
+    if (eEl) {
+      eEl.textContent = state.eyebrowText || '';
+      eEl.style.color = validHex(state.eyebrowColor, DEFAULTS.eyebrowColor);
+      eEl.style.fontSize = clampNum(state.eyebrowSize, 10, 36, 13) + 'px';
+      eEl.hidden = !String(eEl.textContent).trim();
+    }
+    var tWrap = document.getElementById('hpPvTitle');
+    var tText = document.getElementById('hpPvTitleText');
+    if (tWrap && tText) {
+      var ts = clampNum(state.titleSize, 24, 120, 80);
+      tText.textContent = state.titleText || '';
+      tWrap.style.color = validHex(state.titleColor, DEFAULTS.titleColor);
+      tWrap.style.fontSize = Math.round(ts * (previewDevice === 'mobile' ? 0.45 : 0.65)) + 'px';
+    }
+    var subEl = document.getElementById('hpPvSub');
+    if (subEl) {
+      subEl.textContent = state.subtitleText || '';
+      subEl.style.color = validHex(state.subtitleColor, DEFAULTS.subtitleColor);
+      subEl.style.fontSize = Math.round(clampNum(state.subtitleSize, 14, 64, 27) * (previewDevice === 'mobile' ? 0.72 : 0.85)) + 'px';
+      subEl.hidden = !String(subEl.textContent).trim();
+    }
+    var dEl = document.getElementById('hpPvDesc');
+    if (dEl) {
+      dEl.textContent = state.descText || '';
+      dEl.style.color = validHex(state.descColor, DEFAULTS.descColor);
+      dEl.style.fontSize = clampNum(state.descSize, 12, 42, 18) + 'px';
+      dEl.hidden = !String(dEl.textContent).trim();
+    }
+    var tagEl = document.getElementById('hpPvTag');
+    if (tagEl) {
+      tagEl.textContent = state.taglineText || '';
+      tagEl.style.color = validHex(state.taglineColor, DEFAULTS.taglineColor);
+      tagEl.style.fontSize = clampNum(state.taglineSize, 11, 38, 15) + 'px';
+      tagEl.hidden = !String(tagEl.textContent).trim();
+    }
+    var ctaEl = document.getElementById('hpPvCta');
+    if (ctaEl) {
+      ctaEl.hidden = state.ctaVisible === false;
+      ctaEl.style.display = state.ctaVisible === false ? 'none' : 'inline-block';
+      ctaEl.textContent = (state.ctaText && state.ctaText.trim()) ? state.ctaText.trim() : DEFAULTS.ctaText;
+      ctaEl.style.background = validHex(state.ctaBgColor, DEFAULTS.ctaBgColor);
+      ctaEl.style.color = validHex(state.ctaTextColor, DEFAULTS.ctaTextColor);
+    }
+  }
+
+  function bindEvents() {
+    view.addEventListener('input', function (e) {
+      if (e.target && e.target.id === 'hpCropZoom') {
+        var z = Number(e.target.value) || 1;
+        cropParams[activeCropDevice].zoom = z;
+        var zv = document.getElementById('hpCropZoomVal');
+        if (zv) zv.textContent = Math.round(z * 100) + '%';
+        drawCropCanvas();
+        return;
+      }
+      if (e.target && e.target.classList.contains('hp-hex-in')) {
+        var hx = validHex(e.target.value, '');
+        if (hx) {
+          var btn = view.querySelector('[data-tvpick-target="' + e.target.id + '"]');
+          if (btn) { btn.style.background = hx; btn.setAttribute('data-hex', hx); }
+        }
+      }
+      readStateFromInputs();
+      renderPreview();
+    });
+    view.addEventListener('change', function (e) {
+      if (e.target && e.target.id === 'hpCropZoom') return;
+      readStateFromInputs();
+      renderPreview();
+    });
+
+    view.querySelectorAll('[data-pv]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        previewDevice = btn.getAttribute('data-pv');
+        view.querySelectorAll('[data-pv]').forEach(function (b) { b.classList.toggle('on', b === btn); });
+        renderPreview();
+      });
+    });
+
+    view.querySelectorAll('[data-crop]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        activeCropDevice = btn.getAttribute('data-crop');
+        view.querySelectorAll('[data-crop]').forEach(function (b) { b.classList.toggle('on', b === btn); });
+        var frame = document.getElementById('hpCropFrame');
+        if (frame) {
+          frame.classList.toggle('desktop', activeCropDevice === 'desktop');
+          frame.classList.toggle('mobile', activeCropDevice === 'mobile');
+        }
+        var zIn = document.getElementById('hpCropZoom');
+        var zVal = document.getElementById('hpCropZoomVal');
+        var z = cropParams[activeCropDevice].zoom;
+        if (zIn) zIn.value = z;
+        if (zVal) zVal.textContent = Math.round(z * 100) + '%';
+        drawCropCanvas();
+      });
+    });
+
+    var cropFrame = document.getElementById('hpCropFrame');
+    if (cropFrame) {
+      var dragging = false, startX = 0, startY = 0, origPanX = 0, origPanY = 0;
+      cropFrame.addEventListener('pointerdown', function (e) {
+        if (!sourceImg) return;
+        dragging = true;
+        startX = e.clientX;
+        startY = e.clientY;
+        origPanX = cropParams[activeCropDevice].panX;
+        origPanY = cropParams[activeCropDevice].panY;
+        try { cropFrame.setPointerCapture(e.pointerId); } catch (eC) {}
+      });
+      cropFrame.addEventListener('pointermove', function (e) {
+        if (!dragging || !sourceImg) return;
+        var rect = cropFrame.getBoundingClientRect();
+        var canvasW = activeCropDevice === 'desktop' ? 640 : 270;
+        var scaleRatio = rect.width ? (canvasW / rect.width) : 1;
+        cropParams[activeCropDevice].panX = origPanX + (e.clientX - startX) * scaleRatio;
+        cropParams[activeCropDevice].panY = origPanY + (e.clientY - startY) * scaleRatio;
+        drawCropCanvas();
+      });
+      var endDrag = function () { dragging = false; };
+      cropFrame.addEventListener('pointerup', endDrag);
+      cropFrame.addEventListener('pointercancel', endDrag);
+    }
+
+    var centerBtn = document.getElementById('hpCropCenterBtn');
+    if (centerBtn) {
+      centerBtn.addEventListener('click', function () {
+        cropParams[activeCropDevice].panX = 0;
+        cropParams[activeCropDevice].panY = 0;
+        drawCropCanvas();
+      });
+    }
+
+    var applyCropBtn = document.getElementById('hpCropApplyBtn');
+    if (applyCropBtn) {
+      applyCropBtn.addEventListener('click', function () {
+        applyBothCrops(true);
+      });
+    }
+
+    var fileIn = document.getElementById('hpBgFile');
+    var upBtn = document.getElementById('hpUploadBgBtn');
+    var reCropBtn = document.getElementById('hpReCropBtn');
+    var restBgBtn = document.getElementById('hpRestoreBgBtn');
+
+    if (upBtn && fileIn) {
+      upBtn.addEventListener('click', function () { fileIn.click(); });
+      fileIn.addEventListener('change', function () {
+        var f = fileIn.files && fileIn.files[0];
+        fileIn.value = '';
+        if (!f) return;
+        var objUrl = URL.createObjectURL(f);
+        var img = new Image();
+        img.onload = async function () {
+          URL.revokeObjectURL(objUrl);
+          sourceImg = img;
+          cropParams = {
+            desktop: { zoom: 1, panX: 0, panY: 0 },
+            mobile: { zoom: 1, panX: 0, panY: 0 }
+          };
+          var zIn = document.getElementById('hpCropZoom');
+          var zVal = document.getElementById('hpCropZoomVal');
+          if (zIn) zIn.value = 1;
+          if (zVal) zVal.textContent = '100%';
+          var cropBox = document.getElementById('hpCropBox');
+          if (cropBox) cropBox.hidden = false;
+          if (reCropBtn) reCropBtn.hidden = false;
+          drawCropCanvas();
+          await applyBothCrops(false);
+          A().showToast('اسحب الصورة لتحديد الجزء الظاهر للكمبيوتر والموبايل ثم اضغط حفظ');
+        };
+        img.onerror = function () {
+          URL.revokeObjectURL(objUrl);
+          A().showToast('تعذر قراءة ملف الصورة');
+        };
+        img.src = objUrl;
+      });
+    }
+
+    if (reCropBtn) {
+      reCropBtn.addEventListener('click', function () {
+        var cropBox = document.getElementById('hpCropBox');
+        if (cropBox) cropBox.hidden = !cropBox.hidden;
+        if (cropBox && !cropBox.hidden) drawCropCanvas();
+      });
+    }
+
+    if (restBgBtn) {
+      restBgBtn.addEventListener('click', function () {
+        sourceImg = null;
+        pendingDesktopBlob = null;
+        pendingMobileBlob = null;
+        if (pendingDesktopPreviewUrl) { try { URL.revokeObjectURL(pendingDesktopPreviewUrl); } catch (e1) {} pendingDesktopPreviewUrl = ''; }
+        if (pendingMobilePreviewUrl) { try { URL.revokeObjectURL(pendingMobilePreviewUrl); } catch (e2) {} pendingMobilePreviewUrl = ''; }
+        var cropBox = document.getElementById('hpCropBox');
+        if (cropBox) cropBox.hidden = true;
+        if (reCropBtn) reCropBtn.hidden = true;
+        state.bgImageUrl = '';
+        state.bgImageDesktopUrl = '';
+        state.bgImageMobileUrl = '';
+        renderPreview();
+        A().showToast('تم اختيار الصورة الافتراضية — اضغط حفظ التعديلات');
+      });
+    }
+
+    async function handleReset() {
+      var ta = A();
+      var ok = await ta.customConfirm('هل تريد استعادة جميع إعدادات الصفحة الرئيسية للوضع الافتراضي؟');
+      if (!ok) return;
+      sourceImg = null;
+      pendingDesktopBlob = null;
+      pendingMobileBlob = null;
+      if (pendingDesktopPreviewUrl) { try { URL.revokeObjectURL(pendingDesktopPreviewUrl); } catch (e1) {} pendingDesktopPreviewUrl = ''; }
+      if (pendingMobilePreviewUrl) { try { URL.revokeObjectURL(pendingMobilePreviewUrl); } catch (e2) {} pendingMobilePreviewUrl = ''; }
+      var cropBox = document.getElementById('hpCropBox');
+      if (cropBox) cropBox.hidden = true;
+      if (reCropBtn) reCropBtn.hidden = true;
+      state = Object.assign({}, DEFAULTS);
+      syncInputsFromState();
+      renderPreview();
+      await saveSettings();
+    }
+
+    ['hpResetBtn', 'hpResetBtnBottom'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.addEventListener('click', handleReset);
+    });
+    ['hpSaveBtn', 'hpSaveBtnBottom'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.addEventListener('click', saveSettings);
+    });
+  }
+
+  async function saveSettings() {
+    var ta = A();
+    var saveBtns = [document.getElementById('hpSaveBtn'), document.getElementById('hpSaveBtnBottom')].filter(Boolean);
+    saveBtns.forEach(function (b) { b.disabled = true; b.textContent = 'جاري الحفظ...'; });
+    var uploadedNewDesktop = '';
+    var uploadedNewMobile = '';
+    try {
+      readStateFromInputs();
+      if (sourceImg) {
+        await applyBothCrops(false);
+      }
+      if (pendingDesktopBlob) {
+        var dPath = 'hero/desktop_' + Date.now() + '_' + (ta.randomId ? ta.randomId() : Math.random().toString(36).slice(2, 8)) + '.jpg';
+        uploadedNewDesktop = await ta.storageUpload(dPath, pendingDesktopBlob);
+        state.bgImageDesktopUrl = uploadedNewDesktop;
+        state.bgImageUrl = uploadedNewDesktop;
+      }
+      if (pendingMobileBlob) {
+        var mPath = 'hero/mobile_' + Date.now() + '_' + (ta.randomId ? ta.randomId() : Math.random().toString(36).slice(2, 8)) + '.jpg';
+        uploadedNewMobile = await ta.storageUpload(mPath, pendingMobileBlob);
+        state.bgImageMobileUrl = uploadedNewMobile;
+      }
+
+      var payload = JSON.stringify(state);
+      await ta.request('/rest/v1/site_settings?on_conflict=key', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=representation' },
+        body: JSON.stringify([{ key: SETTING_KEY, value: payload }])
+      });
+
+      if (savedDesktopUrl && savedDesktopUrl !== state.bgImageDesktopUrl) {
+        try { await ta.storageRemove(savedDesktopUrl); } catch (eRm1) {}
+      }
+      if (savedMobileUrl && savedMobileUrl !== state.bgImageMobileUrl && savedMobileUrl !== state.bgImageDesktopUrl) {
+        try { await ta.storageRemove(savedMobileUrl); } catch (eRm2) {}
+      }
+      savedDesktopUrl = state.bgImageDesktopUrl || state.bgImageUrl || '';
+      savedMobileUrl = state.bgImageMobileUrl || '';
+      pendingDesktopBlob = null;
+      pendingMobileBlob = null;
+      if (pendingDesktopPreviewUrl) { try { URL.revokeObjectURL(pendingDesktopPreviewUrl); } catch (e1) {} pendingDesktopPreviewUrl = ''; }
+      if (pendingMobilePreviewUrl) { try { URL.revokeObjectURL(pendingMobilePreviewUrl); } catch (e2) {} pendingMobilePreviewUrl = ''; }
+      renderPreview();
+      ta.showToast('تم حفظ إعدادات الصفحة الرئيسية بنجاح');
+    } catch (err) {
+      if (uploadedNewDesktop) { try { await ta.storageRemove(uploadedNewDesktop); } catch (eRb1) {} }
+      if (uploadedNewMobile) { try { await ta.storageRemove(uploadedNewMobile); } catch (eRb2) {} }
+      ta.showToast((err && err.message) ? err.message : 'تعذر حفظ الإعدادات');
+    } finally {
+      saveBtns.forEach(function (b) { b.disabled = false; b.textContent = 'حفظ التعديلات'; });
+    }
+  }
+
+  async function loadSettings() {
+    if (!A()) return;
+    try {
+      var res = await A().request('/rest/v1/site_settings?select=key,value&key=eq.' + SETTING_KEY);
+      var rows = await res.json();
+      if (Array.isArray(rows) && rows[0] && rows[0].value) {
+        var parsed = JSON.parse(rows[0].value);
+        if (parsed && typeof parsed === 'object') {
+          state = Object.assign({}, DEFAULTS, parsed);
+          savedDesktopUrl = state.bgImageDesktopUrl || state.bgImageUrl || '';
+          savedMobileUrl = state.bgImageMobileUrl || '';
+        }
+      }
+      loadedOnce = true;
+      syncInputsFromState();
+      renderPreview();
+    } catch (e) {}
+  }
+
+  document.addEventListener('teves:view', function (e) {
+    if (e.detail === 'homepage') {
+      buildUI();
+      if (!loadedOnce) loadSettings();
+    }
+  });
+})();
+</script>
+
 </body>
 </html>
