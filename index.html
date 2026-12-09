@@ -4529,8 +4529,20 @@ document.querySelectorAll('a.hero-cta[href="#bestSellers"]').forEach(function(a)
       try {
         const bc = window.AbortController ? new AbortController() : null;
         const bt = bc ? setTimeout(() => bc.abort(), 2500) : null;
-        const rb = await fetch(BASE + '/rest/v1/rpc/get_welcome_button', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: '{}', signal: bc ? bc.signal : undefined });
-        if (rb.ok) { const lb = await rb.json(); if (lb != null && String(lb).trim() !== '') d.button_label = String(lb).trim(); }
+        const sg = bc ? bc.signal : undefined;
+        const rr = await Promise.all([
+          fetch(BASE + '/rest/v1/rpc/get_welcome_button', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: '{}', signal: sg }).catch(() => null),
+          fetch(BASE + '/rest/v1/site_settings?select=key,value&key=eq.welcome_button_enabled', { headers: { apikey: KEY }, signal: sg }).catch(() => null)
+        ]);
+        const rb = rr[0], rs = rr[1];
+        if (rb && rb.ok) { const lb = await rb.json(); if (lb != null && String(lb).trim() !== '') d.button_label = String(lb).trim(); }
+        if (rs && rs.ok) {
+          const rows = await rs.json();
+          if (Array.isArray(rows)) {
+            const r0 = rows.filter(function (x) { return x && x.key === 'welcome_button_enabled'; })[0];
+            if (r0 && /^(false|0|off|no)$/i.test(String(r0.value == null ? '' : r0.value).trim())) d.showButton = false;
+          }
+        }
         if (bt) clearTimeout(bt);
       } catch (e) {}
       const v = String(d.version) + '|' + String(d.title || '') + '|' + String(d.body || '') + '|' + String(d.code || '');
@@ -4558,11 +4570,9 @@ document.querySelectorAll('a.hero-cta[href="#bestSellers"]').forEach(function(a)
         card.appendChild(wrap);
       }
       const _bl = d.button_label == null ? '' : String(d.button_label).trim();
-      const cta = el('button', 'tvw-cta', _bl || (d.code ? 'احصل على الكوبون' : 'موافق'));
-      cta.type = 'button';
-      card.appendChild(cta);
-      if (d.code) cta.classList.add('tvw-locked');
-      if (d.code) {
+      const cta = d.showButton === false ? null : el('button', 'tvw-cta', _bl || (d.code ? 'احصل على الكوبون' : 'موافق'));
+      if (cta) { cta.type = 'button'; card.appendChild(cta); if (d.code) cta.classList.add('tvw-locked'); }
+      if (d.code && cta) {
         cta.addEventListener('click', function () {
           const txt = String(d.code);
           const done = function () {
@@ -4586,7 +4596,7 @@ document.querySelectorAll('a.hero-cta[href="#bestSellers"]').forEach(function(a)
             navigator.clipboard.writeText(txt).then(done).catch(fallback);
           } else fallback();
         });
-      } else {
+      } else if (cta) {
         cta.addEventListener('click', function () { if (close) close.click(); });
       }
       ov.appendChild(card); document.body.appendChild(ov);
