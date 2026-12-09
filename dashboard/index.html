@@ -6507,7 +6507,7 @@ window.TEVES_DEMO = (function () {
   function readForm() {
     const g = (id) => document.getElementById(id);
     return { enabled: g('wlOn').checked, title: g('wlTitle').value, body: g('wlBody').value, button: g('wlButton').value, coupon: g('wlCoupon').value === '__new__' ? (draft && draft.coupon ? draft.coupon : '') : g('wlCoupon').value,
-      num: g('wlNum').value, unit: g('wlUnit').value, freq: g('wlFreq').value, mode: (document.getElementById('wlDurMode') || {}).value || 'manual' };
+      num: g('wlNum').value, unit: g('wlUnit').value, freq: g('wlFreq').value, mode: (document.getElementById('wlDurMode') || {}).value || 'manual', showBtn: !!(g('wlBtnSw') && g('wlBtnSw').checked) };
   }
   function stateOf(d) {
     if (!d.enabled) return ['مش ظاهرة: الرسالة متوقفة', false];
@@ -6522,12 +6522,13 @@ window.TEVES_DEMO = (function () {
     }
     return ['ظاهرة دلوقتي للزوار', true];
   }
+  let btnOn = true, btnSaving = false;
   function previewHTML(d) {
     const c = coupons.find((x) => x.code === d.coupon);
     return '<div class="wp-card' + (d.body.trim() ? '' : ' no-body') + '">' + (d.title.trim() ? '<h4 class="wp-title">' + esc(fill(d.title, c)) + '</h4>' : '') +
       (d.body.trim() ? '<p class="wp-body">' + esc(fill(d.body, c)) + '</p>' : '') +
       (d.coupon ? '<div class="wp-scratch">خربش واحصل على كوبون خصم</div>' : '') +
-      '<div class="wp-cta">' + esc((d.button || '').trim() || (d.coupon ? 'احصل على الكوبون' : 'موافق')) + '</div>' +
+      (d.showBtn === false ? '' : '<div class="wp-cta">' + esc((d.button || '').trim() || (d.coupon ? 'احصل على الكوبون' : 'موافق')) + '</div>') +
       '</div>';
   }
   function updatePreview() {
@@ -6553,8 +6554,10 @@ window.TEVES_DEMO = (function () {
       '<div><label class="wl-l" for="wlTitle">العنوان</label><input type="text" id="wlTitle" maxlength="80" placeholder="مثال: أهلًا بيك في Teves" value="' + esc(d.title) + '"></div>' +
       '<div><label class="wl-l" for="wlBody">نص الرسالة</label><textarea id="wlBody" maxlength="400" placeholder="اكتب أي جملة، أو سيبها فاضية">' + esc(d.body) + '</textarea>' +
       '<div class="wl-hint">اختياري. لو سيبتها فاضية، الكوبون هيظهر لوحده من غير كلام.</div></div>' +
-      '<div><label class="wl-l" for="wlButton">نص الزرار</label><input type="text" id="wlButton" maxlength="40" placeholder="موافق" value="' + esc(d.button || '') + '">' +
-      '<div class="wl-hint">اختياري. لو سيبتها فاضية، الزرار هيكتب «موافق» (أو «احصل على الكوبون» لو الرسالة فيها كوبون).</div></div>' +
+      '<div><label class="wl-l" for="wlButton">نص الزرار</label>' +
+      '<label class="wl-sw" style="margin-bottom:10px"><input type="checkbox" id="wlBtnSw"' + (btnOn ? ' checked' : '') + '><span>إظهار الزرار <span id="wlBtnSwTxt">' + (btnOn ? 'ظاهر' : 'مخفي') + '</span></span></label>' +
+      '<input type="text" id="wlButton" maxlength="40" placeholder="موافق" value="' + esc(d.button || '') + '">' +
+      '<div class="wl-hint">اختياري. لو سيبتها فاضية، الزرار هيكتب «موافق» (أو «احصل على الكوبون» لو الرسالة فيها كوبون). ولو الزرار مخفي، النص بيتحفظ برضه ويرجع يظهر لما تشغّله.</div></div>' +
       '<div><label class="wl-l" for="wlCoupon">الكوبون</label><select id="wlCoupon">' + opts + '</select><div class="wl-hint">اختياري. سيبها "من غير كوبون" لو الرسالة كلام بس. لو اخترت كوبون واتوقف أو انتهى الرسالة مش بتظهر خالص.</div></div>' +
       '<div><label class="wl-l" for="wlDurMode">مدة ظهور الرسالة</label><select id="wlDurMode"><option value="coupon">نفس مدة الكوبون</option><option value="manual">مدة معينة</option></select><div class="wl-two" style="margin-top:8px"><input type="text" id="wlNum" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="المدة (رقم)" value="' + esc(d.num) + '"><select id="wlUnit"><option value="min"' + (d.unit === 'min' ? ' selected' : '') + '>دقائق</option><option value="hour"' + (d.unit === 'hour' ? ' selected' : '') + '>ساعات</option><option value="day"' + (d.unit === 'day' ? ' selected' : '') + '>أيام</option></select></div>' +
       '<div class="wl-hint" id="wlDurHint">سيب الرقم فاضي لو عايز الرسالة تفضل لحد ما توقفها. المدة بتبدأ من لحظة ما تضغط حفظ.</div></div>' +
@@ -6572,11 +6575,14 @@ window.TEVES_DEMO = (function () {
     if (loading || !A()) return;
     loading = true; failed = false; render();
     try {
-      const [c, w] = await Promise.all([
+      const [c, w, st] = await Promise.all([
         A().request('/rest/v1/coupons?select=code,kind,value,active,expires_at&order=created_at.desc').then((r) => r.json()),
-        A().request('/rest/v1/welcome_campaign?select=*&id=eq.1').then((r) => r.json())
+        A().request('/rest/v1/welcome_campaign?select=*&id=eq.1').then((r) => r.json()),
+        A().request('/rest/v1/site_settings?select=key,value&key=eq.welcome_button_enabled').then((r) => r.json()).catch(() => null)
       ]);
       coupons = c || []; camp = w && w[0] ? w[0] : null; loaded = true; draft = null;
+      btnOn = true;
+      if (Array.isArray(st)) { const r0 = st.filter((x) => x && x.key === 'welcome_button_enabled')[0]; if (r0) btnOn = !/^(false|0|off|no)$/i.test(String(r0.value == null ? '' : r0.value).trim()); }
     } catch (e) { failed = true; }
     loading = false; render();
   }
@@ -6648,6 +6654,25 @@ window.TEVES_DEMO = (function () {
     } catch (err) { note = '!لم يتم الحذف: ' + err.message; A().showToast('تعذر حذف الرسالة: ' + err.message); }
     busy = false; render();
   }
+  async function saveBtn(next) {
+    if (btnSaving || !A()) return;
+    const prev = btnOn; btnOn = !!next; btnSaving = true; note = '';
+    render();
+    try {
+      await A().request('/rest/v1/site_settings?on_conflict=key', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=representation' },
+        body: JSON.stringify([{ key: 'welcome_button_enabled', value: next ? 'true' : 'false' }])
+      });
+      note = next ? 'تم الحفظ: الزرار ظاهر في الموقع.' : 'تم الحفظ: الزرار مخفي من الموقع، والرسالة زي ما هي.';
+      A().showToast(next ? 'الزرار ظاهر في الموقع' : 'الزرار مخفي من الموقع');
+    } catch (e) {
+      btnOn = prev;
+      note = '!لم يتم الحفظ: ' + e.message;
+      A().showToast('تعذر حفظ حالة الزرار');
+    }
+    btnSaving = false; render();
+  }
   view.addEventListener('click', (e) => {
     if (e.target.id === 'wlDel') return del();
     if (e.target.id === 'wlRetry') return load();
@@ -6672,6 +6697,7 @@ window.TEVES_DEMO = (function () {
     render();
   }
   view.addEventListener('change', (e) => {
+    if (e.target.id === 'wlBtnSw') { if (note) { note = ''; } return saveBtn(e.target.checked); }
     if (e.target.id === 'wlCoupon' && e.target.value === '__new__') { e.target.value = draft && draft.coupon ? draft.coupon : ''; return goNewCoupon(); }
     if (e.target.id === 'wlCoupon') { if (!durModeTouched) durMode = null; syncDuration(); }
     if (e.target.id === 'wlDurMode') { durMode = e.target.value; durModeTouched = true; syncDuration(); }
