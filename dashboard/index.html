@@ -1999,7 +1999,7 @@ button.view-tab{border-radius:0}
 </style>
 <script id="tv-fresh-check">
 (function () {
-  var BUILD_TAG = 'tv-admin-2026-12-09-v6';
+  var BUILD_TAG = 'tv-admin-2026-12-09-v8';
   window.TEVES_ADMIN_BUILD = BUILD_TAG;
   try {
     if ('serviceWorker' in navigator) {
@@ -9722,8 +9722,10 @@ window.TEVES_DEMO = (function () {
   .hp-switch-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:14px;background:#faf4ec;border:1px solid rgba(184,154,104,.4)}
 
   .hp-footer-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;background:#fffdf9;border:1px solid rgba(184,154,104,.5);border-radius:16px;padding:14px 18px;box-shadow:0 6px 20px rgba(94,0,45,.05)}
-  .hp-footer-bar .hp-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
-  @media(min-width:680px){.hp-footer-bar .hp-actions{width:auto;min-width:300px}}
+  .hp-footer-bar .hp-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%}
+  .hp-footer-bar .hp-actions .hp-btn{width:100%;min-width:0;min-height:46px;padding:10px 8px;font-size:13px}
+  @media(max-width:420px){.hp-footer-bar .hp-actions{grid-template-columns:1fr 1fr}.hp-footer-bar .hp-actions .hp-btn.primary{grid-column:1 / -1}}
+  @media(min-width:680px){.hp-footer-bar .hp-actions{width:auto;min-width:410px}}
 </style>
 <script id="tv-homepage-js">
 (function () {
@@ -9908,7 +9910,7 @@ window.TEVES_DEMO = (function () {
             '</div>' +
             '<div class="hp-halo-slider" id="hpHaloSliderRow" hidden>' +
               '<span style="font-size:13px;font-weight:700;color:#5e002d;white-space:nowrap">نسبة الـ Blur</span>' +
-              '<input type="range" id="hpHaloBlur" min="2" max="24" step="1" value="8">' +
+              '<input type="range" id="hpHaloBlur" min="2" max="60" step="1" value="8">' +
               '<span class="hp-crop-zoom-val" id="hpHaloBlurVal">8px</span>' +
             '</div>' +
           '</div>' +
@@ -9942,8 +9944,9 @@ window.TEVES_DEMO = (function () {
         '<div class="hp-footer-bar">' +
           '<span style="font-size:13px;font-weight:600;color:rgba(94,0,45,.78)">بعد الانتهاء من التعديلات اضغط حفظ لتطبيقها فورًا على المتجر.</span>' +
           '<div class="hp-actions">' +
-            '<button type="button" class="hp-btn danger" id="hpResetBtnBottom">استعادة الافتراضي</button>' +
             '<button type="button" class="hp-btn primary" id="hpSaveBtnBottom">حفظ التعديلات</button>' +
+            '<button type="button" class="hp-btn soft" id="hpCancelBtnBottom">إلغاء</button>' +
+            '<button type="button" class="hp-btn danger" id="hpResetBtnBottom">استعادة الافتراضي</button>' +
           '</div>' +
         '</div>' +
       '</div>';
@@ -10046,7 +10049,7 @@ window.TEVES_DEMO = (function () {
     var haloBlur = document.getElementById('hpHaloBlur');
     var haloVal = document.getElementById('hpHaloBlurVal');
     var isHaloOn = state.textHaloEnabled === true;
-    var bPx = clampNum(state.textHaloBlur, 2, 24, DEFAULTS.textHaloBlur);
+    var bPx = clampNum(state.textHaloBlur, 2, 60, DEFAULTS.textHaloBlur);
     if (haloEn) haloEn.checked = isHaloOn;
     if (haloRow) haloRow.hidden = !isHaloOn;
     if (haloBlur) haloBlur.value = bPx;
@@ -10096,7 +10099,7 @@ window.TEVES_DEMO = (function () {
     var haloRow = document.getElementById('hpHaloSliderRow');
     var haloVal = document.getElementById('hpHaloBlurVal');
     state.textHaloEnabled = haloEn ? !!haloEn.checked : false;
-    state.textHaloBlur = haloBlur ? clampNum(haloBlur.value, 2, 24, DEFAULTS.textHaloBlur) : DEFAULTS.textHaloBlur;
+    state.textHaloBlur = haloBlur ? clampNum(haloBlur.value, 2, 60, DEFAULTS.textHaloBlur) : DEFAULTS.textHaloBlur;
     if (haloRow) haloRow.hidden = !state.textHaloEnabled;
     if (haloVal) haloVal.textContent = state.textHaloBlur + 'px';
 
@@ -10168,7 +10171,7 @@ window.TEVES_DEMO = (function () {
       haloEl.hidden = !state.textHaloEnabled;
       if (haloEl.parentNode) haloEl.parentNode.classList.toggle('has-halo', !!state.textHaloEnabled);
       if (state.textHaloEnabled) {
-        var bPx = clampNum(state.textHaloBlur, 2, 24, DEFAULTS.textHaloBlur);
+        var bPx = clampNum(state.textHaloBlur, 2, 60, DEFAULTS.textHaloBlur);
         haloEl.style.backdropFilter = 'blur(' + bPx + 'px) saturate(1.06)';
         haloEl.style.webkitBackdropFilter = 'blur(' + bPx + 'px) saturate(1.06)';
       } else {
@@ -10406,6 +10409,26 @@ window.TEVES_DEMO = (function () {
         state.bgImageMobileUrl = '';
         renderPreview();
         A().showToast('تم اختيار الصورة الافتراضية — اضغط حفظ التعديلات');
+      });
+    }
+
+    var cancelBtnBottom = document.getElementById('hpCancelBtnBottom');
+    if (cancelBtnBottom) {
+      cancelBtnBottom.addEventListener('click', async function () {
+        var ta = A();
+        var ok = await ta.customConfirm('هل تريد إلغاء التعديلات غير المحفوظة والعودة لآخر إعدادات محفوظة؟');
+        if (!ok) return;
+        sourceImg = null;
+        pendingDesktopBlob = null;
+        pendingMobileBlob = null;
+        if (pendingDesktopPreviewUrl) { try { URL.revokeObjectURL(pendingDesktopPreviewUrl); } catch (e1) {} pendingDesktopPreviewUrl = ''; }
+        if (pendingMobilePreviewUrl) { try { URL.revokeObjectURL(pendingMobilePreviewUrl); } catch (e2) {} pendingMobilePreviewUrl = ''; }
+        var cropBox = document.getElementById('hpCropBox');
+        if (cropBox) cropBox.hidden = true;
+        if (reCropBtn) reCropBtn.hidden = true;
+        state = Object.assign({}, DEFAULTS);
+        await loadSettings();
+        ta.showToast('تم إلغاء التعديلات والرجوع لآخر حفظ');
       });
     }
 
