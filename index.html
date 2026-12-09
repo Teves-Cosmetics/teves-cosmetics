@@ -429,7 +429,7 @@ window.TEVES_PH_STYLE="background-image:url(\'" + window.TEVES_PH + "\');backgro
       opacity:1;
       transform:translateY(0);
     }
-    .product.reveal{opacity:1;transform:none;will-change:auto}
+    .product.reveal,.products-viewport.reveal{opacity:1!important;transform:none!important;will-change:auto}
 
     .product-grid .product:nth-child(1) { transition-delay: 0.05s; }
     .product-grid .product:nth-child(2) { transition-delay: 0.15s; }
@@ -2270,8 +2270,8 @@ body.tv-sub main {
       }
     });
   }, {
-    threshold: 0.1,
-    rootMargin: "0px 0px -50px 0px"
+    threshold: 0.01,
+    rootMargin: "120px 0px 120px 0px"
   });
 
   document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
@@ -3164,7 +3164,7 @@ try {
         var haloEl = document.getElementById('heroHalo');
         if (haloEl) {
           var haloOn = cfg.textHaloEnabled === true || /^(true|1|on|yes)$/i.test(String(cfg.textHaloEnabled));
-          var blurPx = clampNum(cfg.textHaloBlur, 2, 24, DEFAULTS.textHaloBlur);
+          var blurPx = clampNum(cfg.textHaloBlur, 2, 60, DEFAULTS.textHaloBlur);
           haloEl.hidden = !haloOn;
           if (haloEl.parentNode) haloEl.parentNode.classList.toggle('has-halo', haloOn);
           if (haloOn) {
