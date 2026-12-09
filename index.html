@@ -568,7 +568,12 @@ window.TEVES_PH_STYLE="background-image:url(\'" + window.TEVES_PH + "\');backgro
 .icon{width:18px;height:18px;flex:0 0 auto;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
 
 .product-skeleton{pointer-events:none;cursor:default}
-.product-skeleton .product-img,.sk-line{background:linear-gradient(90deg,#faf6f2 25%,#faf6f2 50%,#faf6f2 75%);background-size:200% 100%;animation:skShimmer 1.4s ease-in-out infinite}
+.product-skeleton{background:#fffdf9;border:1px solid rgba(214,196,168,.9);border-radius:22px;padding:8px 8px 12px;box-shadow:0 10px 26px rgba(94,0,45,.06)}
+.product-skeleton .product-img,.sk-line{background:linear-gradient(90deg,#f1dfe3 25%,#e3c9cf 50%,#f1dfe3 75%);background-size:200% 100%;animation:skShimmer 1.4s ease-in-out infinite}
+.product-skeleton .product-img{border-radius:16px;aspect-ratio:1/1}
+.product-img[data-bg]{background-color:#f2e3e7}
+.product-img.tv-img-wait{background-image:linear-gradient(90deg,#f4e6ea 25%,#e9d3d9 50%,#f4e6ea 75%)!important;background-size:200% 100%;animation:skShimmer 1.4s ease-in-out infinite}
+.product-img.tv-img-fail{background-image:none!important}
 .sk-line{height:12px;border-radius:6px;margin:12px 0}
 .sk-short{width:30%}.sk-mid{width:60%}
 @keyframes skShimmer{from{background-position:200% 0}to{background-position:-200% 0}}
@@ -1902,7 +1907,7 @@ body.tv-sub main {
 
 
 <section class="hero" id="home">
-  <div class="tv-ticker" id="tvTicker" aria-label="عروض الجمعة البيضاء"></div>
+  <div class="tv-ticker" id="tvTicker" aria-label="شريط إعلانات الموقع"></div>
 
   <div class="container hero-content">
     <span class="eyebrow reveal">NATURAL BEAUTY</span>
@@ -2419,8 +2424,11 @@ body.tv-sub main {
     else unlockPageScroll();
     if (mobileView) {
       document.body.classList.toggle('cart-page', show);
-       if (show) history.replaceState(null, '', '#cart');
-       else if (window.location.hash === '#cart') history.replaceState(null, '', '#products');
+       if (show) {
+         try { window.__tvCartBackHash = /^#(product|policy)\//.test(location.hash) ? location.hash : '#products'; } catch (e) {  }
+         if (!/^#(product|policy)\//.test(location.hash)) history.replaceState(null, '', '#cart');
+       }
+       else if (window.location.hash === '#cart') history.replaceState(null, '', window.__tvCartBackHash || '#products');
     }
     if (show) document.querySelector('.cart-head .icon-close')?.focus();
     if (!show) {
@@ -2799,7 +2807,7 @@ try {
     const catAttr = (Array.isArray(p.categoryKeys) && p.categoryKeys.length ? p.categoryKeys : [p.categoryKey]).join(' ');
     const priceTxt = noPrice ? '\u0627\u0644\u0633\u0639\u0631 \u064a\u064f\u0636\u0627\u0641 \u0644\u0627\u062d\u0642\u064b\u0627' : fmtNum(p.price) + ' \u062c\u0646\u064a\u0647';
     const oldTxt = hasDisc ? fmtNum(p.originalPrice) : '';
-    return `<article class="product app-card reveal" data-category="${escapeValue(catAttr)}" onclick="openProduct('${escapeValue(id)}')"><div class="product-img ${escapeValue(p.image)}"${p.imageUrl ? ` style="background-image:url('${escapeValue(p.imageUrl)}')"` : PH_ATTR}>${(best || p.bestOrder != null) ? '<span class="badge-best">الأكثر مبيعاً</span>' : ''}${discTxt ? `<span class="app-disc app-disc-img">${escapeValue(discTxt)}</span>` : ''}</div><div class="app-card-body"><h3 class="app-name">${escapeValue(p.name)}</h3>${p.shortText ? `<p class="app-desc">${escapeValue(p.shortText)}</p>` : ''}<div class="app-price-row"><div class="app-prices"><span class="app-price">${escapeValue(priceTxt)}</span><s class="app-old">${escapeValue(oldTxt)}</s></div></div></div><button class="app-add" type="button" aria-label="\u0625\u0636\u0627\u0641\u0629 \u0625\u0644\u0649 \u0639\u0631\u0628\u0629 \u0627\u0644\u062a\u0633\u0648\u0642" onclick="event.stopPropagation(); addToCart('${escapeValue(id)}'); if (window.teves_cartToast) teves_cartToast('\u062a\u0645\u062a \u0627\u0644\u0625\u0636\u0627\u0641\u0629 \u0644\u0639\u0631\u0628\u0629 \u0627\u0644\u062a\u0633\u0648\u0642');"><span>Add to cart</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l1 12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg></button></article>`;
+    return `<article class="product app-card reveal" data-category="${escapeValue(catAttr)}" onclick="openProduct('${escapeValue(id)}')"><div class="product-img ${escapeValue(p.image)} tv-img-wait"${p.imageUrl ? ` data-bg="${escapeValue(p.imageUrl)}"` : PH_ATTR}>${(best || p.bestOrder != null) ? '<span class="badge-best">الأكثر مبيعاً</span>' : ''}${discTxt ? `<span class="app-disc app-disc-img">${escapeValue(discTxt)}</span>` : ''}</div><div class="app-card-body"><h3 class="app-name">${escapeValue(p.name)}</h3>${p.shortText ? `<p class="app-desc">${escapeValue(p.shortText)}</p>` : ''}<div class="app-price-row"><div class="app-prices"><span class="app-price">${escapeValue(priceTxt)}</span><s class="app-old">${escapeValue(oldTxt)}</s></div></div></div><button class="app-add" type="button" aria-label="\u0625\u0636\u0627\u0641\u0629 \u0625\u0644\u0649 \u0639\u0631\u0628\u0629 \u0627\u0644\u062a\u0633\u0648\u0642" onclick="event.stopPropagation(); addToCart('${escapeValue(id)}'); if (window.teves_cartToast) teves_cartToast('\u062a\u0645\u062a \u0627\u0644\u0625\u0636\u0627\u0641\u0629 \u0644\u0639\u0631\u0628\u0629 \u0627\u0644\u062a\u0633\u0648\u0642');"><span>Add to cart</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l1 12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg></button></article>`;
   }
 
   function renderBest(entries) {
@@ -3057,12 +3065,12 @@ try {
     if (wa) c.whatsapp = wa;
     if (insta) c.instapay = insta;
     if ((wa || insta) && window.teves_setContacts) window.teves_setContacts(c);
-    if (s.ticker_enabled !== undefined || s.ticker_text !== undefined || s.ticker_lines !== undefined) {
+    {
       var tvLines;
       if (typeof s.ticker_lines === 'string' && s.ticker_lines.trim()) { try { var tp = JSON.parse(s.ticker_lines); if (Array.isArray(tp)) tvLines = tp; } catch (e) { tvLines = undefined; } }
       var tvRibbons;
       if (typeof s.ticker_ribbons === 'string' && s.ticker_ribbons.trim()) { try { var tr = JSON.parse(s.ticker_ribbons); if (Array.isArray(tr)) tvRibbons = tr; } catch (e2) { tvRibbons = undefined; } }
-      window.TEVES_TICKER = { enabled: s.ticker_enabled, text: s.ticker_text, ribbons: tvRibbons, lines: tvLines, dir: s.ticker_dir, colorBack: s.ticker_color_back, colorFront: s.ticker_color_front };
+      window.TEVES_TICKER = { enabled: s.ticker_enabled, text: (typeof s.ticker_text === 'string' ? s.ticker_text : ''), ribbons: tvRibbons, lines: tvLines, dir: s.ticker_dir, colorBack: s.ticker_color_back, colorFront: s.ticker_color_front };
       if (window.teves_setTicker) window.teves_setTicker(window.TEVES_TICKER);
     }
     try { renderPolicies(s); } catch (eP) {}
@@ -4099,7 +4107,6 @@ document.querySelectorAll('a.hero-cta[href="#bestSellers"]').forEach(function(a)
 
 
 (function () {
-  var DEFAULT_TEXT = 'عروض وخصومات الجمعة البيضاء من Teves';
   var CACHE_KEY = 'teves_ticker_cache_v1';
   var RIBBONS = 2;
   var SPEED_PX_PER_SEC = 50;
@@ -4107,15 +4114,6 @@ document.querySelectorAll('a.hero-cta[href="#bestSellers"]').forEach(function(a)
   var lastWidth = 0;
   var cfg = window.TEVES_TICKER || {};
   var hasInitialCfg = !!(cfg.text || cfg.ribbons || cfg.lines || cfg.enabled !== undefined);
-  if (!hasInitialCfg) {
-    try {
-      var cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
-      if (cached && typeof cached === 'object' && (cached.text || cached.ribbons || cached.lines || cached.enabled !== undefined)) {
-        cfg = cached;
-        hasInitialCfg = true;
-      }
-    } catch (e) {}
-  }
   var pending = !hasInitialCfg;
   function nhex(v) {
     var raw = String(v == null ? '' : v).trim();
@@ -4147,9 +4145,8 @@ document.querySelectorAll('a.hero-cta[href="#bestSellers"]').forEach(function(a)
     explicit: cfg.ribbons !== undefined || cfg.lines !== undefined,
     back: nhex(cfg.colorBack),
     front: nhex(cfg.colorFront),
-    ribbons: norm(cfg.ribbons !== undefined ? cfg.ribbons : cfg.lines, cfg.text || (hasInitialCfg ? DEFAULT_TEXT : ''))
+    ribbons: norm(cfg.ribbons !== undefined ? cfg.ribbons : cfg.lines, cfg.text || '')
   };
-  if (!state.ribbons.join('') && !state.explicit && hasInitialCfg) state.ribbons = norm([DEFAULT_TEXT], null);
   function item(text) { var s = document.createElement('span'); s.className = 'tv-item'; s.textContent = text; return s; }
   function updateDuration(track) {
     var half = track.firstElementChild;
@@ -4215,7 +4212,7 @@ document.querySelectorAll('a.hero-cta[href="#bestSellers"]').forEach(function(a)
     if (c.enabled !== undefined && c.enabled !== null) state.enabled = !(c.enabled === false || /^(false|0|off|no)$/i.test(String(c.enabled).trim()));
     if (c.ribbons !== undefined) { state.explicit = true; state.ribbons = norm(c.ribbons, null); }
     else if (c.lines !== undefined) { state.explicit = true; state.ribbons = norm(c.lines, null); }
-    else if (typeof c.text === 'string') { state.ribbons = norm(null, one(c.text) || DEFAULT_TEXT); }
+    else if (typeof c.text === 'string') { state.ribbons = norm(null, one(c.text)); }
     if (c.dir !== undefined && c.dir !== null) state.dir = String(c.dir).toLowerCase() === 'ltr' ? 'ltr' : 'rtl';
     if (c.colorBack !== undefined) state.back = nhex(c.colorBack);
     if (c.colorFront !== undefined) state.front = nhex(c.colorFront);
@@ -4225,7 +4222,7 @@ document.querySelectorAll('a.hero-cta[href="#bestSellers"]').forEach(function(a)
   window.teves_tickerReady = function () {
     if (applied) return;
     pending = false;
-    if (!state.ribbons.join('')) state.ribbons = norm([DEFAULT_TEXT], null);
+    if (!state.ribbons.join('')) { state.ribbons = []; el.hidden = true; el.replaceChildren(); return; }
     if (el.children.length === 0) build();
   };
   build();
@@ -4529,6 +4526,13 @@ document.querySelectorAll('a.hero-cta[href="#bestSellers"]').forEach(function(a)
         d = await r.json();
       } finally { if (t) clearTimeout(t); }
       if (!d || (!d.body && !d.code && !d.title)) return;
+      try {
+        const bc = window.AbortController ? new AbortController() : null;
+        const bt = bc ? setTimeout(() => bc.abort(), 2500) : null;
+        const rb = await fetch(BASE + '/rest/v1/rpc/get_welcome_button', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: '{}', signal: bc ? bc.signal : undefined });
+        if (rb.ok) { const lb = await rb.json(); if (lb != null && String(lb).trim() !== '') d.button_label = String(lb).trim(); }
+        if (bt) clearTimeout(bt);
+      } catch (e) {}
       const v = String(d.version) + '|' + String(d.title || '') + '|' + String(d.body || '') + '|' + String(d.code || '');
       if (get('sessionStorage', CLOSED) === v) return;
       if (d.frequency === 'once' && get('localStorage', SEEN) === v) return;
@@ -4553,7 +4557,8 @@ document.querySelectorAll('a.hero-cta[href="#bestSellers"]').forEach(function(a)
         wrap.appendChild(code);
         card.appendChild(wrap);
       }
-      const cta = el('button', 'tvw-cta', d.code ? 'احصل على الكوبون' : 'موافق');
+      const _bl = d.button_label == null ? '' : String(d.button_label).trim();
+      const cta = el('button', 'tvw-cta', _bl || (d.code ? 'احصل على الكوبون' : 'موافق'));
       cta.type = 'button';
       card.appendChild(cta);
       if (d.code) cta.classList.add('tvw-locked');
@@ -6298,6 +6303,111 @@ body.tv-sub .reveal,body.tv-sub footer *{opacity:1!important;transform:none!impo
   if (window.teves_liveWelcome) R(["welcome_campaign"], window.teves_liveWelcome);
   if (window.teves_liveShipping) R(["shipping", "site_settings"], window.teves_liveShipping);
 }());
+</script>
+<script id="tv-back-overlays">
+(function () {
+  'use strict';
+  if (!window.history || !window.MutationObserver) return;
+  var pushed = false, guard = false;
+  function ov() { return document.querySelector('.tvw-overlay'); }
+  function closeBtn(o) { return o.querySelector('.tvw-close') || o.querySelector('.tvw-cta'); }
+  function push() {
+    if (pushed || !ov()) return;
+    try { history.pushState({ tvOverlay: 'welcome' }, '', location.href); pushed = true; } catch (e) { pushed = false; }
+  }
+  function close(fromPop) {
+    var o = ov();
+    if (!o) return;
+    guard = true;
+    var b = closeBtn(o);
+    if (b) { try { b.click(); } catch (e) {  } } else { o.parentNode && o.parentNode.removeChild(o); }
+    setTimeout(function () { guard = false; }, 350);
+    if (!fromPop && pushed) { pushed = false; try { history.back(); } catch (e) {  } }
+  }
+  new MutationObserver(function () {
+    var o = ov();
+    if (o && !pushed && !guard) push();
+    else if (!o && pushed) pushed = false;
+  }).observe(document.documentElement, { childList: true, subtree: true });
+  window.addEventListener('popstate', function (e) {
+    if (!ov()) { pushed = false; return; }
+    if (!pushed) return;
+    pushed = false;
+    try { e.stopImmediatePropagation(); } catch (err) {  }
+    close(true);
+  }, true);
+})();
+</script>
+<script id="tv-ticker-measure">
+(function () {
+  var el = document.getElementById('tvTicker');
+  if (!el) return;
+  function fix() {
+    if (el.hidden || !el.clientWidth) return;
+    var tracks = el.querySelectorAll('.tv-track');
+    for (var i = 0; i < tracks.length; i++) {
+      var tr = tracks[i], half = tr.firstElementChild;
+      if (!half) continue;
+      var hw = half.getBoundingClientRect().width;
+      if (!hw) continue;
+      var want = (hw / 50).toFixed(3) + 's';
+      if (tr.style.getPropertyValue('--tv-dur') !== want) tr.style.setProperty('--tv-dur', want);
+    }
+  }
+  window.teves_tickerMeasure = fix;
+  if (window.ResizeObserver) { try { new ResizeObserver(function () { fix(); }).observe(el); } catch (e) {  } }
+  if (window.MutationObserver) {
+    try { new MutationObserver(function () { fix(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] }); } catch (e2) {  }
+  }
+  window.addEventListener('pageshow', function () { setTimeout(fix, 60); });
+  window.addEventListener('load', function () { setTimeout(fix, 80); setTimeout(fix, 700); });
+  document.addEventListener('visibilitychange', fix);
+  setTimeout(fix, 900);
+  setTimeout(fix, 2400);
+})();
+</script>
+<script id="tv-img-lazy">
+(function () {
+  'use strict';
+  var EAGER = 6;
+  function load(el) {
+    if (!el || el.getAttribute('data-loaded') === '1') return;
+    var u = el.getAttribute('data-bg');
+    if (!u) { el.classList.remove('tv-img-wait'); return; }
+    el.setAttribute('data-loaded', '1');
+    var im = new Image();
+    im.onload = function () { el.style.backgroundImage = "url('" + u + "')"; el.classList.remove('tv-img-wait'); };
+    im.onerror = function () { el.classList.remove('tv-img-wait'); el.classList.add('tv-img-fail'); };
+    im.src = u;
+  }
+  var io = window.IntersectionObserver ? new IntersectionObserver(function (es) {
+    for (var i = 0; i < es.length; i++) {
+      if (es[i].isIntersecting) { load(es[i].target); io.unobserve(es[i].target); }
+    }
+  }, { rootMargin: '700px 0px' }) : null;
+  var watched = typeof WeakSet === 'function' ? new WeakSet() : null;
+  function scan() {
+    var list = document.querySelectorAll('.product-img[data-bg]');
+    for (var i = 0; i < list.length; i++) {
+      var el = list[i];
+      if (watched) { if (watched.has(el)) continue; watched.add(el); }
+      if (!io) { load(el); continue; }
+      io.observe(el);
+    }
+  }
+  function eager() {
+    var first = document.querySelectorAll('#productGrid .product-img[data-bg]');
+    for (var i = 0; i < Math.min(first.length, EAGER); i++) load(first[i]);
+  }
+  window.teves_imgScan = function () { scan(); eager(); };
+  scan(); eager();
+  var g = document.getElementById('productGrid');
+  if (g && window.MutationObserver) {
+    var t;
+    new MutationObserver(function () { clearTimeout(t); t = setTimeout(function () { scan(); eager(); }, 50); }).observe(g, { childList: true });
+  }
+  document.addEventListener('teves:products', function () { setTimeout(function () { scan(); eager(); }, 30); });
+})();
 </script>
 </body>
 </html>
