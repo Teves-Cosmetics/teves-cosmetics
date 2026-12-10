@@ -4939,14 +4939,15 @@ window.TEVES_DEMO = (function () {
   const A = () => window.TevesAdmin;
   const panel = document.getElementById('dashboardPanel');
   if (!panel) return;
-  const STATUS = { new: 'جديد', completed: 'مكتمل', cancelled: 'ملغي' };
+  const STATUS = { new: 'جديد', shipped: 'تم شحنه', completed: 'مكتمل', cancelled: 'ملغي' };
   const ST_WORD = (k) => STATUS[k] || (k === 'processing' ? 'قيد التنفيذ' : k);
   const RANGES = [['day', '24 ساعة', 864e5], ['week', 'أسبوع', 7 * 864e5], ['month', 'شهر', 30 * 864e5], ['q', '3 شهور', 90 * 864e5], ['all', 'الكل', 0]];
   const esc = (v) => (A() ? A().esc(v) : String(v));
   let orders = [], loaded = false, loading = false, failed = false;
   const PAGE = 50;
   let totalRows = 0, stats = null, newCountAll = 0, searchTimer = null, moreBusy = false;
-  let statusF = 'all', rangeF = 'all', q = '';
+  let statusF = 'all', rangeF = 'all', q = '', sortF = 'new';
+  const SORTS = [['new', 'الأحدث أولاً'], ['old', 'الأقدم أولاً'], ['high', 'الأعلى سعراً'], ['low', 'الأقل سعراً']];
   const dirty = new Map(); 
   let knownIds = null, started = false, view = 'orders', timer = null;
 
@@ -4970,7 +4971,7 @@ window.TEVES_DEMO = (function () {
   
   const tabs = document.createElement('div');
   tabs.className = 'view-tabs'; tabs.id = 'viewTabs'; tabs.hidden = true;
-  tabs.innerHTML = '<button type="button" class="view-tab" data-v="products">المنتجات</button><button type="button" class="view-tab on" data-v="orders">الطلبات <span class="new-count" id="newCount" hidden>0</span></button><button type="button" class="view-tab" data-v="customers">العملاء</button><button type="button" class="view-tab" data-v="coupons">الكوبونات</button><button type="button" class="view-tab" data-v="shipping">الشحن</button><button type="button" class="view-tab" data-v="welcome">الإعلانات والرسالة</button><button type="button" class="view-tab" data-v="stats">الاحصائيات</button><button type="button" class="view-tab" data-v="siterev">آراء العملاء</button><button type="button" class="view-tab" data-v="policies">السياسات</button><button type="button" class="view-tab" data-v="homepage">الصفحة الرئيسية</button><button type="button" class="view-tab" data-v="pagetitles">عناوين الصفحات</button><button type="button" class="view-tab" data-v="home">الأكثر مبيعًا</button>';
+  tabs.innerHTML = '<button type="button" class="view-tab" data-v="products">المنتجات</button><button type="button" class="view-tab on" data-v="orders">الطلبات <span class="new-count" id="newCount" hidden>0</span></button><button type="button" class="view-tab" data-v="customers">العملاء</button><button type="button" class="view-tab" data-v="coupons">الكوبونات</button><button type="button" class="view-tab" data-v="shipping">الشحن</button><button type="button" class="view-tab" data-v="welcome">الإعلانات والرسالة</button><button type="button" class="view-tab" data-v="stats">الاحصائيات</button><button type="button" class="view-tab" data-v="siterev">آراء العملاء</button><button type="button" class="view-tab" data-v="policies">السياسات</button><button type="button" class="view-tab" data-v="homepage">الصفحة الرئيسية</button><button type="button" class="view-tab" data-v="pagetitles">عناوين الصفحات</button><button type="button" class="view-tab" data-v="buttons">الأزرار</button><button type="button" class="view-tab" data-v="home">الأكثر مبيعًا</button>';
   const ordersView = document.createElement('section');
   ordersView.id = 'ordersView'; ordersView.hidden = true;
   const siteRevView = document.createElement('section');
@@ -4991,10 +4992,12 @@ window.TEVES_DEMO = (function () {
   homepageView.id = 'homepageView'; homepageView.hidden = true;
   const pagetitlesView = document.createElement('section');
   pagetitlesView.id = 'pagetitlesView'; pagetitlesView.hidden = true;
+  const buttonsView = document.createElement('section');
+  buttonsView.id = 'buttonsView'; buttonsView.hidden = true;
   const homeView = document.createElement('section');
   homeView.id = 'homeView'; homeView.hidden = true;
   tabs.style.alignItems = 'center'; 
-  panel.prepend(tabs); panel.appendChild(ordersView); panel.appendChild(siteRevView); panel.appendChild(couponsView); panel.appendChild(shippingView); panel.appendChild(welcomeView); panel.appendChild(customersView); panel.appendChild(statsView); panel.appendChild(policiesView); panel.appendChild(homepageView); panel.appendChild(pagetitlesView); panel.appendChild(homeView);
+  panel.prepend(tabs); panel.appendChild(ordersView); panel.appendChild(siteRevView); panel.appendChild(couponsView); panel.appendChild(shippingView); panel.appendChild(welcomeView); panel.appendChild(customersView); panel.appendChild(statsView); panel.appendChild(policiesView); panel.appendChild(homepageView); panel.appendChild(pagetitlesView); panel.appendChild(buttonsView); panel.appendChild(homeView);
 
   function blinkSave() {
     document.querySelectorAll('.ord-save').forEach((b) => { b.classList.remove('blink'); void b.offsetWidth; b.classList.add('blink'); });
@@ -5031,6 +5034,7 @@ window.TEVES_DEMO = (function () {
       else if (c === policiesView) c.hidden = v !== 'policies';
       else if (c === homepageView) c.hidden = v !== 'homepage';
       else if (c === pagetitlesView) c.hidden = v !== 'pagetitles';
+      else if (c === buttonsView) c.hidden = v !== 'buttons';
       else if (c === homeView) c.hidden = v !== 'home';
       else if (v !== 'products') { if (c.dataset.wasHidden === undefined) c.dataset.wasHidden = c.hidden ? '1' : ''; c.hidden = true; }
       else if (c.dataset.wasHidden !== undefined) { c.hidden = c.dataset.wasHidden === '1'; delete c.dataset.wasHidden; }
@@ -5050,7 +5054,8 @@ window.TEVES_DEMO = (function () {
     return r && r[2] ? new Date(Date.now() - r[2]).toISOString() : null;
   }
   function pageQuery(offset) {
-    let u = '/rest/v1/orders?select=*&order=created_at.desc&limit=' + PAGE + '&offset=' + offset;
+    const ord = sortF === 'old' ? 'created_at.asc' : sortF === 'high' ? 'total.desc' : sortF === 'low' ? 'total.asc' : 'created_at.desc';
+    let u = '/rest/v1/orders?select=*&order=' + ord + '&limit=' + PAGE + '&offset=' + offset;
     const since = rangeSince();
     if (since) u += '&created_at=gte.' + encodeURIComponent(since);
     if (statusF === 'all') u += '&status=neq.cancelled';
@@ -5066,14 +5071,25 @@ window.TEVES_DEMO = (function () {
     const rows = await res.json();
     return { rows: Array.isArray(rows) ? rows : [], total: total };
   }
+  async function countStatus(status, since) {
+    let u = '/rest/v1/orders?select=id&limit=1';
+    u += status === 'all' ? '&status=neq.cancelled' : '&status=eq.' + encodeURIComponent(status);
+    if (since) u += '&created_at=gte.' + encodeURIComponent(since);
+    const res = await A().request(u, { headers: { Prefer: 'count=exact' } });
+    let n = 0;
+    try { const cr = res.headers.get('content-range') || ''; const m = /\/(\d+)$/.exec(cr); if (m) n = Number(m[1]); } catch (e) {}
+    return isFinite(n) ? n : 0;
+  }
   async function fetchStats() {
-    const res = await A().request('/rest/v1/rpc/orders_stats', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ p_since: rangeSince() }) });
-    return res.json();
+    const since = rangeSince();
+    const keys = Object.keys(STATUS).concat(['all']);
+    const vals = await Promise.all(keys.map((k) => countStatus(k, since).catch(() => 0)));
+    const out = {};
+    keys.forEach((k, i) => { out[k] = vals[i]; });
+    return out;
   }
   async function fetchNewCount() {
-    const res = await A().request('/rest/v1/rpc/orders_stats', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ p_since: null }) });
-    const j = await res.json();
-    return j && typeof j.new === 'number' ? j.new : 0;
+    return countStatus('new', null).catch(() => 0);
   }
   async function load() {
     if (loading) return;
@@ -5139,7 +5155,7 @@ window.TEVES_DEMO = (function () {
     if (view !== 'orders') return;
     const st = stats || {};
     const cnt = (s) => (typeof st[s] === 'number' ? st[s] : 0);
-    const cards = [['new', 'جديد', cnt('new')], ['completed', 'مكتمل', cnt('completed')], ['cancelled', 'ملغي', cnt('cancelled')], ['all', 'الإجمالي', cnt('all')]];
+    const cards = [['new', 'جديد', cnt('new')], ['shipped', 'تم شحنه', cnt('shipped')], ['completed', 'مكتمل', cnt('completed')], ['cancelled', 'ملغي', cnt('cancelled')], ['all', 'الإجمالي', cnt('all')]];
     const rows = orders;
     const code = q.trim().toUpperCase();
     const found = code ? orders.find((o) => o.code === code) : null;
@@ -5147,7 +5163,8 @@ window.TEVES_DEMO = (function () {
     const more = totalRows > orders.length;
     ordersView.innerHTML =
       '<div class="ord-top"><div class="ord-search"><input id="ordSearch" type="text" inputmode="text" autocomplete="off" placeholder="TV-XXXXXX" value="' + esc(q) + '">' + SVG.search + '<div class="ord-search-err" id="ordSearchErr" hidden>' + SVG.warn + ' الكود غير موجود</div></div>' +
-      '<div class="pills">' + RANGES.map((r) => '<button type="button" class="pill' + (rangeF === r[0] ? ' on' : '') + '" data-range="' + r[0] + '">' + r[1] + '</button>').join('') + '</div></div>' +
+      '<div class="pills">' + RANGES.map((r) => '<button type="button" class="pill' + (rangeF === r[0] ? ' on' : '') + '" data-range="' + r[0] + '">' + r[1] + '</button>').join('') + '</div>' +
+      '<div class="pills pills-sort">' + SORTS.map((r) => '<button type="button" class="pill' + (sortF === r[0] ? ' on' : '') + '" data-sort="' + r[0] + '">' + r[1] + '</button>').join('') + '</div></div>' +
       '<div class="ord-stats">' + cards.map((s) => '<button type="button" class="ord-stat' + (statusF === s[0] ? ' on' : '') + '" data-st="' + s[0] + '"><div class="ico">' + SVG.receipt + '</div><div><b>' + s[2] + '</b><span>' + s[1] + '</span></div></button>').join('') + '</div>' +
       (failed ? '<div class="ord-error" role="alert"><span>تعذر تحميل الطلبات</span><button type="button" class="ord-btn" id="ordRetry">إعادة المحاولة</button></div>' : '') +
       (loading && !loaded ? skeleton() : (!failed && !rows.length ? '<div class="ord-empty">لا توجد طلبات في هذه الفترة</div>' : (rows.length ? table(rows) : ''))) +
@@ -5257,6 +5274,15 @@ window.TEVES_DEMO = (function () {
     q = e.target.value;
     clearTimeout(searchTimer);
     searchTimer = setTimeout(() => { load(); }, 450);
+  });
+  ordersView.addEventListener('click', (e) => {
+    const sb = e.target.closest('[data-sort]');
+    if (!sb) return;
+    const v = sb.getAttribute('data-sort');
+    if (!v || v === sortF) return;
+    sortF = v;
+    render();
+    load();
   });
   ordersView.addEventListener('change', (e) => {
     const sel = e.target.closest('[data-sel]'); if (!sel) return;
@@ -7217,7 +7243,8 @@ window.TEVES_DEMO = (function () {
     '.st-single span{font-size:11.5px;color:#9c8f88}' +
     '.st-bar{display:flex;height:12px;border-radius:999px;overflow:hidden;background:#f1eae4;margin:0 0 14px}' +
     '.st-bar i{display:block;height:100%}' +
-    '.st-legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:8px;width:100%}' +
+    '.st-legend{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:start;gap:8px;width:100%}' +
+    '@media(max-width:420px){.st-legend{grid-template-columns:repeat(2,minmax(0,1fr))}}' +
     '.st-lg{display:grid;justify-items:center;gap:1px;min-width:0;text-align:center}' +
     '.st-lg span{display:flex;align-items:center;justify-content:center;gap:4px;font-size:11.5px;color:var(--d,#b89a68);font-weight:800;white-space:nowrap}' +
     '.st-lg span:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--d,#b89a68);flex:none}' +
@@ -7271,6 +7298,7 @@ window.TEVES_DEMO = (function () {
   document.head.appendChild(stStyle);
 
   let data = null, days = 30, loading = false, failed = false;
+  const RANGE_OPTS = [[24, 'آخر 24 ساعة'], [7, 'أسبوع'], [30, 'شهر'], [90, '3 شهور'], [180, '6 شهور'], [365, 'سنة'], [0, 'الكل']];
   let dayKey = null, dayTok = 0;
 
   function delta(cur, prev, compactMode) {
@@ -7467,7 +7495,7 @@ window.TEVES_DEMO = (function () {
     const to = new Date(base.getTime() + (hourly ? 3600000 : 86400000) + 26 * 3600000).toISOString();
     const url = '/rest/v1/orders?select=id,code,created_at,customer_name,total,status' +
       '&created_at=gte.' + encodeURIComponent(from) + '&created_at=lt.' + encodeURIComponent(to) +
-      '&status=neq.cancelled&order=created_at.asc';
+      '&status=eq.completed&order=created_at.asc';
     let rows = null;
     try {
       const res = await A().request(url);
@@ -7498,14 +7526,15 @@ window.TEVES_DEMO = (function () {
     const daily = Array.isArray(d.daily) ? d.daily : [];
     const tops = Array.isArray(d.top_products) ? d.top_products : [];
     const cps = Array.isArray(d.top_coupons) ? d.top_coupons : [];
-    const totalOrders = (Number(d.orders) || 0) + (Number(d.cancelled) || 0);
+    const totalOrders = Number(d.total_orders) || 0;
     const cancelled = Number(d.cancelled) || 0;
     const completed = Number(d.completed) || 0;
     const fresh = Number(d.new_orders) || 0;
+    const shipped = Number(d.shipped) || 0;
 
-    let html = '<div class="st-wrap"><div class="st-head"><div><h3>الاحصائيات</h3><p>أرقام الطلبات والمبيعات في الفترة اللي تختارها.</p></div>' +
+    let html = '<div class="st-wrap"><div class="st-head"><div><h3>الاحصائيات</h3><p>أرقام الطلبات والمبيعات في الفترة اللي تختارها، محسوبة على الطلبات المكتملة فقط.</p></div>' +
       '<div class="st-range">' +
-      [[24, 'آخر 24 ساعة'], [7, '7 يوم'], [30, '30 يوم'], [90, '90 يوم']].map((r) => '<button type="button" class="st-rb' + (days === r[0] ? ' on' : '') + '" data-d="' + r[0] + '">' + r[1] + '</button>').join('') +
+      RANGE_OPTS.map((r) => '<button type="button" class="st-rb' + (days === r[0] ? ' on' : '') + '" data-d="' + r[0] + '">' + r[1] + '</button>').join('') +
       '</div></div>';
 
     if (!totalOrders) {
@@ -7517,11 +7546,11 @@ window.TEVES_DEMO = (function () {
     html += lineChart(daily, 'orders', (days === 24 ? 'الطلبات كل ساعة' : 'الطلبات كل يوم'), (days === 24 ? 'عدد الأوردرات اللي اتعملت كل ساعة' : 'عدد الأوردرات اللي اتعملت كل يوم'), 'طلب');
 
     const pct = (v) => (totalOrders ? Math.round((v / totalOrders) * 100) : 0);
-    const pc = pct(completed), pn = pct(fresh), px = pct(cancelled);
-    html += '<div class="st-card"><p class="st-ct">' + ICON.pie.replace('<svg', '<span class="st-ci"><svg') + '</span>حالة الطلبات<span>' + esc(fmt(totalOrders)) + ' طلب</span></p>' +
-      '<div class="st-bar"><i style="width:' + pc + '%;background:#2e7d5b"></i><i style="width:' + pn + '%;background:#b89a68"></i><i style="width:' + px + '%;background:#b3261e"></i></div>' +
+    const pc = pct(completed), pn = pct(fresh), px = pct(cancelled), ps = pct(shipped);
+    html += '<div class="st-card"><p class="st-ct">' + ICON.pie.replace('<svg', '<span class="st-ci"><svg') + '</span>حالة الطلبات<span>كل الطلبات: ' + esc(fmt(totalOrders)) + '</span></p>' +
+      '<div class="st-bar"><i style="width:' + pc + '%;background:#2e7d5b"></i><i style="width:' + ps + '%;background:#5e002d"></i><i style="width:' + pn + '%;background:#b89a68"></i><i style="width:' + px + '%;background:#b3261e"></i></div>' +
       '<div class="st-legend">' +
-      [['مكتمل', completed, pc, '#2e7d5b'], ['جديد', fresh, pn, '#b89a68'], ['ملغي', cancelled, px, '#b3261e']].map((r) =>
+      [['مكتمل', completed, pc, '#2e7d5b'], ['تم شحنه', shipped, ps, '#5e002d'], ['جديد', fresh, pn, '#b89a68'], ['ملغي', cancelled, px, '#b3261e']].map((r) =>
         '<div class="st-lg" style="--d:' + r[3] + '"><span>' + r[0] + '</span><b>' + esc(fmt(r[1])) + '<em>' + r[2] + '%</em></b></div>').join('') +
       '</div>' +
       '</div>';
@@ -7552,14 +7581,85 @@ window.TEVES_DEMO = (function () {
     drawCharts();
   }
 
+  function sinceIso() {
+    if (!days) return null;
+    return new Date(Date.now() - days * 86400000).toISOString();
+  }
+
+  async function fetchRange() {
+    const PAGE = 1000;
+    const out = [];
+    const since = sinceIso();
+    for (let i = 0; i < 80; i++) {
+      let u = '/rest/v1/orders?select=id,created_at,status,total,discount,coupon_code,items' +
+        '&order=created_at.asc&limit=' + PAGE + '&offset=' + (i * PAGE);
+      if (since) u += '&created_at=gte.' + encodeURIComponent(since);
+      const res = await A().request(u);
+      const rows = await res.json();
+      if (!Array.isArray(rows) || !rows.length) break;
+      out.push.apply(out, rows);
+      if (rows.length < PAGE) break;
+    }
+    return out;
+  }
+
+  function buildStats(rows) {
+    const hourly = days === 24;
+    const cnt = { new: 0, shipped: 0, completed: 0, cancelled: 0 };
+    const done = [];
+    rows.forEach((r) => {
+      const st = String(r && r.status || '');
+      if (cnt[st] != null) cnt[st] += 1;
+      if (st === 'completed') done.push(r);
+    });
+    const buckets = new Map();
+    let discountTotal = 0;
+    const prods = new Map();
+    const cps = new Map();
+    done.forEach((r) => {
+      const k = bucketOf(r.created_at, hourly, false);
+      if (k) buckets.set(k, (buckets.get(k) || 0) + 1);
+      discountTotal += Number(r.discount) || 0;
+      (Array.isArray(r.items) ? r.items : []).forEach((it) => {
+        const name = String(it && it.name || 'منتج');
+        const qty = Number(it && it.qty) || 0;
+        const cur = prods.get(name) || { name: name, qty: 0, revenue: 0 };
+        cur.qty += qty;
+        cur.revenue += (Number(it && it.unit_price) || 0) * qty;
+        prods.set(name, cur);
+      });
+      const code = String(r.coupon_code || '').trim();
+      if (code) {
+        const c = cps.get(code) || { code: code, uses: 0, discount: 0 };
+        c.uses += 1;
+        c.discount += Number(r.discount) || 0;
+        cps.set(code, c);
+      }
+    });
+    const daily = Array.from(buckets.keys()).sort().map((d) => ({ d: d, orders: buckets.get(d) }));
+    const topProducts = Array.from(prods.values()).sort((a, b) => b.qty - a.qty).slice(0, 8);
+    const topCoupons = Array.from(cps.values()).sort((a, b) => b.uses - a.uses).slice(0, 6);
+    return {
+      orders: done.length,
+      completed: cnt.completed,
+      new_orders: cnt.new,
+      shipped: cnt.shipped,
+      cancelled: cnt.cancelled,
+      total_orders: rows.length,
+      discount_total: discountTotal,
+      daily: daily,
+      top_products: topProducts,
+      top_coupons: topCoupons
+    };
+  }
+
   async function load() {
     if (loading) return;
     loading = true; failed = false;
     if (!data) render();
     try {
-      const j = await rpc('stats_page', { p_days: days === 24 ? 1 : days });
-      data = j && typeof j === 'object' ? j : {};
-      if (Array.isArray(data)) data = data[0] || {};
+      const rows = await fetchRange();
+      data = buildStats(rows);
       failed = false;
     } catch (e) {
       failed = true;
@@ -7572,7 +7672,7 @@ window.TEVES_DEMO = (function () {
   view.addEventListener('click', (ev) => {
     if (ev.target.closest('#stDayClose')) { closeDay(); return; }
     const rb = ev.target.closest('.st-rb');
-    if (rb) { const n = Number(rb.dataset.d) || 30; if (n !== days) { days = n; data = null; render(); load(); } return; }
+    if (rb) { const raw = rb.dataset.d; const n = (raw === '' || raw == null || !isFinite(Number(raw))) ? 30 : Number(raw); if (n !== days) { days = n; data = null; render(); load(); } return; }
     if (ev.target.id === 'stRetry') { load(); }
   });
 
@@ -8697,7 +8797,7 @@ window.TEVES_DEMO = (function () {
 
   var t = document.getElementById('viewTabs');
   if (!t) return;
-  var ORDER = ['orders', 'homepage', 'pagetitles', 'products', 'new', 'home', 'siterev', 'coupons', 'shipping', 'ads', 'welcome', 'customers', 'stats', 'policies'];
+  var ORDER = ['orders', 'homepage', 'pagetitles', 'buttons', 'products', 'new', 'home', 'siterev', 'coupons', 'shipping', 'ads', 'welcome', 'customers', 'stats', 'policies'];
   function reorder() {
     try {
       var btns = Array.prototype.slice.call(t.querySelectorAll('.view-tab'));
@@ -10606,7 +10706,8 @@ window.TEVES_DEMO = (function () {
     secProductsTitle: 'منتجات Teves',
     secReviewsEyebrow: 'CUSTOMER LOVE',
     secReviewsTitle: 'آراء عملائنا',
-    secReviewsSub: 'تجارب فعلية من عميلاتنا بعد استخدام منتجاتنا.'
+    secReviewsSub: 'تجارب فعلية من عميلاتنا بعد استخدام منتجاتنا.',
+    secSocialTitle: 'تابعي عالم Teves'
   };
   var state = Object.assign({}, DEFAULTS);
   var built = false;
@@ -10657,6 +10758,11 @@ window.TEVES_DEMO = (function () {
             '<div class="pt-field"><label for="pt_secReviewsEyebrow">الكلمة الصغيرة أعلى العنوان</label><input type="text" class="pt-input" id="pt_secReviewsEyebrow" placeholder="CUSTOMER LOVE"></div>' +
             '<div class="pt-field full"><label for="pt_secReviewsSub">النص التوضيحي أسفل العنوان</label><input type="text" class="pt-input" id="pt_secReviewsSub" placeholder="تجارب فعلية من عميلاتنا بعد استخدام منتجاتنا."></div>' +
           '</div>' +
+        '</div>' +
+
+        '<div class="pt-card">' +
+          '<div class="pt-card-top"><b>صفحة تابعي عالم تيفيز</b><span class="pt-badge on">ظاهرة في الموقع</span></div>' +
+          '<div class="pt-field"><label for="pt_secSocialTitle">اسم الصفحة</label><input type="text" class="pt-input" id="pt_secSocialTitle" placeholder="تابعي عالم Teves"></div>' +
         '</div>' +
 
         '<div class="pt-footer">' +
@@ -10780,6 +10886,234 @@ window.TEVES_DEMO = (function () {
   }
 })();
 </script>
+
+<style id="tv-buttons-css">
+  #buttonsView{width:100%;max-width:100%;overflow-x:hidden}
+  #buttonsView *{box-sizing:border-box}
+  #buttonsView .bt-wrap{display:flex;flex-direction:column;gap:16px}
+  #buttonsView .bt-head{background:#fff;border:1px solid rgba(184,154,104,.45);border-radius:16px;padding:18px 20px}
+  #buttonsView .bt-head h2{margin:0 0 6px;font-size:20px;color:#5e002d}
+  #buttonsView .bt-head p{margin:0;font-size:13.5px;line-height:1.9;color:rgba(94,0,45,.75)}
+  #buttonsView .bt-card{background:#fff;border:1px solid rgba(184,154,104,.45);border-radius:16px;padding:16px 18px}
+  #buttonsView .bt-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+  #buttonsView .bt-card-top b{font-size:15px;color:#5e002d}
+  #buttonsView .bt-tag{font-size:11.5px;font-weight:700;color:#7d5f6d;background:rgba(184,154,104,.16);border-radius:999px;padding:4px 10px;white-space:nowrap}
+  #buttonsView .bt-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  #buttonsView .bt-field{display:flex;flex-direction:column;gap:6px;min-width:0}
+  #buttonsView .bt-field.full{grid-column:1/-1}
+  #buttonsView .bt-field label{font-size:12.5px;font-weight:700;color:#5e002d}
+  #buttonsView .bt-input{width:100%;padding:10px 12px;border:1px solid rgba(184,154,104,.6);border-radius:10px;font:inherit;font-size:14px;background:#fff;color:#3b2a31}
+  #buttonsView .bt-input:focus{outline:2px solid rgba(184,154,104,.45);outline-offset:1px}
+  #buttonsView input[type="color"]{width:100%;height:46px;padding:4px;border:1px solid rgba(184,154,104,.6);border-radius:10px;background:#fff;cursor:pointer}
+  #buttonsView .bt-pv{margin-top:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:rgba(184,154,104,.09);border-radius:12px;padding:12px}
+  #buttonsView .bt-pv-lbl{font-size:12px;font-weight:700;color:rgba(94,0,45,.6)}
+  #buttonsView .bt-pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:10px 22px;border-radius:999px;color:#fff;font-weight:700;font-size:14px;box-shadow:0 10px 22px -14px rgba(94,0,45,.8);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #buttonsView .bt-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid rgba(184,154,104,.45);border-radius:16px;padding:14px 18px}
+  #buttonsView .bt-note{font-size:13px;font-weight:600;color:rgba(94,0,45,.78)}
+  #buttonsView .bt-actions{display:flex;gap:10px;flex-wrap:wrap}
+  #buttonsView .bt-btn{display:inline-flex;align-items:center;justify-content:center;padding:10px 18px;border-radius:12px;border:1px solid rgba(184,154,104,.75);background:#fff;color:#5e002d;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+  #buttonsView .bt-btn.primary{background:linear-gradient(135deg,#5e002d 0%,#7a0a3f 100%);color:#fff;border-color:transparent}
+  #buttonsView .bt-btn.danger{color:#a12626;border-color:rgba(161,38,38,.4);background:#fff8f8}
+  #buttonsView .bt-btn:disabled{opacity:.6;cursor:default}
+  @media(max-width:640px){#buttonsView .bt-grid{grid-template-columns:1fr}#buttonsView .bt-footer{flex-direction:column;align-items:stretch}#buttonsView .bt-actions{width:100%}#buttonsView .bt-btn{flex:1}}
+</style>
+<script id="tv-buttons-js">
+(function () {
+  'use strict';
+  var view = document.getElementById('buttonsView');
+  if (!view) return;
+
+  var KEY = 'buttons_settings';
+  var DEFAULTS = {
+    cartText: 'Add to cart',
+    cartColor: '#9d786f',
+    socialGroupText: 'مجتمع Teves ladies الرسمي على فيسبوك',
+    socialGroupUrl: 'https://www.facebook.com/share/g/18Nfdqtuzd/?mibextid=NSMWBT',
+    socialGroupColor: '#9c776e',
+    socialPageText: 'صفحة Teves الرسمية على فيسبوك',
+    socialPageUrl: 'https://www.facebook.com/share/14niUVBrLTy/',
+    socialPageColor: '#9c776e',
+    socialTikTokText: 'صفحة Teves الرسمية على TikTok',
+    socialTikTokUrl: 'https://www.tiktok.com/@vegan.cosmetics8?is_from_webapp=1&sender_device=pc',
+    socialTikTokColor: '#9c776e'
+  };
+  var state = Object.assign({}, DEFAULTS);
+  var built = false;
+
+  function A() { return window.TevesAdmin; }
+
+  function tf(id, label, ph) {
+    return '<div class="bt-field"><label for="bt_' + id + '">' + label + '</label>' +
+      '<input type="text" class="bt-input" id="bt_' + id + '" placeholder="' + (ph || '') + '"></div>';
+  }
+  function uf(id, label) {
+    return '<div class="bt-field full"><label for="bt_' + id + '">' + label + '</label>' +
+      '<input type="text" class="bt-input" id="bt_' + id + '" dir="ltr" placeholder="https://"></div>';
+  }
+  function cf(id, label) {
+    return '<div class="bt-field"><label for="bt_' + id + '">' + label + '</label>' +
+      '<input type="color" id="bt_' + id + '" value="' + DEFAULTS[id] + '"></div>';
+  }
+  function card(title, tag, fields, pvId) {
+    return '<div class="bt-card">' +
+      '<div class="bt-card-top"><b>' + title + '</b><span class="bt-tag">' + tag + '</span></div>' +
+      '<div class="bt-grid">' + fields + '</div>' +
+      '<div class="bt-pv"><span class="bt-pv-lbl">معاينة</span><span class="bt-pill" id="' + pvId + '">—</span></div>' +
+      '</div>';
+  }
+
+  function buildUI() {
+    if (built) return;
+    built = true;
+    view.innerHTML =
+      '<div class="bt-wrap">' +
+        '<div class="bt-head">' +
+          '<h2>الأزرار</h2>' +
+          '<p>من هنا بتتحكم في كلام وألوان أزرار الموقع. زرار الإضافة للسلة بيظهر في كروت المنتجات وفي صفحة المنتج وفي نافذة العرض السريع، وكله بيتغير من هنا. ' +
+          'وأزرار صفحات التواصل بتتحكم في كلامها ولونها ورابطها. ' +
+          'اسم صفحة تابعي عالم تيفيز بيتحكم فيه من صفحة «عناوين الصفحات».</p>' +
+        '</div>' +
+
+        card('زرار الإضافة للسلة', 'كروت المنتجات + صفحة المنتج + العرض السريع',
+          tf('cartText', 'الكلام اللي على الزر', 'Add to cart') + cf('cartColor', 'لون الزر'),
+          'btPvCart') +
+
+        card('زرار مجتمع فيسبوك', 'صفحة تابعي عالم تيفيز',
+          tf('socialGroupText', 'الكلام اللي على الزر') + cf('socialGroupColor', 'لون الزر') +
+          uf('socialGroupUrl', 'الرابط'),
+          'btPvGroup') +
+
+        card('زرار صفحة فيسبوك', 'صفحة تابعي عالم تيفيز',
+          tf('socialPageText', 'الكلام اللي على الزر') + cf('socialPageColor', 'لون الزر') +
+          uf('socialPageUrl', 'الرابط'),
+          'btPvPage') +
+
+        card('زرار تيك توك', 'صفحة تابعي عالم تيفيز',
+          tf('socialTikTokText', 'الكلام اللي على الزر') + cf('socialTikTokColor', 'لون الزر') +
+          uf('socialTikTokUrl', 'الرابط'),
+          'btPvTik') +
+
+        '<div class="bt-footer">' +
+          '<span class="bt-note">احفظ التعديلات لتظهر على الموقع بعد تحديث الصفحة.</span>' +
+          '<div class="bt-actions">' +
+            '<button type="button" class="bt-btn danger" id="btReset">استعادة الافتراضي</button>' +
+            '<button type="button" class="bt-btn primary" id="btSave">حفظ الأزرار</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
+    document.getElementById('btSave').addEventListener('click', save);
+    document.getElementById('btReset').addEventListener('click', async function () {
+      var ok = await A().customConfirm('هل تريد استعادة كل إعدادات الأزرار للوضع الافتراضي؟');
+      if (!ok) return;
+      state = Object.assign({}, DEFAULTS);
+      syncInputs();
+      await save();
+    });
+    view.addEventListener('input', function (e) {
+      var t = e.target;
+      if (!t || !t.id || t.id.indexOf('bt_') !== 0) return;
+      state[t.id.slice(3)] = t.value;
+      refreshPreviews();
+    });
+    view.addEventListener('change', function (e) {
+      var t = e.target;
+      if (!t || !t.id || t.id.indexOf('bt_') !== 0) return;
+      state[t.id.slice(3)] = t.value;
+      refreshPreviews();
+    });
+    syncInputs();
+  }
+
+  function syncInputs() {
+    Object.keys(DEFAULTS).forEach(function (k) {
+      var el = document.getElementById('bt_' + k);
+      if (!el) return;
+      el.value = state[k] != null && String(state[k]).trim() !== '' ? state[k] : DEFAULTS[k];
+    });
+    refreshPreviews();
+  }
+
+  function refreshPreviews() {
+    var map = [
+      ['btPvCart', 'cartText', 'cartColor'],
+      ['btPvGroup', 'socialGroupText', 'socialGroupColor'],
+      ['btPvPage', 'socialPageText', 'socialPageColor'],
+      ['btPvTik', 'socialTikTokText', 'socialTikTokColor']
+    ];
+    map.forEach(function (m) {
+      var el = document.getElementById(m[0]);
+      if (!el) return;
+      var txt = String(state[m[1]] == null ? '' : state[m[1]]).trim() || DEFAULTS[m[1]];
+      var col = String(state[m[2]] == null ? '' : state[m[2]]).trim();
+      el.textContent = txt;
+      el.style.background = /^#[0-9a-f]{6}$/i.test(col) ? col : DEFAULTS[m[2]];
+    });
+  }
+
+  function readInputs() {
+    Object.keys(DEFAULTS).forEach(function (k) {
+      var el = document.getElementById('bt_' + k);
+      if (el) state[k] = String(el.value == null ? '' : el.value).trim();
+    });
+  }
+
+  async function save() {
+    var btn = document.getElementById('btSave');
+    if (btn) { btn.disabled = true; btn.textContent = 'جاري الحفظ...'; }
+    try {
+      readInputs();
+      var urls = [['socialGroupUrl', 'زرار مجتمع فيسبوك'], ['socialPageUrl', 'زرار صفحة فيسبوك'], ['socialTikTokUrl', 'زرار تيك توك']];
+      for (var i = 0; i < urls.length; i++) {
+        var v = state[urls[i][0]];
+        if (v && !/^https:\/\//i.test(v)) {
+          throw new Error('رابط ' + urls[i][1] + ' لازم يبدأ بـ https://');
+        }
+      }
+      var payload = {};
+      Object.keys(DEFAULTS).forEach(function (k) { payload[k] = state[k] || DEFAULTS[k]; });
+      await A().request('/rest/v1/site_settings?on_conflict=key', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=representation' },
+        body: JSON.stringify([{ key: KEY, value: JSON.stringify(payload) }])
+      });
+      A().showToast('تم حفظ الأزرار بنجاح');
+    } catch (err) {
+      A().showToast((err && err.message) ? err.message : 'تعذر حفظ الأزرار');
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = 'حفظ الأزرار'; }
+    }
+  }
+
+  async function load() {
+    if (!A()) return;
+    try {
+      var rows = await A().request('/rest/v1/site_settings?select=key,value');
+      if (Array.isArray(rows)) {
+        for (var i = 0; i < rows.length; i++) {
+          if (rows[i] && rows[i].key === KEY && rows[i].value) {
+            var p = rows[i].value;
+            if (typeof p === 'string') { try { p = JSON.parse(p); } catch (e) { p = null; } }
+            if (p && typeof p === 'object') {
+              Object.keys(DEFAULTS).forEach(function (k) {
+                if (p[k] != null && String(p[k]).trim() !== '') state[k] = String(p[k]);
+              });
+            }
+            break;
+          }
+        }
+      }
+      syncInputs();
+    } catch (e) {}
+  }
+
+  document.addEventListener('teves:view', function (e) {
+    if (e.detail === 'buttons') { buildUI(); load(); }
+  });
+  if (!view.hidden) { buildUI(); load(); }
+})();
+</script>
+<style id="tv-ordstats-5">@media(min-width:900px){#ordersView .ord-stats{grid-template-columns:repeat(5,minmax(0,1fr))!important}}@media(max-width:899px){#ordersView .ord-stats{grid-template-columns:repeat(3,minmax(0,1fr))!important}}</style>
 
 </body>
 </html>
