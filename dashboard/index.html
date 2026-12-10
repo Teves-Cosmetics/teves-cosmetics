@@ -1,6 +1,58 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
-<head><style id="tv-novflash">html.tv-restoring #dashboardPanel{visibility:hidden!important}</style><script>try{document.documentElement.classList.add("tv-restoring");setTimeout(function(){document.documentElement.classList.remove("tv-restoring");},2500);}catch(e){}</script>
+<head><style id="tv-pagebar">html{direction:ltr}body{direction:rtl}</style>
+<style id="soc-pv-css">.soc-pv{--wine:#5e002d;--ink:#5e002d;--gold:#b89a68;--shadow:0 24px 60px rgba(94,0,45,.14);position:relative;direction:rtl;text-align:center;background:#fffdf9;border-radius:18px;padding:8px 0;overflow:hidden}
+.pt-soc-pv{padding:16px 18px 18px;background:#faf5ec;border-top:1px solid rgba(184,154,104,.28)}
+.pt-soc-pv-lab{font-size:12.5px;font-weight:700;color:#7d5f6d;margin:0 0 10px}
+.soc-pv .social-intro{position:relative}
+.soc-pv .eyebrow{display:inline-flex;align-items:center;gap:9px;color:var(--wine);font-size:12px;font-weight:700;letter-spacing:.08em}
+.soc-pv .eyebrow:before{content:"";width:26px;height:1px;background:var(--gold)}
+.soc-pv .hero .eyebrow{color:#b89a68;justify-content:center}
+.soc-pv .hero .eyebrow:before, .soc-pv .hero .eyebrow:after{content:none!important;display:none!important}
+.soc-pv .social-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:25px}
+.soc-pv .social-intro{background:var(--wine);color:#fff;border-radius:26px;padding:55px;box-shadow:var(--shadow)}
+.soc-pv .social-intro h2{font-size:55px;margin:15px 0}
+.soc-pv .social-intro p{color:rgba(255,255,255,.72);max-width:500px}
+.soc-pv .social-grid{grid-template-columns:1fr}
+.soc-pv .social-intro{padding:35px 25px}
+.soc-pv .social-intro h2{font-size:43px}
+.soc-pv .social-intro{border-radius:18px}
+.soc-pv #products .section-head .eyebrow:empty{display:none}
+.soc-pv .reviews .eyebrow:after{content:"";width:26px;height:1px;background:var(--gold)}
+.soc-pv .reviews .eyebrow{color:#b89a68}
+.soc-pv .social-grid{display:block}
+.soc-pv .social-intro{background:linear-gradient(120deg,#f3e1df 0%,#efd0cb 32%,#dda39e 62%,#e8bdb7 82%,#f3dbd5 100%);color:var(--ink);border-radius:28px;box-shadow:0 24px 60px rgba(94,0,45,.14);padding:70px 30px;text-align:center;position:relative;overflow:hidden}
+.soc-pv .social-intro:before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 20%,rgba(255,255,255,.32) 38%,transparent 52%,rgba(255,255,255,.22) 66%,transparent 82%);pointer-events:none}
+.soc-pv .social-intro .eyebrow{color:#b89a68;justify-content:center;position:relative;z-index:1}
+.soc-pv .social-intro h2{color:var(--wine);position:relative;z-index:1}
+.soc-pv .social-intro p{color:rgba(94,0,45,.8);max-width:640px;margin:0 auto 32px;position:relative;z-index:1}
+.soc-pv .reviews .section-head .eyebrow{display:inline-flex;align-items:center;gap:10px}
+.soc-pv .reviews .section-head .eyebrow:before{content:"";width:26px;height:1px;background:var(--gold)}
+.soc-pv .social-intro .eyebrow[hidden]{display:none}
+.soc-pv .social-intro{padding:76px 34px 64px}
+.soc-pv .social-intro:after{content:"";position:absolute;inset:14px;border:1px solid rgba(184,154,104,.55);border-radius:18px;pointer-events:none;z-index:1}
+.soc-pv .social-intro h2{font-family:'Playfair Display',serif;font-size:48px;line-height:1.25;margin:0 0 20px}
+.soc-pv .social-intro p{font-size:16px;line-height:2;margin:0 auto 34px}
+.soc-pv .social-intro .social-cta, .soc-pv .social-intro .social-alt a{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:12px;padding-inline:60px;min-height:78px;box-sizing:border-box}
+.soc-pv .social-intro .social-cta img[data-brand], .soc-pv .social-intro .social-alt a img[data-brand]{position:absolute;left:20px;top:50%;transform:translateY(-50%);width:30px;height:30px;object-fit:contain;display:block}
+.soc-pv .social-intro h2{font-size:34px}
+.soc-pv .social-intro{padding:56px 20px 48px}
+.soc-pv .social-intro:after{inset:10px}
+.soc-pv .leaf-shadow{position:absolute;pointer-events:none;z-index:0;color:#dec5a4;opacity:.5;filter:blur(2.5px)}
+.soc-pv .leaf-shadow svg{display:block;width:100%;height:100%}
+.soc-pv .social-intro{background:none;border:0;border-radius:0;box-shadow:none;padding:84px 24px 78px;overflow:visible}
+.soc-pv .social-intro:before, .soc-pv .social-intro:after{display:none}
+.soc-pv .social-intro h2{margin:0}
+.soc-pv .social-intro h2:after{content:"";display:block;width:64px;height:1px;background:#b89a68;margin:22px auto 0}
+.soc-pv .social-intro p{margin:26px auto 36px}
+.soc-pv .social-intro{padding:64px 20px 58px}
+.soc-pv clearly visible feminine ornaments & leaf shadows */
+.leaf-shadow{color: #5e002d !important;
+  opacity: 0.11 !important;
+  filter: blur(1.4px) !important;}
+.soc-pv .tv-new .leaf-shadow{color:#e8cdb8;opacity:.5}
+@media(max-width:640px){.soc-pv .social-intro{padding:40px 18px 34px!important}.soc-pv .social-intro h2{font-size:30px!important;line-height:1.3}.soc-pv .social-intro p{font-size:14px!important;line-height:1.9}}</style>
+<style id="tv-novflash">html.tv-restoring #dashboardPanel{visibility:hidden!important}</style><script>try{document.documentElement.classList.add("tv-restoring");setTimeout(function(){document.documentElement.classList.remove("tv-restoring");},2500);}catch(e){}</script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
@@ -2051,6 +2103,13 @@ button.view-tab{border-radius:0}
 .toolbar{background:#f2e7da!important}
 /* v30: خانة وصف الهيرو سطر واحد، والنص في النص — أي سطر جديد يبدأ من النص */
 .hp-textarea{text-align:center!important}
+/* v31: كروت «عناوين الصفحات» — الخانات تفرش بعرض الكارت كامل، مفيش فراغ على الشمال */
+#pagetitlesView .pt-card{align-items:stretch!important;width:100%!important}
+#pagetitlesView .pt-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;width:100%!important;gap:12px!important;justify-content:stretch!important}
+#pagetitlesView .pt-field{min-width:0!important;width:auto!important;max-width:none!important}
+#pagetitlesView .pt-field.full{grid-column:1/-1!important}
+#pagetitlesView .pt-input,#pagetitlesView .pt-field select,#pagetitlesView .pt-field textarea{width:100%!important;max-width:none!important;box-sizing:border-box!important}
+@media(max-width:640px){#pagetitlesView .pt-grid{grid-template-columns:minmax(0,1fr)!important}}
 /* v29: كل سويتش في اللوحة: أخضر لما يبقى شغال، أسود لما يبقى مقفول (اللون بس) */
 .wl-sw input[type=checkbox]{background:#111!important}
 .wl-sw input[type=checkbox]:checked{background:#1b7a43!important}
@@ -8869,6 +8928,12 @@ window.TEVES_DEMO = (function () {
 .pol-actions{display:flex;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap}
 .pol-actions .ord-btn{min-width:160px}
 .pol-empty{font-size:13px;color:#7d5f6d;padding:10px 0}
+.pol-hub-row{display:flex;flex-direction:column;gap:6px;padding:14px 16px;margin:0 0 14px;background:#f7f1e6;border:1px solid rgba(184,154,104,.4);border-radius:14px}
+.pol-hub-row label{font-size:13px;font-weight:700;color:#5e002d}
+.pol-hub-row input{width:100%;box-sizing:border-box;border:1px solid rgba(94,0,45,.18);border-radius:10px;padding:11px;font:inherit;background:#fffdf9;color:#3b2a31}
+.pol-hub-hint{font-size:12px;color:#7d5f6d;line-height:1.7}
+.pol-hub-toggle{display:flex!important;align-items:center;gap:8px;font-size:13px!important;font-weight:700;color:#5e002d;cursor:pointer}
+.pol-hub-toggle input{width:18px;height:18px;accent-color:#5e002d}
 </style>
 <script>
 (function () {
@@ -8888,6 +8953,7 @@ window.TEVES_DEMO = (function () {
     if (!host || !A) { if (++tries < 900) setTimeout(boot, 100); return; }
     host.innerHTML = '<div class="pol-wrap"><div class="pol-card">' +
       '<div class="pol-head">السياسات</div>' +
+      '<div class="pol-hub-row"><label for="polHubTitle">اسم الخانة اللي بتظهر في الموقع</label><input type="text" id="polHubTitle" placeholder="السياسات" spellcheck="false"><label class="pol-hub-toggle"><input type="checkbox" id="polHubShow" checked> إظهار الخانة في الموقع</label><span class="pol-hub-hint">ده الاسم اللي العميلة بتشوفه على الكارت في آخر الموقع، وتحت منه أسماء السياسات. لو شلت العلامة، الخانة بتختفي من الموقع ومن الفوتر.</span></div>' +
       '<div class="pol-help">اكتب اسم السياسة ونصها. تقدر تغيّر الاسم، تضيف سياسة جديدة، أو تمسح سياسة. أي سياسة نصها فاضي مش هتظهر في الموقع، ولو كلهم فاضيين القسم كله مش هيظهر.</div>' +
       '<div id="polList"></div>' +
       '<div class="pol-actions">' +
@@ -8922,7 +8988,7 @@ window.TEVES_DEMO = (function () {
     }
     function load() {
       setMsg('بجيب السياسات...');
-      A.request('/rest/v1/site_settings?select=key,value&key=in.(site_policies,policy_shipping,policy_returns,policy_privacy,policy_terms)')
+      A.request('/rest/v1/site_settings?select=key,value&key=in.(site_policies,policies_hub_title,policies_hub_enabled,policy_shipping,policy_returns,policy_privacy,policy_terms)')
         .then(function (r) { return r.json(); })
         .then(function (rows) {
           var map = {};
@@ -8934,6 +9000,10 @@ window.TEVES_DEMO = (function () {
             arr = FALLBACK.map(function (k) { return { t: k[1], b: map[k[0]] == null ? '' : String(map[k[0]]) }; });
           }
           items = arr.map(function (it) { return { t: it && it.t != null ? String(it.t) : '', b: it && it.b != null ? String(it.b) : '' }; });
+          var hubEl = document.getElementById('polHubTitle');
+          if (hubEl) hubEl.value = map.policies_hub_title == null ? '' : String(map.policies_hub_title);
+          var showEl = document.getElementById('polHubShow');
+          if (showEl) showEl.checked = !/^(false|0|off|no)$/i.test(String(map.policies_hub_enabled == null ? '' : map.policies_hub_enabled).trim());
           render();
           setMsg('');
         })
@@ -8949,7 +9019,7 @@ window.TEVES_DEMO = (function () {
       A.request('/rest/v1/site_settings?on_conflict=key', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=representation' },
-        body: JSON.stringify([{ key: KEY, value: JSON.stringify(clean) }])
+        body: JSON.stringify([{ key: KEY, value: JSON.stringify(clean) }, { key: 'policies_hub_title', value: String((document.getElementById('polHubTitle') || {}).value || '').trim() || 'السياسات' }, { key: 'policies_hub_enabled', value: (document.getElementById('polHubShow') && document.getElementById('polHubShow').checked) ? 'true' : 'false' }])
       }).then(function () {
         items = clean;
         render();
@@ -9237,13 +9307,14 @@ window.TEVES_DEMO = (function () {
     'html{touch-action:manipulation}' +
     '#tvSide{display:flex;position:fixed;top:var(--tvhdr,68px);bottom:0;right:0;width:292px;z-index:9990;background:#fffdf9;border-left:1px solid rgba(184,154,104,.5);box-shadow:-12px 0 34px rgba(44,8,1,.10);flex-direction:column;transition:transform .22s ease,box-shadow .22s ease}' +
     'html:not(.tv-side-open) #tvSide{transform:translateX(105%);box-shadow:none;pointer-events:none;visibility:hidden}' +
-    'html.tv-side-open body{padding-right:0!important}' +
+    'html.tv-side-open body{padding-right:292px!important}' +
     'body{transition:padding-right .22s ease}' +
     '#tvSide .tvs-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:18px 16px 12px;border-bottom:1px solid rgba(184,154,104,.4);background:#fffdf9}' +
     '#tvSide .tvs-head b{font-size:15px;color:#5e002d}' +
     '#tvSide .tvs-foot{margin-top:auto;padding:10px 14px 16px;border-top:1px solid rgba(184,154,104,.35);font-size:11.5px;color:#8a7a80;text-align:center}' +
     '#tvSide .tvd-list{overflow-y:auto;padding:6px 10px 16px;display:flex;flex-direction:column;gap:2px;position:relative;overscroll-behavior:contain;scrollbar-width:thin}' +
-    '#tvSide .tvd-item{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:right;padding:11px 12px;border-radius:12px;border:0;background:transparent;color:#5e002d;font-size:14.5px;font-weight:700;cursor:pointer;font-family:inherit;position:relative;padding-inline-start:42px}' +
+    '#tvSide .tvd-list{direction:ltr}' +
+    '#tvSide .tvd-item{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:right;padding:11px 12px;border-radius:12px;border:0;background:transparent;color:#5e002d;font-size:14.5px;font-weight:700;cursor:pointer;font-family:inherit;position:relative;padding-inline-start:42px;direction:rtl}' +
     '#tvSide .tvd-dot{position:absolute;inset-inline-start:16px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#fffdf9;border:1px solid rgba(184,154,104,.9);box-shadow:0 0 0 3px rgba(255,253,249,.95);pointer-events:none}' +
     '#tvSide .tvd-item.on .tvd-dot{background:#5e002d;border-color:#b89a68}' +
     '#tvSide .tvd-item:before{content:"";position:absolute;top:-3px;inset-inline:8px;height:1px;background:linear-gradient(90deg,rgba(184,154,104,0),rgba(184,154,104,.42) 14%,rgba(94,0,45,.2) 86%,rgba(94,0,45,0));pointer-events:none}' +
@@ -9420,6 +9491,16 @@ window.TEVES_DEMO = (function () {
     var next = Math.min(max, Math.max(0, list.scrollTop + d));
     if (next !== list.scrollTop) list.scrollTop = next;
   }, { passive: false });
+  /* v31: أي ضغطة بره القائمة الجانبية تقفلها — والضغطة نفسها متوصلش لأي حاجة ورا القائمة */
+  document.addEventListener('click', function (e) {
+    if (!mqDesktop.matches || !sideOpen()) return;
+    var t2 = e.target;
+    if (!t2 || side.contains(t2) || t2 === menuBtn || (menuBtn.contains && menuBtn.contains(t2))) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+    setSide(false);
+  }, true);
   side.addEventListener('click', function (e) {
     if (e.target.closest('#tvsClose')) { setSide(false); return; }
     var item = e.target.closest('.tvd-item');
@@ -11200,11 +11281,13 @@ window.TEVES_DEMO = (function () {
     secReviewsEyebrow: 'CUSTOMER LOVE',
     secReviewsTitle: 'آراء عملائنا',
     secReviewsSub: 'تجارب فعلية من عميلاتنا بعد استخدام منتجاتنا.',
+    secRelatedTitle: 'هيعجبك كمان',
     secSocialTitle: 'تابعي عالم Teves',
     secNewTitleAlign: 'center',
     secBestTitleAlign: 'center',
     secProductsTitleAlign: 'right',
     secReviewsTitleAlign: 'right',
+    secRelatedTitleAlign: 'right',
     secSocialTitleAlign: 'right'
   };
   var state = Object.assign({}, DEFAULTS);
@@ -11227,9 +11310,11 @@ window.TEVES_DEMO = (function () {
     if (!el) return;
     var v = (a === 'center' || a === 'left') ? a : 'right';
     el.style.textAlign = v;
-    if (el.parentElement) el.parentElement.style.textAlign = v;
+    var pEl = el.parentElement;
+    if (pEl && !(pEl.classList && pEl.classList.contains('social-intro'))) pEl.style.textAlign = v;
     var box = el.closest ? el.closest('.section-head, .tv-new-head, .social-intro') : null;
     if (!box) return;
+    if (box.classList && box.classList.contains('social-intro')) return;
     var win = (el.ownerDocument && el.ownerDocument.defaultView) || window;
     var cs = win.getComputedStyle(box);
     var disp = cs.display || '';
@@ -11297,6 +11382,13 @@ window.TEVES_DEMO = (function () {
           '<div class="pt-card-top"><b>صفحة لينكات التواصل</b><span class="pt-badge on">ظاهرة في الموقع</span></div>' +
           '<div class="pt-field"><label for="pt_secSocialTitle">اسم الصفحة</label><input type="text" class="pt-input" id="pt_secSocialTitle" placeholder="تابعي عالم Teves"></div>' +
             alignField('secSocialTitleAlign') +
+          '<div class="pt-soc-pv"><div class="pt-soc-pv-lab">معاينة الصفحة زي ما العميلة بتشوفها</div><div class="soc-pv" id="socPv"><div class="social-intro"><div class="leaf-shadow ls-s1" aria-hidden="true"><svg viewBox="0 0 200 320" xmlns="http://www.w3.org/2000/svg"><path d="M100 318 C 88 250 84 160 106 12" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="119.2" cy="269.0" rx="26.0" ry="10.1" fill="currentColor" transform="rotate(42.6 96.1 269.0)"/><ellipse cx="72.6" cy="232.3" rx="24.1" ry="9.3" fill="currentColor" transform="rotate(-45.4 94.0 232.3)"/><ellipse cx="112.6" cy="195.6" rx="22.2" ry="8.6" fill="currentColor" transform="rotate(47.3 92.9 195.6)"/><ellipse cx="75.1" cy="158.9" rx="20.4" ry="7.9" fill="currentColor" transform="rotate(-48.0 93.1 158.9)"/><ellipse cx="111.2" cy="122.2" rx="18.5" ry="7.2" fill="currentColor" transform="rotate(47.4 94.8 122.2)"/><ellipse cx="83.0" cy="85.4" rx="16.6" ry="6.4" fill="currentColor" transform="rotate(-45.6 97.7 85.4)"/><ellipse cx="114.7" cy="48.7" rx="14.7" ry="5.7" fill="currentColor" transform="rotate(42.8 101.6 48.7)"/></svg></div><span class="eyebrow">STAY CONNECTED</span><h2>تابعي عالم Teves</h2><p>المحتوى الجديد، المنتجات، والتحديثات الرسمية، تابعي صفحات Teves الرسمية على منصات التواصل</p></div></div></div>' +
+        '</div>' +
+
+        '<div class="pt-card">' +
+          '<div class="pt-card-top"><b>قسم «هيعجبك كمان» في صفحة المنتج</b><span class="pt-badge on">ظاهر في كل المنتجات</span></div>' +
+          '<div class="pt-field"><label for="pt_secRelatedTitle">العنوان الرئيسي للقسم</label><input type="text" class="pt-input" id="pt_secRelatedTitle" placeholder="هيعجبك كمان"></div>' +
+            alignField('secRelatedTitleAlign') +
         '</div>' +
 
         '<div class="pt-footer">' +
@@ -11630,12 +11722,37 @@ window.TEVES_DEMO = (function () {
         '</div>' +
       '</div>';
   }
+  function paintSoc() {
+    var pv = document.getElementById('socPv');
+    if (!pv) return;
+    var h2 = pv.querySelector('.social-intro h2');
+    var eb = pv.querySelector('.social-intro .eyebrow');
+    var pp = pv.querySelector('.social-intro p');
+    var t = document.getElementById('pt_secSocialTitle');
+    var tv = t ? String(t.value || '').trim() : '';
+    if (h2) { h2.textContent = tv || 'تابعي عالم Teves'; h2.hidden = false; }
+    var e = document.getElementById('socEyebrow');
+    if (eb && e) { var ev = String(e.value || '').trim(); if (ev) { eb.textContent = ev; eb.hidden = false; } }
+    var sb = document.getElementById('socSub');
+    if (pp && sb) { var sv = String(sb.value || '').trim(); if (sv) { pp.textContent = sv; pp.hidden = false; } }
+    var al = document.getElementById('pt_secSocialTitleAlign');
+    if (h2 && al) { var v = al.value === 'center' || al.value === 'left' ? al.value : 'right'; h2.style.textAlign = v; if (pp) pp.style.textAlign = v; }
+  }
   function syncInputs() {
     Object.keys(DEFAULTS).forEach(function (k) {
       var el = document.getElementById('pt_' + k);
       if (el) el.value = state[k] != null ? state[k] : DEFAULTS[k];
     });
+    paintSoc();
   }
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (t && t.id && /^(pt_secSocialTitle|pt_secSocialTitleAlign|socEyebrow|socSub)$/.test(t.id)) paintSoc();
+  });
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (t && t.id === 'pt_secSocialTitleAlign') paintSoc();
+  });
 
   function readInputs() {
     Object.keys(DEFAULTS).forEach(function (k) {
@@ -11909,10 +12026,18 @@ window.TEVES_DEMO = (function () {
       '<p>كل أزرار الموقع في مكان واحد: الكلام اللي على الزر، لون الزر، ولون الكلام. كل زرار مكتوب جنبه مكانه في الموقع، وجنبه معاينة بتتغير معاك وانت بتعدل. ' +
       'أي زرار مش هتلمسه هيفضل شكله زي ما هو. بعد الحفظ حدّث صفحة الموقع عشان التغيير يظهر.</p></div>';
     GROUPS.forEach(function (g, gi) {
-      html += '<details class="bt-group"' + (gi === 0 ? ' open' : '') + '><summary><span>' + g.name + '</span><span class="bt-count">' + g.items.length + '</span></summary><div class="bt-rows">' +
+      var isPP = /بعد الشراء/.test(g.name);
+      html += '<details class="bt-group"' + ((gi === 0 || isPP) ? ' open' : '') + '><summary><span>' + g.name + '</span><span class="bt-count">' + g.items.length + '</span></summary>' +
+        (isPP ? '<div class="bt-pp-pv"><div class="bt-pp-pv-lab">معاينة الصفحة اللي العميلة بتشوفها بعد ما تخلص الطلب</div><div class="bt-pp-pv-box"><div class="order-card">' +
+          '<h3>تم تأكيد طلبك بنجاح</h3><div class="order-lbl">كود الطلب</div><div class="order-code">TV-58241</div>' +
+          '<button type="button" class="btn btn-copy" data-pv="id_copy_code">نسخ الكود</button>' +
+          '<button type="button" class="btn btn-wa" data-pv="id_open_wa">فتح واتساب بالكود</button>' +
+          '<button type="button" class="order-back" data-pv="id_back_cart">رجوع للعربة</button>' +
+          '</div></div></div>' : '') +
+        '<div class="bt-rows">' +
         g.items.map(rowHTML).join('') + '</div></details>';
     });
-    html += '<div class="bt-footer"><span class="bt-note">الحفظ بيوصّل التغييرات للموقع زي صفحة العناوين بالظبط.</span>' +
+    html += '<div class="bt-footer"><span class="bt-note">الحفظ بيوصل التغيرات للموقع وهتكون ظاهرة للعملاء</span>' +
       '<div class="bt-actions"><button type="button" class="bt-btn danger" id="btReset">استعادة الافتراضي</button>' +
       '<button type="button" class="bt-btn primary" id="btSave">حفظ الأزرار</button></div></div></div>';
     view.innerHTML = html;
@@ -11924,15 +12049,27 @@ window.TEVES_DEMO = (function () {
       map = {}; legacy = Object.assign({}, LEGACY_DEF); sync();
       await save();
     });
-    view.addEventListener('toggle', function (e) {
-      var d = e.target;
-      if (!d || !d.classList || !d.classList.contains('bt-row') || !d.open) return;
-      Array.prototype.forEach.call(view.querySelectorAll('.bt-row[open]'), function (other) {
-        if (other !== d) other.open = false;
+    function paintPP() {
+      var pvBox = view.querySelector('.bt-pp-pv');
+      if (!pvBox) return;
+      ['id_copy_code', 'id_open_wa', 'id_back_cart'].forEach(function (k) {
+        var b = pvBox.querySelector('[data-pv="' + k + '"]');
+        if (!b) return;
+        var tEl = document.getElementById('bt_' + k + '_t');
+        var bgEl = document.getElementById('bt_' + k + '_bg');
+        var fgEl = document.getElementById('bt_' + k + '_fg');
+        if (tEl && String(tEl.value || '').trim()) b.textContent = String(tEl.value).trim();
+        if (k !== 'id_back_cart') {
+          if (bgEl && bgEl.value) b.style.background = bgEl.value;
+          if (fgEl && fgEl.value) b.style.color = fgEl.value;
+        }
       });
-    }, true);
+    }
+    paintPP();
     view.addEventListener('input', function (e) {
-      var t = e.target; if (!t || !t.dataset || !t.dataset.k) return;
+      var t = e.target;
+      if (t && t.dataset && t.dataset.k) paintPP();
+      if (!t || !t.dataset || !t.dataset.k) return;
       if (t.dataset.f === 'bg' || t.dataset.f === 'fg') t.dataset.dirty = '1';
       var it = rows().filter(function (x) { return kOf(x) === t.dataset.k; })[0];
       if (it) pv(it);
@@ -12269,13 +12406,26 @@ window.TEVES_DEMO = (function () {
 <style id="tv-btnrows-css">
 #buttonsView .bt-wrap{display:flex;flex-direction:column;gap:14px}
 #buttonsView .bt-group{border:1px solid rgba(184,154,104,.45);border-radius:16px;background:#fff;overflow:hidden}
-#buttonsView .bt-group>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;font-weight:800;color:#5e002d;font-size:15px;background:rgba(184,154,104,.09)}
+#buttonsView .bt-group>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;font-weight:800;color:#5e002d!important;font-size:15px;background:rgba(184,154,104,.09)}
+#buttonsView .bt-group>summary span{color:#5e002d!important;font-weight:800!important}
+#buttonsView .bt-group>summary .bt-count{color:#5e002d!important;font-weight:700!important}
 #buttonsView .bt-group>summary::-webkit-details-marker{display:none}
 #buttonsView .bt-group>summary:after{content:'▾';font-size:12px;color:#8a6a58;transition:transform .2s}
 #buttonsView .bt-group[open]>summary:after{transform:rotate(180deg)}
 #buttonsView .bt-count{font-size:11.5px;font-weight:700;color:#7d5f6d;background:#fff;border:1px solid rgba(184,154,104,.5);border-radius:999px;padding:2px 9px;margin-inline-start:auto;margin-inline-end:8px}
 #buttonsView .bt-rows{display:flex;flex-direction:column}
 #buttonsView .bt-row{padding:0;border-top:1px solid rgba(184,154,104,.28);display:block}
+#buttonsView .bt-pp-pv{padding:16px 18px 4px;background:#faf5ec;border-top:1px solid rgba(184,154,104,.28)}
+#buttonsView .bt-pp-pv-lab{font-size:12.5px;font-weight:700;color:#7d5f6d;margin:0 0 10px}
+#buttonsView .bt-pp-pv-box{max-width:420px;margin:0 auto}
+#buttonsView .order-card{background:#eefbf3;border:1px solid #1b7a43;border-radius:18px;box-shadow:0 10px 28px rgba(94,0,45,.1);padding:24px;text-align:center;display:grid;gap:12px}
+#buttonsView .order-card h3{margin:0;color:#1b7a43;font-size:18px}
+#buttonsView .order-card .order-lbl{color:#4b3b3b;font-size:14px}
+#buttonsView .order-card .order-code{direction:ltr;unicode-bidi:isolate;font-size:28px;font-weight:800;color:#5e002d;background:#fff;border:2px dashed rgba(184,154,104,.6);border-radius:12px;padding:16px;letter-spacing:1px;user-select:all}
+#buttonsView .order-card .btn{width:100%;height:48px;border-radius:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:10px;border:1px solid transparent;font-family:inherit;font-size:14px;cursor:default}
+#buttonsView .order-card .btn-copy{background:#fff;border-color:rgba(184,154,104,.6);color:#3b2a31}
+#buttonsView .order-card .btn-wa{background:#25d366;color:#fff;border:0}
+#buttonsView .order-card .order-back{background:none;border:0;color:#8a7b80;font-family:inherit;font-size:14px;padding:8px;cursor:default}
 #buttonsView .bt-row>summary{list-style:none;cursor:pointer;padding:14px 18px}
 #buttonsView .bt-row>summary::-webkit-details-marker{display:none}
 #buttonsView .bt-row[open]>summary{padding-bottom:10px}
@@ -12512,7 +12662,7 @@ window.TEVES_DEMO = (function () {
 
   function headerHTML() {
     return '<div class="pg-wrap">' +
-      '<div class="pg-head"><h2>الهيدر</h2><p>كلام الهيدر ولونه وحجمه، واللوجو لوحده في سطر مستقل عشان ما يتغيرش بالغلط.</p></div>' +
+      '<div class="pg-head"><h2>الهيدر</h2></div>' +
       '<div class="pg-card"><h3>معاينة الهيدر على الموقع</h3><p class="pg-note">ده شكل الهيدر على الموقع بالظبط: اللوجو والأقسام وزرار العربة. بيتحدث لوحده مع أي تعديل بتعمله تحت.</p><div class="hd-pv" id="hdPreview"></div></div>' +
       '<div class="pg-card"><h3>اللوجو</h3><div class="pg-grid">' +
       '<div class="pg-field"><label for="hd_logoText">كلام اللوجو</label><input type="text" id="hd_logoText" data-k="logoText"></div>' +
@@ -13046,7 +13196,6 @@ window.TEVES_DEMO = (function () {
     ['تعديل القسم', 'اسم القسم وصورته، وترتيب المنتجات جواه.'],
     ['السياسات', 'صفحات السياسات اللي العميل بيقراها: الاستبدال والاسترجاع والشحن والخصوصية.'],
     ['عربة التسوق', 'كل الكلام اللي جوه عربة التسوق، ولون الزرار الكبير بتاع تأكيد الطلب.'],
-    ['الهيدر', 'كلام الهيدر فوق في كل الصفحات: اللوجو ولينكات القائمة.'],
     ['الطلبات', 'كل طلب جاي من الموقع بيتسجل هنا: بيانات العميلة، والمنتجات، وحالة الطلب.'],
     ['إضافة منتج', 'من هنا تضيف منتج جديد وتحدد صورته وسعره ومقاساته.'],
     ['مراجعة الموقع', 'مراجعة سريعة تتأكد إن كل حاجة على الموقع شغالة صح قبل ما تنشر أي تعديل.']
@@ -13724,5 +13873,73 @@ window.tvRealPreview = function (host, opts) {
 #welcomeView .wl-stage .wp-card{margin:0 auto}
 #welcomeView .wl-place{margin:12px 0 0;text-align:center;font-size:11.5px;font-weight:700;line-height:1.8;color:rgba(255,255,255,.86)}
 </style>
+
+<script id="tv-page-labels-js">
+(function () {
+  'use strict';
+  var MAP = {
+    '#home': 'الرئيسية',
+    '#products': 'secProductsTitle',
+    '#newArrivals': 'secNewTitle',
+    '#bestSellers': 'secBestTitle',
+    '#categories': 'أقسام المنتجات',
+    '#reviews': 'secReviewsTitle',
+    '#contact': 'secSocialTitle',
+    '#sitePolicies': 'policies_hub_title'
+  };
+  var LABELS = {};
+  function A() { return window.TevesAdmin; }
+  function load() {
+    var a = A();
+    if (!a || !a.request) return;
+    a.request('/rest/v1/site_settings?select=key,value&key=in.(page_titles_settings,policies_hub_title)')
+      .then(function (r) { return r.json(); })
+      .then(function (rows) {
+        var map = {};
+        (rows || []).forEach(function (x) { if (x && x.key) map[x.key] = x.value; });
+        var pt = {};
+        try { var raw = map.page_titles_settings; pt = raw ? (typeof raw === 'string' ? JSON.parse(raw) : raw) : {}; } catch (e) { pt = {}; }
+        LABELS = {};
+        Object.keys(MAP).forEach(function (href) {
+          var src = MAP[href];
+          var v = '';
+          if (src === 'policies_hub_title') v = map.policies_hub_title != null ? String(map.policies_hub_title).trim() : '';
+          else if (src.charAt(0) === 's') v = pt && pt[src] != null ? String(pt[src]).trim() : '';
+          else v = src;
+          LABELS[href] = v || '';
+        });
+        if (!LABELS['#newArrivals']) LABELS['#newArrivals'] = 'الجديد من Teves';
+        if (!LABELS['#bestSellers']) LABELS['#bestSellers'] = 'الأكثر مبيعاً';
+        if (!LABELS['#products']) LABELS['#products'] = 'منتجات Teves';
+        if (!LABELS['#reviews']) LABELS['#reviews'] = 'آراء عملائنا';
+        if (!LABELS['#contact']) LABELS['#contact'] = 'تابعي عالم Teves';
+        if (!LABELS['#sitePolicies']) LABELS['#sitePolicies'] = 'السياسات';
+        apply();
+      })
+      .catch(function () {});
+  }
+  function apply() {
+    var sels = document.querySelectorAll('select.hd-nav-page');
+    Array.prototype.forEach.call(sels, function (sel) {
+      Array.prototype.forEach.call(sel.options, function (o) {
+        if (o.value === '__ext__') { o.textContent = 'يفتح: لينك خارجي'; return; }
+        var label = LABELS[o.value];
+        if (label) o.textContent = 'يفتح: ' + label;
+      });
+    });
+  }
+  window.tvRefreshPageLabels = function () { load(); };
+  load();
+  [1500, 4000].forEach(function (t) { setTimeout(load, t); });
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest('#ptSaveBtn')) setTimeout(load, 1200);
+    if (t.closest('#polSave')) setTimeout(load, 1200);
+    if (t.closest('[data-v="header"]')) setTimeout(load, 500);
+  }, true);
+  try { new MutationObserver(function () { apply(); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+})();
+</script>
 </body>
 </html>
