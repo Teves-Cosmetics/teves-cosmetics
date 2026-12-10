@@ -1710,6 +1710,10 @@
 .ord-items{display:grid;gap:4px;padding:8px 12px;background:#fff;border:1px solid var(--line);border-radius:10px;font-size:13.5px}
 .ord-item{display:flex;justify-content:space-between;gap:10px}
 .ord-details-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:10px;border-top:1px solid var(--line)}
+.ord-badges{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;margin-inline-start:6px;vertical-align:middle}
+.ord-mode{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap;line-height:1.5}
+.ord-mode.site{background:#e8f5ea;color:#1b7a43;border:1px solid #b9e2c1}
+.ord-mode.wa{background:#e7f8f4;color:#0f6d62;border:1px solid #a9e3d8}
 @media(max-width:700px){.ord-table th,.ord-table td{padding:10px 10px;font-size:13px}.ord-open>td{padding:0 10px 12px}.ord-details{padding:12px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .muted-sm{color:var(--muted);font-size:13px}
@@ -1949,7 +1953,8 @@ button.view-tab{border-radius:0}
   .ord-table tr.ord-row td:nth-child(2),.ord-table tr.ord-row td:nth-child(3){font-size:13.5px;line-height:1.9;white-space:normal;overflow-wrap:anywhere}
   .ord-table tr.ord-row td:nth-child(2)::before{content:"اسم العميل: ";color:var(--muted);font-weight:700;font-size:12px}
   .ord-table tr.ord-row td:nth-child(3)::before{content:"الهاتف: ";color:var(--muted);font-weight:700;font-size:12px}
-  .ord-table tr.ord-row .ord-st{display:block;width:max-content;margin-top:6px;font-size:11.5px;padding:3px 10px}
+  .ord-table tr.ord-row .ord-badges{display:flex;margin-inline-start:0;margin-top:6px}
+  .ord-table tr.ord-row .ord-st{display:inline-block;width:max-content;margin-top:0;font-size:11.5px;padding:3px 10px}
   .ord-table tr.ord-row.sel{border-radius:14px 14px 0 0;border-bottom-color:transparent;margin-bottom:0}
   .ord-table tr.ord-open{display:block;margin:0 0 12px}
   .ord-table tr.ord-open>td{display:block;padding:0;border:0;height:auto;background:transparent}
@@ -5178,17 +5183,26 @@ window.TEVES_DEMO = (function () {
     }
     return '<td class="ord-rcpt"><span class="ord-rcpt-none">مفيش إيصال</span></td>';
   }
+  function confirmModeOf(o) {
+    const isSite = Boolean(o && (o.confirm_method === 'site' || o.receipt_path || o.receipt_purged_at));
+    return isSite
+      ? { cls: 'site', short: 'عبر الموقع', full: 'رفع صورة التحويل عبر الموقع' }
+      : { cls: 'wa', short: 'عبر واتساب', full: 'إرسال صورة التحويل عبر واتساب' };
+  }
   function rowHTML(o) {
     const open = expandedId === o.id;
-    let h = '<tr class="ord-row' + (open ? ' sel' : '') + '" data-expand="' + o.id + '"><td><span class="ord-code-txt">' + esc(o.code) + '</span><span class="st st-' + o.status + ' ord-st">' + (STATUS[o.status] || o.status) + '</span></td><td>' + esc(o.customer_name) + '</td><td><span class="ltr">' + esc(o.customer_phone) + '</span></td>' + receiptCell(o) + '</tr>';
+    const mode = confirmModeOf(o);
+    let h = '<tr class="ord-row' + (open ? ' sel' : '') + '" data-expand="' + o.id + '"><td><span class="ord-code-txt">' + esc(o.code) + '</span><span class="ord-badges"><span class="st st-' + o.status + ' ord-st">' + (STATUS[o.status] || o.status) + '</span><span class="ord-mode ' + mode.cls + '">' + mode.short + '</span></span></td><td>' + esc(o.customer_name) + '</td><td><span class="ltr">' + esc(o.customer_phone) + '</span></td>' + receiptCell(o) + '</tr>';
     if (open) h += '<tr class="ord-open"><td colspan="4"><div class="ord-detail-wrap"><div class="ord-detail-main">' + detailsHTML(o) + '</div><div class="ord-detail-rcpt">' + (o.receipt_path ? '<img data-receipt="' + esc(o.receipt_path) + '" alt="إيصال إنستاباي">' + (receiptDaysLeft(o.created_at) === null ? '' : '<span class="ord-rcpt-days">باقي ' + receiptDaysLeft(o.created_at) + ' يوم</span>') : '<span class="ord-rcpt-none">مفيش إيصال</span>') + '</div></div></td></tr>';
     return h;
   }
   function detailsHTML(o) {
     const chosen = o.status;
     let h = '<div class="ord-details">';
+    const mode = confirmModeOf(o);
     h += '<div class="ord-details-head"><span class="st st-' + o.status + '">' + STATUS[o.status] + '</span><span class="ord-details-code ltr">' + esc(o.code) + '</span></div>';
     if (!o.receipt_path && o.receipt_purged_at) h += '<div class="ord-receipt-gone">صورة الإيصال اتشالت بعد 90 يوم</div>';
+    h += line('طريقة التأكيد', '<span class="ord-mode ' + mode.cls + '">' + mode.full + '</span>');
     h += line('العنوان', esc(o.customer_address));
     h += line('الطلب', esc(itemsText(o)));
     h += '<div class="ord-items">' + (o.items || []).map((i) => '<div class="ord-item"><span>' + esc(i.name) + ' ×' + esc(i.qty) + '</span><span class="ltr">' + esc(i.unit_price * i.qty) + ' جنيه</span></div>').join('') + '</div>';
@@ -6974,7 +6988,7 @@ window.TEVES_DEMO = (function () {
 
   const style = document.createElement('style');
   style.textContent =
-    '.ord-st{font-size:10px;padding:2px 8px;margin-top:3px;display:inline-block}' +
+    '.ord-st{font-size:10px;padding:2px 8px;margin-top:0;display:inline-block}' +
     '.ord-rcpt{width:56px;text-align:center}' +
     '.ord-rcpt-days{display:block;font-size:9px;line-height:1.15;color:var(--muted);margin-top:2px;white-space:normal}' +
     '.ord-rcpt img{width:42px;height:42px;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:zoom-in;display:block;margin:0 auto}' +
