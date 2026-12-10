@@ -5,7 +5,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <script>
-window.TEVES_BUILD = 'v89';
+window.TEVES_BUILD = 'v124';
 (function () {
   var bootEl = document.documentElement;
   var bootDone = false;
@@ -75,17 +75,24 @@ window.TEVES_BUILD = 'v89';
             bootReveal();
             return;
           }
-          var token = serverBuild + ':' + res.sig;
-          if (seen === token) {
+          try {
+            ['teves_settings_cache_v2', 'teves_hero_cache_v1', 'teves_hero_cache_at_v1', 'teves_pagetitles_cache_v1', 'teves_ticker_cache_v1'].forEach(function (ck) {
+              localStorage.removeItem(ck);
+            });
+          } catch (eClr) {}
+          var nowMs = Date.now();
+          var lastTry = 0;
+          try { lastTry = parseInt(sessionStorage.getItem('teves_reload_ts') || '0', 10) || 0; } catch (eT) {}
+          if (nowMs - lastTry < 8000) {
             try { if (res.sig) localStorage.setItem(SIG_K, res.sig); } catch (e) {}
             bootReveal();
             return;
           }
-          try { sessionStorage.setItem(K, token); } catch (e) {}
+          try { sessionStorage.setItem('teves_reload_ts', String(nowMs)); } catch (e) {}
           try { if (res.sig) localStorage.setItem(SIG_K, res.sig); } catch (e) {}
           bootHold(6000);
           var next = new URL(location.href);
-          next.searchParams.set('_v', serverBuild + '_' + Date.now());
+          next.searchParams.set('_v', serverBuild + '_' + nowMs);
           location.replace(next.pathname + next.search + next.hash);
         })
         .catch(function () { bootReveal(); });
@@ -227,7 +234,7 @@ window.TEVES_PH_STYLE="background-image:url(\'" + window.TEVES_PH + "\');backgro
     .summary-row strong{font-weight:800}
     
     .header{
-      position:fixed;top:0;left:0;right:0;z-index:50;
+      position:fixed;top:0;left:0;right:0;z-index:200;
       padding:16px 0;
       background:rgba(255,253,249,0.82);
       backdrop-filter:blur(18px);
@@ -264,18 +271,19 @@ window.TEVES_PH_STYLE="background-image:url(\'" + window.TEVES_PH + "\');backgro
     .brand-text{color:var(--tv-logo-color,var(--wine))}
     .brand-text:hover{color:var(--tv-logo-hover,var(--gold))}
     
-    .nav-links{display:flex;gap:27px;align-items:center}
+    .nav-links{display:flex;gap:12px 20px;align-items:center;flex-wrap:wrap;justify-content:center}
     .nav-link{
-      color:var(--bean);
+      color:var(--tv-nav-color,var(--bean));
       font-size:14px;
       position:relative;
       font-weight:500;
       transition:all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
       display: inline-block;
+      white-space: nowrap;
     }
-    .scrolled .nav-link{color:var(--bean)}
+    .scrolled .nav-link{color:var(--tv-nav-color,var(--bean))}
     .nav-link:hover {
-      transform: scale(1.1);
+      transform: scale(1.08);
       color: var(--gold) !important;
     }
     .nav-link:after{content:"";position:absolute;right:0;bottom:-7px;width:0;height:2px;background:currentColor;transition:.25s ease}
@@ -296,12 +304,14 @@ window.TEVES_PH_STYLE="background-image:url(\'" + window.TEVES_PH + "\');backgro
     .header .cart-btn .cart-icon{width:24px;height:24px}
     .header .cart-btn .cart-count{position:absolute;top:-9px;right:-9px;min-width:20px;height:20px;padding:0 4px;background:#b89a68;color:#5e002d;font-size:11px}
     .header .btn-cart-style{font:700 13px Cairo,system-ui,sans-serif}
+    .header .cart-btn{transition:color .25s ease,transform .25s ease}
     .header .cart-btn:hover{
       background:none;
       color:var(--gold);
-      transform:none;
+      transform:translateY(-1px);
       box-shadow:none;
     }
+    .header .cart-btn:hover .cart-label,.header .cart-btn:hover .cart-icon{color:var(--gold)!important}
     
     .menu-btn{display:none;background:none;border:0;color:var(--bean);font-size:25px;cursor:pointer;transition:color .3s ease}
     .scrolled .menu-btn{color:var(--bean)}
@@ -558,7 +568,7 @@ window.TEVES_PH_STYLE="background-image:url(\'" + window.TEVES_PH + "\');backgro
         transform:translateX(-120%);
         opacity:0;
         transition:all .4s cubic-bezier(0.16, 1, 0.3, 1);
-        z-index:99;
+        z-index:199;
         box-shadow:0 20px 40px rgba(0,0,0,0.3);
       }
       .menu-open .nav-links{
@@ -566,7 +576,7 @@ window.TEVES_PH_STYLE="background-image:url(\'" + window.TEVES_PH + "\');backgro
         opacity:1;
       }
       .nav-link{
-        color:#fff !important;
+        color:var(--tv-nav-color,var(--wine)) !important;
         font-size:15px;
         font-weight:600;
         width:100%;
@@ -578,7 +588,7 @@ window.TEVES_PH_STYLE="background-image:url(\'" + window.TEVES_PH + "\');backgro
       }
       .menu-btn{
         display:block;
-        z-index:100;
+        z-index:201;
         position:relative;
       }
       .menu-open .menu-btn{
@@ -689,7 +699,7 @@ window.TEVES_PH_STYLE="background-image:url(\'" + window.TEVES_PH + "\');backgro
 .order-card .btn{width:100%;height:48px;border-radius:12px;font-weight:700}
 .btn-copy{background:#fff;border:1px solid var(--line);color:var(--bean)}
 .btn-wa{background:#25d366;color:#fff;border:0}
-.order-back{background:none;border:0;color:var(--muted);cursor:pointer;font:inherit;padding:8px}
+.order-back{background:#fff;border:1px solid var(--line);color:var(--bean);cursor:pointer;font:inherit;padding:10px 18px;height:48px;border-radius:12px;font-weight:700}
 .teves-toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,24px);opacity:0;pointer-events:none;background:#5e002d;color:#faf6f2;padding:12px 24px;border-radius:14px;font-weight:700;z-index:7000;box-shadow:0 10px 28px rgba(94,0,45,.15);transition:all .22s cubic-bezier(.4,0,.2,1)}
 .teves-toast.show{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
 .teves-toast-act.show:active{transform:translate(-50%,0) scale(.97)}
@@ -860,7 +870,7 @@ window.TEVES_PH_STYLE="background-image:url(\'" + window.TEVES_PH + "\');backgro
 
 @media(max-width:720px){
   body .nav-links{background:linear-gradient(180deg,rgba(255,253,249,.86),rgba(250,246,242,.8));-webkit-backdrop-filter:blur(20px) saturate(1.25);backdrop-filter:blur(20px) saturate(1.25);border:1px solid rgba(184,154,104,.55);border-radius:20px;box-shadow:0 18px 44px rgba(94,0,45,.16);left:16px;right:auto;width:min(272px,75vw);top:76px;padding:8px 18px;gap:0}
-  body .nav-links .nav-link{color:var(--wine)!important;font-size:15px;font-weight:600;line-height:1.5;padding:11px 4px;min-height:44px;box-sizing:border-box;display:flex;align-items:center;border-bottom:1px solid rgba(184,154,104,.3)}
+  body .nav-links .nav-link{color:var(--tv-nav-color,var(--wine))!important;transition:color .2s ease,transform .2s ease;font-size:15px;font-weight:600;line-height:1.5;padding:11px 4px;min-height:44px;box-sizing:border-box;display:flex;align-items:center;border-bottom:1px solid rgba(184,154,104,.3)}
   body .nav-links .nav-link:last-child{border-bottom:none}
   body .menu-open .menu-btn{color:var(--wine)!important}
 }
@@ -968,7 +978,7 @@ window.TEVES_PH_STYLE="background-image:url(\'" + window.TEVES_PH + "\');backgro
 
 
 @media(max-width:980px){
-  body .nav-links{background:linear-gradient(160deg,rgba(255,253,249,.95),rgba(243,225,223,.93) 55%,rgba(250,246,242,.95));overflow:hidden}
+  body .nav-links{background:linear-gradient(160deg,rgba(255,253,249,.95),rgba(243,225,223,.93) 55%,rgba(250,246,242,.95));overflow-x:hidden;overflow-y:auto;max-height:calc(100dvh - 96px);-webkit-overflow-scrolling:touch}
   body .nav-links:before{content:"";position:absolute;inset:-30px;background:radial-gradient(circle at 20% 15%,rgba(184,154,104,.35),transparent 55%),radial-gradient(circle at 85% 30%,rgba(221,163,158,.5),transparent 60%),radial-gradient(circle at 50% 90%,rgba(243,225,223,.8),transparent 65%);filter:blur(18px);-webkit-filter:blur(18px);pointer-events:none;z-index:0}
   body .nav-links .nav-link{position:relative;z-index:1}
 }
@@ -1699,30 +1709,6 @@ body.tv-sub main {
   gap: 10px;
   margin-bottom: 14px;
 }
-.wa-review-card .wa-rv-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  background: #faf6f2;
-  border: 1px solid rgba(184, 154, 104, 0.28);
-  border-radius: 999px;
-  padding: 4px 12px 4px 14px;
-  font-size: 12px;
-  font-weight: 700;
-  color: #5e002d;
-}
-.wa-review-card .wa-rv-check {
-  width: 17px;
-  height: 17px;
-  border-radius: 50%;
-  background: #1b9e5a;
-  color: #fff;
-  display: inline-grid;
-  place-items: center;
-  font-size: 11px;
-  font-weight: 800;
-  line-height: 1;
-}
 .wa-review-card .wa-rv-stars {
   color: #b89a68;
   font-size: 16px;
@@ -1734,18 +1720,6 @@ body.tv-sub main {
   align-items: center;
   gap: 12px;
   margin-bottom: 12px;
-}
-.wa-review-card .wa-rv-avatar {
-  width: 44px;
-  height: 44px;
-  flex: 0 0 44px;
-  border-radius: 50%;
-  background: #f5dde7;
-  color: #5e002d;
-  display: grid;
-  place-items: center;
-  font-size: 18px;
-  font-weight: 800;
 }
 .wa-review-card .wa-rv-meta {
   display: flex;
@@ -1887,12 +1861,12 @@ body.tv-sub main {
 
 /* ===== review card, after removing the badge and the customer avatar ===== */
 .reviews .fc .reviews-grid > .review-card.wa-review-card{display:flex;flex-direction:column;height:auto;align-self:stretch}
-.reviews .fc .reviews-grid > .review-card.wa-review-card{display:grid!important;grid-template-columns:1fr auto;grid-template-areas:"name stars" "role role" "text text";align-content:start;align-items:start;height:auto;align-self:stretch;row-gap:0}
+.reviews .fc .reviews-grid > .review-card.wa-review-card{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name stars" "role role" "text text";align-content:start;align-items:start;height:auto;align-self:stretch;row-gap:0}
 .wa-review-card .wa-rv-top{grid-area:stars;justify-content:flex-end;margin:2px 0 0;align-self:start}
 .wa-review-card .wa-rv-author,.wa-review-card .wa-rv-meta{display:contents}
 .wa-review-card .wa-rv-name{grid-area:name;font-size:18.5px!important;font-weight:800;line-height:1.35;margin:0;color:#5E0A2E}
 .wa-review-card .wa-rv-role{grid-area:role;margin:12px 0 0;font-size:12.5px;line-height:1.5;color:#8a6a78}
-.wa-review-card .wa-rv-text{grid-area:text;margin:14px 0 0}
+.wa-review-card .wa-rv-text{grid-area:text;margin:14px 0 0;min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word}
 
 .tv-new-carousel{width:100vw;margin-inline:calc(50% - 50vw)}
 /* review cards: edge to edge */
@@ -1925,9 +1899,13 @@ body.tv-sub main {
     </a>
     <nav class="nav-links" id="navLinks" aria-label="التنقل الرئيسي">
       <a class="nav-link" href="#home">الرئيسية</a>
+      <a class="nav-link" href="#products">المنتجات</a>
+      <a class="nav-link" href="#newArrivals">وصل حديثاً</a>
+      <a class="nav-link" href="#bestSellers">الأكثر مبيعاً</a>
       <a class="nav-link" href="#categories">أقسام المنتجات</a>
-      <a class="nav-link" id="navReviewsLink" href="#reviews" hidden>آراء عملائنا</a>
+      <a class="nav-link" id="navReviewsLink" href="#reviews">آراء العملاء</a>
       <a class="nav-link" href="#contact">تواصلي معنا</a>
+      <a class="nav-link" href="#sitePolicies">السياسات</a>
     </nav>
     <div class="header-actions">
       <button class="cart-btn" type="button" onclick="toggleCart(true)" aria-label="فتح عربة التسوق" data-tvbtn="cart_icon"><span class="cart-icon-wrap"><svg class="cart-icon" viewBox="0 0 58 76" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 34V13a12 12 0 0 1 24 0v21"/><path d="M10 22h38q8 0 6.5 6L50.5 66q-1 8-7.5 8H15q-6.5 0-7.5-8L3.5 28Q2 22 10 22z"/></svg><span class="cart-count" id="cartCount" aria-live="polite">0</span></span><span class="cart-label" data-tvbtn-txt>عربة التسوق</span></button>
@@ -2423,7 +2401,7 @@ body.tv-sub main {
     }
   });
 
-  document.querySelectorAll('.nav-link').forEach(a=>a.addEventListener('click',()=>{document.body.classList.remove('menu-open');menuBtn.textContent='☰';}));
+  navLinks?.addEventListener('click',(e)=>{if(e.target&&e.target.closest&&e.target.closest('.nav-link')){document.body.classList.remove('menu-open');menuBtn.setAttribute('aria-expanded','false');menuBtn.textContent='☰';}});
   
 
   window.addEventListener('DOMContentLoaded', () => {
@@ -2618,10 +2596,10 @@ body.tv-sub main {
     if (mobileView) {
       document.body.classList.toggle('cart-page', show);
        if (show) {
-         try { window.__tvCartBackHash = /^#(product|policy)\//.test(location.hash) ? location.hash : '#products'; } catch (e) {  }
-         if (!/^#(product|policy)\//.test(location.hash)) history.replaceState(null, '', '#cart');
+         try { window.__tvCartBackHash = location.hash || ''; } catch (e) { window.__tvCartBackHash = ''; }
+         if (!/^#(product|policy)\//.test(location.hash)) history.replaceState(history.state, '', '#cart');
        }
-       else if (window.location.hash === '#cart') history.replaceState(null, '', window.__tvCartBackHash || '#products');
+       else if (window.location.hash === '#cart') history.replaceState(history.state, '', window.__tvCartBackHash || (location.pathname + location.search));
     }
     if (show) document.querySelector('.cart-head .icon-close')?.focus();
     if (!show) {
@@ -3291,6 +3269,7 @@ try {
   }
 
   function applySettings(rows) {
+    if (Array.isArray(rows)) window.__tvLatestSettings = rows;
     try { if (Array.isArray(rows) && rows.length && !window.__tvFromCache) localStorage.setItem('teves_settings_cache_v2', JSON.stringify(rows)); } catch (eSC) {}
     const s = {};
     (rows || []).forEach((r) => { if (r && r.key) s[r.key] = r.value; });
@@ -3665,6 +3644,8 @@ try {
           elSocP.textContent = sv;
           elSocP.hidden = !sv;
         }
+        window.__tvSyncedPT = c;
+        if (window.tvSyncPageTitlesToNav) window.tvSyncPageTitlesToNav();
       }
       if (s.page_titles_settings !== undefined) {
         applyPT(s.page_titles_settings);
@@ -3729,14 +3710,13 @@ try {
       }
       function setCartText() {
         var label = cfg.cartText;
-        document.querySelectorAll('.app-add, .tv-pp-add').forEach(function (b) {
+        document.querySelectorAll('.app-add').forEach(function (b) {
           var sp = b.querySelector('span');
           if (sp) { if (sp.textContent !== label) sp.textContent = label; }
           else { var s2 = document.createElement('span'); s2.textContent = label; b.insertBefore(s2, b.firstChild); }
         });
-        document.querySelectorAll('.modal-add-btn').forEach(function (b) {
-          if (b.textContent !== label) b.textContent = label;
-        });
+        /* v118: زرار صفحة المنتج ونافذة العرض لهما اسمهما من خريطة الأزرار (pp_add / modal_add) — النص القديم مبيغيّرهومش */
+
       }
       function setSocialText(a, txt) {
         if (!a) return;
@@ -3808,6 +3788,11 @@ try {
           var kids = el.children;
           if (!kids || !kids.length) return el;
           if (kids.length === 1 && kids[0].tagName === 'SPAN' && !kids[0].children.length) return kids[0];
+          var spans = el.querySelectorAll('span');
+          for (var si = 0; si < spans.length; si++) {
+            var sp = spans[si];
+            if (!sp.children.length && String(sp.textContent || '').trim()) return sp;
+          }
           return null;
         }
         function applyButtons() {
@@ -3818,6 +3803,7 @@ try {
             if (!e || typeof e !== 'object') return;
             var sel = '[data-tvbtn="' + id + '"]';
             if (hexOk(e.bg)) css += sel + '{background:' + String(e.bg).trim() + ' !important}';
+            if (hexOk(e.hv)) css += sel + ':hover,' + sel + ':focus-visible,' + sel + ':active{background:' + String(e.hv).trim() + ' !important}';
             if (hexOk(e.fg)) css += sel + '{color:' + String(e.fg).trim() + ' !important}';
             if (e.t != null && String(e.t).trim() !== '') {
               var txt = String(e.t).trim();
@@ -3885,9 +3871,18 @@ try {
         }
         /* لينكات الهيدر بتتبني من المحفوظ في اللوحة بس — مفيش أي لينك بيتضاف لوحده */
         var nav = document.querySelector('.nav-links');
-        var words = txt(H.navText) ? txt(H.navText).split('|') : [];
-        var hrefs = Array.isArray(H.navHrefs) ? H.navHrefs : [];
+        var rawNavText = txt(H.navText);
+        var isOldDefaultNav = rawNavText.replace(/\s*\|\s*/g, '|') === 'الرئيسية|أقسام المنتجات|تواصلي معنا';
+        window.__tvHasCustomHeaderNav = !!(rawNavText && !isOldDefaultNav);
+        var words = (!rawNavText || isOldDefaultNav)
+          ? ['الرئيسية', 'المنتجات', 'وصل حديثاً', 'الأكثر مبيعاً', 'أقسام المنتجات', 'آراء العملاء', 'تواصلي معنا', 'السياسات']
+          : rawNavText.split('|');
+        var hrefs = (!rawNavText || isOldDefaultNav)
+          ? ['#home', '#products', '#newArrivals', '#bestSellers', '#categories', '#reviews', '#contact', '#sitePolicies']
+          : (Array.isArray(H.navHrefs) ? H.navHrefs : []);
         var ns = parseInt(txt(H.navSize), 10);
+        var rt2 = document.documentElement.style;
+        if (hex(H.navColor)) rt2.setProperty('--tv-nav-color', hex(H.navColor)); else rt2.removeProperty('--tv-nav-color');
         var list = [];
         words.forEach(function (w, i) { var t2 = String(w == null ? '' : w).trim(); if (t2) list.push({ t: t2, h: hrefs[i] }); });
         if (nav && list.length) {
@@ -3898,11 +3893,11 @@ try {
             a.textContent = it.t;
             var hh = it.h ? String(it.h).trim() : '';
             a.setAttribute('href', /^(#[A-Za-z0-9_-]+|https?:\/\/|mailto:|tel:|\/)/.test(hh) ? hh : '#home');
-            if (hex(H.navColor)) a.style.setProperty('color', hex(H.navColor), 'important');
             if (ns > 0) a.style.setProperty('font-size', ns + 'px', 'important');
             nav.appendChild(a);
           });
         }
+        if (window.tvSyncPageTitlesToNav) window.tvSyncPageTitlesToNav();
       }
       function applyCart() {
         if (!C || typeof C !== 'object') return;
@@ -4052,16 +4047,7 @@ try {
     }
   }
 
-  (function () {
-    try {
-      var raw = localStorage.getItem('teves_settings_cache_v2');
-      if (!raw) return;
-      var rows = JSON.parse(raw);
-      if (!Array.isArray(rows) || !rows.length) return;
-      window.__tvFromCache = true;
-      try { applySettings(rows); } finally { window.__tvFromCache = false; }
-    } catch (eSC2) {}
-  }());
+  /* Disabled stale localStorage settings pre-apply so the site always loads the latest live version without flashing old settings */
 
   let lastSig = '';
   let inflight = false;
@@ -6529,7 +6515,7 @@ document.querySelectorAll('a.hero-cta[href="#products"]').forEach(function(a){
 
   
   function route() {
-    if (window.__teves_goingToProducts) return;
+    if (window.__teves_goingToProducts || window.__tvLayerClosing) return;
     var r = parseHash();
     if (r.type === 'product') {
       if (!goProduct(r.slug, false)) { showHome(); }
@@ -6740,17 +6726,19 @@ document.querySelectorAll('a.hero-cta[href="#products"]').forEach(function(a){
     tvLayerStack.splice(i, 1);
     if (tvWrapping) return;
     tvWrapping = true;
-    try { history.back(); } catch (e) { tvWrapping = false; }
-    setTimeout(function () { tvWrapping = false; }, 260);
+    window.__tvLayerClosing = true;
+    try { history.back(); } catch (e) { tvWrapping = false; window.__tvLayerClosing = false; }
+    setTimeout(function () { tvWrapping = false; window.__tvLayerClosing = false; }, 320);
   }
 
   function tvCloseLayer(name) {
     tvWrapping = true;
+    window.__tvLayerClosing = true;
     try {
       if (name === 'cart' && typeof tvOrigToggleCart === 'function') tvOrigToggleCart(false);
       else if (name === 'modal' && typeof tvOrigCloseProduct === 'function') tvOrigCloseProduct();
     } catch (e) {}
-    setTimeout(function () { tvWrapping = false; }, 260);
+    setTimeout(function () { tvWrapping = false; window.__tvLayerClosing = false; }, 320);
   }
 
   window.addEventListener('popstate', function () {
@@ -6941,14 +6929,17 @@ body.tv-sub .reveal,body.tv-sub footer *{opacity:1!important;transform:none!impo
   document.addEventListener('click', function(e){
     var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
     if(!a || a.classList.contains('hero-cta')) return;
-    var el = targetOf(a);
-    if(!el) return;
-    e.preventDefault();
     if(document.body.classList.contains('menu-open')){
       document.body.classList.remove('menu-open');
       var mb = document.getElementById('menuBtn');
       if(mb){ mb.setAttribute('aria-expanded','false'); mb.textContent = '\u2630'; }
     }
+    if(document.body.classList.contains('tv-sub')) return;
+    var el = targetOf(a);
+    if(!el) return;
+    e.preventDefault();
+    el.querySelectorAll('.reveal').forEach(function(r){ r.classList.add('visible'); });
+    if(el.classList && el.classList.contains('reveal')) el.classList.add('visible');
     var head = document.querySelector('.header');
     var gap = (head ? head.getBoundingClientRect().height : 68) + 12;
     var y = el.getBoundingClientRect().top + window.pageYOffset - gap;
@@ -7625,17 +7616,21 @@ body.tv-sub .reveal,body.tv-sub footer *{opacity:1!important;transform:none!impo
   function hubTitle(){
     var t='';
     try{
-      var raw=localStorage.getItem('teves_settings_cache_v2');
-      if(raw){ var rows=JSON.parse(raw); (rows||[]).forEach(function(r){ if(r&&r.key==='policies_hub_title'&&r.value!=null) t=String(r.value).trim(); }); }
+      var rows=Array.isArray(window.__tvLatestSettings)?window.__tvLatestSettings:null;
+      if(!rows){ var raw=localStorage.getItem('teves_settings_cache_v2'); if(raw) rows=JSON.parse(raw); }
+      if(rows){ (rows||[]).forEach(function(r){ if(r&&r.key==='policies_hub_title'&&r.value!=null) t=String(r.value).trim(); }); }
     }catch(e){}
     tEl.textContent=t||'السياسات';
+    window.__tvSyncedPolTitle = t || 'السياسات';
+    if (window.tvSyncPageTitlesToNav) window.tvSyncPageTitlesToNav();
   }
   hubTitle();
   function hubOff(){
     var off=false;
     try{
-      var raw=localStorage.getItem('teves_settings_cache_v2');
-      if(raw){ var rows=JSON.parse(raw); (rows||[]).forEach(function(r){ if(r&&r.key==='policies_hub_enabled') off=/^(false|0|off|no)$/i.test(String(r.value==null?'':r.value).trim()); }); }
+      var rows=Array.isArray(window.__tvLatestSettings)?window.__tvLatestSettings:null;
+      if(!rows){ var raw=localStorage.getItem('teves_settings_cache_v2'); if(raw) rows=JSON.parse(raw); }
+      if(rows){ (rows||[]).forEach(function(r){ if(r&&r.key==='policies_hub_enabled') off=/^(false|0|off|no)$/i.test(String(r.value==null?'':r.value).trim()); }); }
     }catch(e){}
     return off;
   }
@@ -7683,11 +7678,15 @@ body.tv-sub .reveal,body.tv-sub footer *{opacity:1!important;transform:none!impo
 
 <style id="tv-pp-fit-css">
 #productPage .tv-pp-info{position:relative;display:flex;flex-direction:column}
-#productPage .tv-pp-details.tv-pp-clamped{position:relative;overflow:hidden}
-#productPage .tv-pp-details.tv-pp-clamped:after{content:"";position:absolute;left:0;right:0;bottom:0;height:56px;pointer-events:none;background:linear-gradient(180deg,rgba(255,253,249,0) 0%,rgba(255,253,249,.92) 62%,#fffdf9 100%)}
+#productPage .tv-pp-block{position:relative;border-radius:14px!important;box-sizing:border-box;overflow:hidden}
+#productPage .tv-pp-block.tv-pp-clamped{border-radius:14px!important;overflow:hidden}
+#productPage .tv-pp-block.tv-pp-clamped:after{content:"";position:absolute;left:1px;right:1px;bottom:1px;height:64px;pointer-events:none;border-radius:0 0 13px 13px!important;background:linear-gradient(180deg,rgba(250,246,242,0) 0%,rgba(250,246,242,.94) 60%,#faf6f2 100%)}
 #productPage .tv-pp-more-btn{margin:10px 0 0;align-self:flex-start;display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;border:1px solid rgba(184,154,104,.65);background:#fffdf9;color:#5e002d;font:700 13.5px Cairo,system-ui,sans-serif;cursor:pointer}
 #productPage .tv-pp-more-btn:hover{background:#f7efe2}
 #productPage .tv-pp-more-btn[hidden]{display:none!important}
+#productPage .tv-pp-block p{overflow:hidden}
+#productPage .tv-pp-details.tv-pp-clamped{position:relative;overflow:hidden;border-radius:14px!important}
+#productPage .tv-pp-details.tv-pp-clamped:after{content:"";position:absolute;left:0;right:0;bottom:0;height:56px;pointer-events:none;border-radius:0 0 14px 14px!important;background:linear-gradient(180deg,rgba(255,253,249,0) 0%,rgba(255,253,249,.92) 62%,#fffdf9 100%)}
 </style>
 <script id="tv-pp-fit-js">
 (function(){
@@ -7699,11 +7698,14 @@ body.tv-sub .reveal,body.tv-sub footer *{opacity:1!important;transform:none!impo
     b=document.createElement('button');
     b.type='button'; b.className='tv-pp-more-btn'; b.hidden=true;
     b.textContent='عرض المزيد';
+    b.setAttribute('aria-expanded','false');
     b.addEventListener('click', function(){
-      info.setAttribute('data-pp-open','1');
-      var det=info.querySelector('.tv-pp-details');
-      if(det){ det.classList.remove('tv-pp-clamped'); det.style.maxHeight=''; }
-      b.hidden=true;
+      if(info.getAttribute('data-pp-open')==='1'){
+        info.removeAttribute('data-pp-open');
+      } else {
+        info.setAttribute('data-pp-open','1');
+      }
+      fit();
     });
     var det=info.querySelector('.tv-pp-details');
     if(det && det.parentNode) det.parentNode.insertBefore(b, det.nextSibling);
@@ -7717,26 +7719,42 @@ body.tv-sub .reveal,body.tv-sub footer *{opacity:1!important;transform:none!impo
     var det=info&&info.querySelector('.tv-pp-details');
     if(!gal||!info||!det) return;
     var btn=btnEl(info);
-    det.classList.remove('tv-pp-clamped'); det.style.maxHeight=''; btn.hidden=true;
-    if(info.getAttribute('data-pp-open')==='1') return;
-    if(!det.textContent || !det.textContent.trim()) return;
+    var block=det.querySelector('.tv-pp-block')||det;
+    var par=block.querySelector('p');
+    det.classList.remove('tv-pp-clamped'); det.style.maxHeight='';
+    block.classList.remove('tv-pp-clamped'); block.style.height='';
+    if(par) par.style.maxHeight='';
+    if(!block.textContent || !block.textContent.trim()){ btn.hidden=true; return; }
     var gr=gal.getBoundingClientRect(), ir=info.getBoundingClientRect();
-    if(ir.width<10 || gr.width<10) return;
-    var frameBottom=(gr.top-ir.top)+gr.height;
-    var used=det.getBoundingClientRect().top-ir.top;
-    btn.hidden=false;
-    var btnH=btn.offsetHeight + 10;
-    var room=Math.floor(frameBottom-used-btnH);
-    if(room>90 && det.scrollHeight>room+2){
-      det.style.maxHeight=room+'px';
-      det.classList.add('tv-pp-clamped');
-      for(var k=0;k<3;k++){
-        var over=info.getBoundingClientRect().bottom-gal.getBoundingClientRect().bottom;
-        if(Math.abs(over)<1) break;
-        var next=room-over;
-        if(next<90) break;
-        room=Math.round(next);
-        det.style.maxHeight=room+'px';
+    if(ir.width<10 || gr.width<10){ btn.hidden=true; return; }
+    var room=Math.round(gr.bottom-block.getBoundingClientRect().top);
+    if(room<120){ btn.hidden=true; return; }
+    var nat=block.scrollHeight;
+    var isOpen=info.getAttribute('data-pp-open')==='1';
+    if(isOpen){
+      if(nat>room+2){
+        btn.textContent='عرض أقل';
+        btn.setAttribute('aria-expanded','true');
+        btn.hidden=false;
+      } else {
+        btn.hidden=true;
+      }
+      return;
+    }
+    block.style.height=room+'px';
+    if(nat>room+2){
+      block.classList.add('tv-pp-clamped');
+      btn.textContent='عرض المزيد';
+      btn.setAttribute('aria-expanded','false');
+      btn.hidden=false;
+      if(par){
+        var csB=window.getComputedStyle(block);
+        var padT=parseFloat(csB.paddingTop)||0, padB=parseFloat(csB.paddingBottom)||0;
+        var h3=block.querySelector('h3');
+        var h3h=0;
+        if(h3){ var h3cs=window.getComputedStyle(h3); h3h=h3.getBoundingClientRect().height+(parseFloat(h3cs.marginBottom)||0); }
+        var avail=Math.max(60, Math.floor(room-padT-padB-h3h-18));
+        par.style.maxHeight=avail+'px';
       }
     } else {
       btn.hidden=true;
@@ -7775,5 +7793,51 @@ body.tv-sub .reveal,body.tv-sub footer *{opacity:1!important;transform:none!impo
 .tv-pp-related .section-head{flex-wrap:wrap!important;position:relative}
 .tv-pp-related .section-head .gold-rule{flex:0 0 100%!important;order:-1;width:100%!important;height:2px!important;margin:0 0 8px!important;background:linear-gradient(var(--gold),var(--gold)) center/64px 2px no-repeat!important;border-radius:0!important}
 </style>
+<style id="tv-v118-noscrollbar">
+/* v118: شريط الاسكرول مخفي — السكرول نفسه شغال عادي بالماوس والكيبورد واللمس */
+html{scrollbar-width:none!important;-ms-overflow-style:none!important}
+html::-webkit-scrollbar,body::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}
+</style>
+<script id="tv-sync-pagetitles-nav">
+(function(){
+  function getLabels(){
+    var pt = window.__tvSyncedPT || {};
+    var pol = window.__tvSyncedPolTitle || '';
+    var rows = Array.isArray(window.__tvLatestSettings) ? window.__tvLatestSettings : null;
+    if (rows) {
+      rows.forEach(function(r){
+        if (!r || !r.key) return;
+        if (r.key === 'policies_hub_title' && r.value != null && !pol) pol = String(r.value).trim();
+        if (r.key === 'page_titles_settings' && r.value && !window.__tvSyncedPT) {
+          try { pt = typeof r.value === 'string' ? JSON.parse(r.value) : r.value; } catch(e){}
+        }
+      });
+    }
+    var out = {};
+    if (pt.secProductsTitle && String(pt.secProductsTitle).trim()) out['#products'] = String(pt.secProductsTitle).trim();
+    if (pt.secNewTitle && String(pt.secNewTitle).trim()) out['#newArrivals'] = String(pt.secNewTitle).trim();
+    if (pt.secBestTitle && String(pt.secBestTitle).trim()) out['#bestSellers'] = String(pt.secBestTitle).trim();
+    if (pt.secReviewsTitle && String(pt.secReviewsTitle).trim()) out['#reviews'] = String(pt.secReviewsTitle).trim();
+    if (pt.secSocialTitle && String(pt.secSocialTitle).trim()) out['#contact'] = String(pt.secSocialTitle).trim();
+    if (pol) out['#sitePolicies'] = pol;
+    return out;
+  }
+  window.tvSyncPageTitlesToNav = function(){
+    var map = getLabels();
+    document.querySelectorAll('footer .footer-links a').forEach(function(a){
+      var h = a.getAttribute('href') || '';
+      if (map[h]) a.textContent = map[h];
+    });
+    if (!window.__tvHasCustomHeaderNav) {
+      document.querySelectorAll('#navLinks a.nav-link').forEach(function(a){
+        var h = a.getAttribute('href') || '';
+        if (map[h]) a.textContent = map[h];
+      });
+    }
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', window.tvSyncPageTitlesToNav);
+  else window.tvSyncPageTitlesToNav();
+})();
+</script>
 </body>
 </html>
