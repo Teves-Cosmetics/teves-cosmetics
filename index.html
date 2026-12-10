@@ -3546,6 +3546,24 @@ try {
         secReviewsSub: 'تجارب فعلية من عميلاتنا بعد استخدام منتجاتنا.',
         secSocialTitle: 'تابعي عالم Teves'
       };
+      function alignTitle(el, a) {
+        if (!el || !a) return;
+        var v = (a === 'center' || a === 'left') ? a : 'right';
+        el.style.textAlign = v;
+        if (el.parentElement) el.parentElement.style.textAlign = v;
+        var box = el.closest ? el.closest('.section-head, .tv-new-head, .social-intro') : null;
+        if (!box) return;
+        var cs = window.getComputedStyle(box);
+        var disp = cs.display || '';
+        var rtl = (cs.direction || 'rtl') === 'rtl';
+        if (disp.indexOf('flex') >= 0) {
+          var start = ((v === 'right') === rtl);
+          if (/column/.test(cs.flexDirection || '')) box.style.alignItems = v === 'center' ? 'center' : (start ? 'flex-start' : 'flex-end');
+          else box.style.justifyContent = (v === 'center') ? 'center' : (start ? (box.children.length > 1 ? 'space-between' : 'flex-start') : 'flex-end');
+        } else {
+          box.style.textAlign = v;
+        }
+      }
       function applyPT(raw) {
         var c = Object.assign({}, PT_DEF);
         if (typeof raw === 'string' && raw.trim()) {
@@ -3556,20 +3574,25 @@ try {
         if (elNewE && c.secNewEyebrow != null) elNewE.textContent = String(c.secNewEyebrow).trim();
         var elNewT = document.getElementById('tvNewTitle');
         if (elNewT && c.secNewTitle != null) elNewT.textContent = String(c.secNewTitle).trim() || PT_DEF.secNewTitle;
+        alignTitle(elNewT, c.secNewTitleAlign);
         var elBestT = document.querySelector('#bestSellers .section-head h2');
         if (elBestT && c.secBestTitle != null) elBestT.textContent = String(c.secBestTitle).trim() || PT_DEF.secBestTitle;
+        alignTitle(elBestT, c.secBestTitleAlign);
         var elProdE = document.querySelector('#products .section-head .eyebrow');
         if (elProdE && c.secProductsEyebrow != null) elProdE.textContent = String(c.secProductsEyebrow).trim();
         var elProdT = document.querySelector('#products .section-head h2');
         if (elProdT && c.secProductsTitle != null) elProdT.textContent = String(c.secProductsTitle).trim() || PT_DEF.secProductsTitle;
+        alignTitle(elProdT, c.secProductsTitleAlign);
         var elRevE = document.querySelector('#reviews .section-head .eyebrow');
         if (elRevE && c.secReviewsEyebrow != null) elRevE.textContent = String(c.secReviewsEyebrow).trim();
         var elRevT = document.querySelector('#reviews .section-head h2');
         if (elRevT && c.secReviewsTitle != null) elRevT.textContent = String(c.secReviewsTitle).trim() || PT_DEF.secReviewsTitle;
+        alignTitle(elRevT, c.secReviewsTitleAlign);
         var elRevS = document.querySelector('#reviews .section-head p');
         if (elRevS && c.secReviewsSub != null) elRevS.textContent = String(c.secReviewsSub).trim();
         var elSocT = document.querySelector('#contact .social-intro h2');
         if (elSocT && c.secSocialTitle != null) elSocT.textContent = String(c.secSocialTitle).trim() || PT_DEF.secSocialTitle;
+        alignTitle(elSocT, c.secSocialTitleAlign);
         var elSocE = document.querySelector('#contact .social-intro .eyebrow');
         if (elSocE) {
           var ev = c.secSocialEyebrow == null ? '' : String(c.secSocialEyebrow).trim();
@@ -5446,9 +5469,17 @@ document.querySelectorAll('a.hero-cta[href="#products"]').forEach(function(a){
         const sg = bc ? bc.signal : undefined;
         const rr = await Promise.all([
           fetch(BASE + '/rest/v1/rpc/get_welcome_button', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: '{}', signal: sg }).catch(() => null),
-          fetch(BASE + '/rest/v1/site_settings?select=key,value&key=eq.welcome_button_enabled', { headers: { apikey: KEY }, signal: sg }).catch(() => null)
+          fetch(BASE + '/rest/v1/site_settings?select=key,value&key=eq.welcome_button_enabled', { headers: { apikey: KEY }, signal: sg }).catch(() => null),
+          fetch(BASE + '/rest/v1/site_settings?select=key,value&key=eq.welcome_style', { headers: { apikey: KEY }, signal: sg }).catch(() => null)
         ]);
-        const rb = rr[0], rs = rr[1];
+        const rb = rr[0], rs = rr[1], rw = rr[2];
+        if (rw && rw.ok) {
+          try {
+            const rows2 = await rw.json();
+            const r1 = Array.isArray(rows2) ? rows2.filter(function (x) { return x && x.key === 'welcome_style'; })[0] : null;
+            if (r1) { const o = typeof r1.value === 'string' ? JSON.parse(r1.value) : r1.value; if (o && typeof o === 'object') d.wstyle = o; }
+          } catch (e) {}
+        }
         if (rb && rb.ok) { const lb = await rb.json(); if (lb != null && String(lb).trim() !== '') d.button_label = String(lb).trim(); }
         if (rs && rs.ok) {
           const rows = await rs.json();
@@ -5465,6 +5496,16 @@ document.querySelectorAll('a.hero-cta[href="#products"]').forEach(function(a){
       show(d, v);
     }
     function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+    function shade(hex, amt) {
+      const h = String(hex || '').replace('#', '');
+      if (!/^[0-9a-fA-F]{6}$/.test(h)) return hex;
+      const c = [0, 2, 4].map(function (i) { return parseInt(h.substr(i, 2), 16); });
+      const o = c.map(function (v) {
+        const t = amt < 0 ? 0 : 255;
+        return Math.round(v + (t - v) * Math.abs(amt)).toString(16).padStart(2, '0');
+      });
+      return '#' + o.join('');
+    }
     function show(d, v) {
       const ov = el('div', 'tvw-overlay');
       const card = el('div', 'tvw-card');
@@ -5472,9 +5513,8 @@ document.querySelectorAll('a.hero-cta[href="#products"]').forEach(function(a){
       const close = el('button', 'tvw-close', '×'); close.type = 'button'; close.setAttribute('aria-label', 'إغلاق');
       card.appendChild(close);
       if (d.title) { const h = el('h2', 'tvw-title', d.title); card.appendChild(h); card.setAttribute('aria-label', d.title); }
-      if (d.body && String(d.body).trim()) { card.appendChild(el('p', 'tvw-body', d.body)); }
-      else { card.classList.add('no-body'); }
       let code = null, wrap = null, revealed = true;
+      const ST = (d.wstyle && typeof d.wstyle === 'object') ? d.wstyle : {};
       if (d.code) {
         revealed = false;
         wrap = el('div', 'tvw-scratch tvw-wait');
@@ -5483,9 +5523,21 @@ document.querySelectorAll('a.hero-cta[href="#products"]').forEach(function(a){
         wrap.appendChild(code);
         card.appendChild(wrap);
       }
+      if (d.body && String(d.body).trim()) { card.appendChild(el('p', 'tvw-body', d.body)); }
+      else { card.classList.add('no-body'); }
       const _bl = d.button_label == null ? '' : String(d.button_label).trim();
       const cta = d.showButton === false ? null : el('button', 'tvw-cta', _bl || (d.code ? 'احصل على الكوبون' : 'موافق'));
       if (cta) { cta.type = 'button'; card.appendChild(cta); if (d.code) cta.classList.add('tvw-locked'); }
+      try {
+        const okc = function (v) { return /^#[0-9a-fA-F]{6}$/.test(String(v || '').trim()); };
+        const h2 = card.querySelector('.tvw-title'); if (h2 && okc(ST.titleColor)) h2.style.color = ST.titleColor;
+        const p2 = card.querySelector('.tvw-body'); if (p2 && okc(ST.bodyColor)) p2.style.color = ST.bodyColor;
+        const b2 = card.querySelector('.tvw-code b'); if (b2 && okc(ST.scratchFg)) b2.style.color = ST.scratchFg;
+        const s2 = card.querySelector('.tvw-code span'); if (s2 && okc(ST.afterColor)) s2.style.color = ST.afterColor;
+        if (code && okc(ST.scratchBg)) code.style.borderColor = ST.scratchBg;
+        if (cta && okc(ST.btnBg)) cta.style.background = ST.btnBg;
+        if (cta && okc(ST.btnFg)) cta.style.color = ST.btnFg;
+      } catch (e) {}
       if (d.code && cta) {
         cta.addEventListener('click', function () {
           const txt = String(d.code);
@@ -5541,7 +5593,8 @@ document.querySelectorAll('a.hero-cta[href="#products"]').forEach(function(a){
           if (!ctx) { cv = null; fallback(); return; }
           ctx.scale(dpr, dpr);
           const g = ctx.createLinearGradient(0, 0, W, H);
-          g.addColorStop(0, '#ead9ae'); g.addColorStop(0.35, '#b89a68'); g.addColorStop(0.65, '#dcc590'); g.addColorStop(1, '#a98a58');
+          const _mb = /^#[0-9a-fA-F]{6}$/.test(String(ST.scratchBg || '').trim()) ? ST.scratchBg : '#b89a68';
+          g.addColorStop(0, shade(_mb, 0.30)); g.addColorStop(0.35, _mb); g.addColorStop(0.65, shade(_mb, 0.14)); g.addColorStop(1, shade(_mb, -0.14));
           ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
           const specks = Math.min(900, Math.round((W * H) / 26));
           for (let i = 0; i < specks; i++) {
@@ -5559,7 +5612,8 @@ document.querySelectorAll('a.hero-cta[href="#products"]').forEach(function(a){
           const eg = ctx.createLinearGradient(0, 0, 0, H);
           eg.addColorStop(0, 'rgba(255,255,255,.28)'); eg.addColorStop(0.5, 'rgba(255,255,255,0)'); eg.addColorStop(1, 'rgba(94,0,45,.15)');
           ctx.fillStyle = eg; ctx.fillRect(0, 0, W, H);
-          hint = el('div', 'tvw-hint', 'خربش واحصل على كوبون خصم');
+          hint = el('div', 'tvw-hint', (ST.scratchText && String(ST.scratchText).trim()) ? String(ST.scratchText).trim() : 'خربش واحصل على كوبون خصم');
+          if (/^#[0-9a-fA-F]{6}$/.test(String(ST.scratchFg || '').trim())) hint.style.color = ST.scratchFg;
           w.appendChild(cv); w.appendChild(hint);
           ctx.globalCompositeOperation = 'destination-out';
           ctx.strokeStyle = '#000'; 
