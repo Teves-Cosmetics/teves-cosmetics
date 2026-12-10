@@ -4958,12 +4958,12 @@ window.TEVES_DEMO = (function () {
   const ST_WORD = (k) => STATUS[k] || (k === 'processing' ? 'قيد التنفيذ' : k);
   const RANGES = [['day', '24 ساعة', 864e5], ['week', 'أسبوع', 7 * 864e5], ['month', 'شهر', 30 * 864e5], ['q', '3 شهور', 90 * 864e5], ['all', 'الكل', 0]];
   const esc = (v) => (A() ? A().esc(v) : String(v));
-  let orders = [], loaded = false, loading = false, failed = false;
+  let orders = [], loaded = false, loading = false, failed = false, lastErr = '', autoTried = false;
   const PAGE = 50;
   let totalRows = 0, stats = null, newCountAll = 0, searchTimer = null, moreBusy = false;
   let statusF = 'all', rangeF = 'all', q = '', sortF = 'new', confirmF = 'all';
   const CONFIRMS = [['all', 'كل الطلبات'], ['wa', 'تأكيد واتساب'], ['site', 'إيصال عبر الموقع']];
-  const CONFIRM_SITE = 'or=(confirm_method.eq.site,receipt_path.not.is.null,receipt_purged_at.not.is.null)';
+
   const SORTS = [['new', 'الأحدث أولاً'], ['old', 'الأقدم أولاً'], ['high', 'الأعلى سعراً'], ['low', 'الأقل سعراً']];
   const dirty = new Map(); 
   let knownIds = null, started = false, view = 'orders', timer = null;
@@ -5068,7 +5068,7 @@ window.TEVES_DEMO = (function () {
     });
     updateCount();
     document.dispatchEvent(new CustomEvent('teves:view', { detail: v }));
-    if (v === 'orders') { render(); if (!loaded) load(); }
+    if (v === 'orders') { render(); if (!loaded || failed) { autoTried = false; load(); } }
     resetHScroll();
   }
   tabs.addEventListener('click', (e) => { const t = e.target.closest('.view-tab'); if (t) setView(t.dataset.v); });
@@ -5087,8 +5087,6 @@ window.TEVES_DEMO = (function () {
     if (since) u += '&created_at=gte.' + encodeURIComponent(since);
     if (statusF === 'all') u += '&status=neq.cancelled';
     else u += '&status=eq.' + statusF;
-    if (confirmF === 'site') u += '&' + CONFIRM_SITE;
-    else if (confirmF === 'wa') u += '&not.' + CONFIRM_SITE;
     const code = q.trim().toUpperCase();
     if (code) u += '&code=ilike.*' + encodeURIComponent(code) + '*';
     return u;
@@ -5104,8 +5102,6 @@ window.TEVES_DEMO = (function () {
     let u = '/rest/v1/orders?select=id&limit=1';
     u += status === 'all' ? '&status=neq.cancelled' : '&status=eq.' + encodeURIComponent(status);
     if (since) u += '&created_at=gte.' + encodeURIComponent(since);
-    if (confirmF === 'site') u += '&' + CONFIRM_SITE;
-    else if (confirmF === 'wa') u += '&not.' + CONFIRM_SITE;
     const res = await A().request(u, { headers: { Prefer: 'count=exact' } });
     let n = 0;
     try { const cr = res.headers.get('content-range') || ''; const m = /\/(\d+)$/.exec(cr); if (m) n = Number(m[1]); } catch (e) {}
@@ -5132,7 +5128,12 @@ window.TEVES_DEMO = (function () {
       loaded = true;
       try { stats = await fetchStats(); } catch (e) { stats = null; }
       try { newCountAll = await fetchNewCount(); } catch (e) {  }
-    } catch (e) { failed = true; }
+      lastErr = '';
+    } catch (e) {
+      failed = true;
+      lastErr = (e && e.message) ? String(e.message) : 'خطأ غير معروف';
+      if (!autoTried) { autoTried = true; setTimeout(() => { if (failed && !loading) { autoTried = false; load(); } }, 1500); }
+    }
     loading = false; updateCount(); render();
   }
   async function loadMore() {
@@ -5186,8 +5187,11 @@ window.TEVES_DEMO = (function () {
     if (view !== 'orders') return;
     const st = stats || {};
     const cnt = (s) => (typeof st[s] === 'number' ? st[s] : 0);
-    const cards = [['new', 'جديد', cnt('new')], ['shipped', 'تم شحنه', cnt('shipped')], ['completed', 'مكتمل', cnt('completed')], ['cancelled', 'ملغي', cnt('cancelled')], ['all', 'الإجمالي', cnt('all')]];
-    const rows = orders;
+    const byConfirm = (list) => (confirmF === 'all' ? list : list.filter((o) => confirmModeOf(o).cls === confirmF));
+    const scoped = byConfirm(orders);
+    const scnt = (s) => (confirmF === 'all' ? cnt(s) : scoped.filter((o) => (s === 'all' ? o.status !== 'cancelled' : o.status === s)).length);
+    const cards = [['new', 'جديد', scnt('new')], ['shipped', 'تم شحنه', scnt('shipped')], ['completed', 'مكتمل', scnt('completed')], ['cancelled', 'ملغي', scnt('cancelled')], ['all', 'الإجمالي', scnt('all')]];
+    const rows = scoped;
     const code = q.trim().toUpperCase();
     const found = code ? orders.find((o) => o.code === code) : null;
     if (found) expandedId = found.id;
@@ -5199,8 +5203,9 @@ window.TEVES_DEMO = (function () {
       '<div class="ord-sort"><button type="button" class="ord-sort-btn" id="ordSortBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="ordSortMenu"><svg class="ord-sort-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16"/><path d="M3 8l4-4 4 4"/><path d="M17 20V4"/><path d="M13 16l4 4 4-4"/></svg><span>ترتيب حسب</span><span class="ord-sort-cur">' + sortLabel + '</span><svg class="ord-sort-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button><div class="ord-sort-menu" id="ordSortMenu" role="listbox" aria-label="ترتيب الطلبات" hidden>' + SORTS.map((r) => '<button type="button" class="ord-sort-opt' + (sortF === r[0] ? ' on' : '') + '" role="option" aria-selected="' + (sortF === r[0] ? 'true' : 'false') + '" data-sort="' + r[0] + '">' + r[1] + '<span class="chk" aria-hidden="true">✓</span></button>').join('') + '</div></div>' +
       '<div class="pills pills-confirm">' + CONFIRMS.map((r) => '<button type="button" class="pill' + (confirmF === r[0] ? ' on' : '') + '" data-confirm="' + r[0] + '">' + r[1] + '</button>').join('') + '</div></div>' +
       '<div class="ord-stats">' + cards.map((s) => '<button type="button" class="ord-stat' + (statusF === s[0] ? ' on' : '') + '" data-st="' + s[0] + '"><div class="ico">' + SVG.receipt + '</div><div><b>' + s[2] + '</b><span>' + s[1] + '</span></div></button>').join('') + '</div>' +
-      (failed ? '<div class="ord-error" role="alert"><span>تعذر تحميل الطلبات</span><button type="button" class="ord-btn" id="ordRetry">إعادة المحاولة</button></div>' : '') +
+      (failed ? '<div class="ord-error" role="alert"><span>تعذر تحميل الطلبات' + (lastErr ? '<i class="ord-err-why">' + esc(lastErr) + '</i>' : '') + (rows.length ? '<i class="ord-err-why">الطلبات اللي تحت آخر نسخة ناجحة</i>' : '') + '</span><button type="button" class="ord-btn" id="ordRetry">إعادة المحاولة</button></div>' : '') +
       (loading && !loaded ? skeleton() : (!failed && !rows.length ? '<div class="ord-empty">لا توجد طلبات في هذه الفترة</div>' : (rows.length ? table(rows) : ''))) +
+      (confirmF !== 'all' ? '<div class="ord-note">الطلبات مصنفة على اللي اتحمّل من القايمة' + (more ? '' : '') + '</div>' : '') +
       (more ? '<div class="ord-more"><button type="button" class="ord-btn" id="ordMore">تحميل المزيد (' + (totalRows - orders.length) + ')</button></div>' : '') +
       '';
     const inp = document.getElementById('ordSearch');
@@ -11004,7 +11009,6 @@ window.TEVES_DEMO = (function () {
     return '<section class="soc-row" data-soc-i="' + i + '">' +
       '<div class="soc-top"><b>' + title + '</b>' +
         '<label class="soc-check"><input type="checkbox" role="switch" data-soc-field="on"> ظاهر في الموقع</label>' +
-        (SOCIAL_BTNS.indexOf(b.id)<0 ? '<button class="pt-btn soc-remove" type="button" data-soc-remove data-tvnoask="1" aria-label="احذف الزرار ' + (i+1) + '">حذف</button>' : '') +
       '</div>' +
       '<div class="soc-fields">' +
         field('label','الكلام جوه الزرار','type="text" maxlength="100"','soc-full') +
@@ -11020,7 +11024,9 @@ window.TEVES_DEMO = (function () {
             '</select><span class="soc-mark" data-soc-mark></span></div></div>' +
           '</div>' +
         '</div>' +
-      '</div></section>';
+      '</div>' +
+      '<div class="soc-foot"><button type="button" class="pt-btn danger soc-del" data-soc-del="1" data-tvnoask="1">حذف اللينك</button></div>' +
+      '</section>';
   }
   function paintLogo(row, b) {
     row.querySelector('[data-soc-picker]').hidden = !b.logo;
@@ -11094,11 +11100,24 @@ window.TEVES_DEMO = (function () {
       document.dispatchEvent(new Event('teves:social-preview'));
     }, true);
     host.addEventListener('click', function(e) {
-      var btn = e.target.closest('[data-soc-remove]');
+      var btn = e.target.closest('[data-soc-del]');
       if (!btn) return;
-      socialList.splice(+btn.closest('[data-soc-i]').dataset.socI, 1);
-      drawLinks();
-      document.getElementById('socAddLink').focus();
+      var row = btn.closest('[data-soc-i]');
+      if (!row) return;
+      var i = +row.dataset.socI;
+      var b = socialList[i] || {};
+      var name = String(b.label || '').trim() || socTitle(i);
+      var ask = (A() && A().customConfirm)
+        ? A().customConfirm('حذف اللينك؟', 'الزرار «' + name + '» هيتشال من القايمة هنا، ولن يتم تأكيد الحذف على الموقع إلا بعد الضغط على زرار التأكيد اللي تحت «حفظ اللينكات».', 'احذف اللينك')
+        : Promise.resolve(true);
+      ask.then(function(ok) {
+        if (!ok) return;
+        socialList.splice(i, 1);
+        drawLinks();
+        if (A() && A().showToast) A().showToast('تم حذف اللينك');
+        var add = document.getElementById('socAddLink');
+        if (add) add.focus();
+      });
     });
     document.getElementById('socAddLink').addEventListener('click', function() {
       socialList.push({ id:'link_' + Date.now() + '_' + Math.random().toString(36).slice(2,8), label:'', url:'', bg:'#9c776e', ink:'#ffffff', size:'14.5', icon:'whatsapp', on:true, logo:false });
@@ -11626,6 +11645,8 @@ window.TEVES_DEMO = (function () {
 })();
 
 </script>
+<style id="tv-ordnote">.ord-note{font-size:11px;color:#8a6a58;text-align:center;margin:6px 0 2px}</style>
+<style id="tv-orderr-why">.ord-error span{display:flex;flex-direction:column;gap:2px}.ord-err-why{font-style:normal;font-size:11px;font-weight:600;opacity:.75;line-height:1.5}</style>
 <style id="tv-ordstats-5">@media(min-width:900px){#ordersView .ord-stats{grid-template-columns:repeat(5,minmax(0,1fr))!important}}@media(max-width:899px){#ordersView .ord-stats{grid-template-columns:repeat(3,minmax(0,1fr))!important}}</style>
 <style id="tv-ordtop-rows">
 /* v4: the orders screen gets one control group per row, and the sort becomes a single button with a list. */
@@ -12766,7 +12787,9 @@ window.tvRealPreview = function (host, opts) {
 #couponsView .cp-form button,#shippingView .cp-form .ord-btn,#policiesView .pol-actions .ord-btn{min-height:44px}
 }
 </style>
-<style id="tv-social-editor-css">#linksView .soc-editor{display:grid;gap:12px}
+<style id="tv-social-editor-css">#linksView .soc-foot{display:flex;justify-content:flex-start;margin-top:2px}
+#linksView .soc-del{min-height:40px}
+#linksView .soc-editor{display:grid;gap:12px}
 #linksView #socLinks{display:grid;gap:12px}
 #linksView .soc-row{display:grid;gap:12px;border:1px solid rgba(184,154,104,.42);border-radius:14px;padding:14px;background:#fff;min-width:0}
 #linksView .soc-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
