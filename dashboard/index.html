@@ -2064,25 +2064,48 @@ button.view-tab{border-radius:0}
 </style>
 <script id="tv-fresh-check">
 (function () {
-  var BUILD_TAG = 'tv-admin-2026-12-09-v9';
+  var BUILD_TAG = 'tv-admin-2026-12-11-v42';
   window.TEVES_ADMIN_BUILD = BUILD_TAG;
   try {
+    if (location.protocol === 'file:' || location.protocol === 'about:' || location.protocol === 'blob:') return;
+    try {
+      var cu = new URL(location.href);
+      if (cu.searchParams.has('_v')) {
+        cu.searchParams.delete('_v');
+        history.replaceState(history.state, '', cu.pathname + (cu.searchParams.toString() ? '?' + cu.searchParams.toString() : '') + cu.hash);
+      }
+    } catch (eU) {}
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(function (regs) {
         regs.forEach(function (r) { try { r.update(); } catch (e) {} });
       }).catch(function () {});
     }
-    var guardKey = 'tv_reloaded_' + BUILD_TAG;
-    if (sessionStorage.getItem(guardKey)) return;
-    var baseHref = location.href.split('#')[0]; var bustUrl = baseHref + (baseHref.indexOf('?') >= 0 ? '&' : '?') + '_tvnc=' + Date.now(); fetch(bustUrl, { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (txt) {
-      if (!txt) return;
-      var m = /var BUILD_TAG = '([^']+)'/.exec(txt);
-      if (m && m[1] && m[1] !== BUILD_TAG) {
-        sessionStorage.setItem(guardKey, '1');
-        var p = ('caches' in window) ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }) : Promise.resolve();
-        p.finally(function () { location.reload(); });
-      }
-    }).catch(function () {});
+    function checkFresh() {
+      var nowMs = Date.now();
+      var lastTry = 0;
+      try { lastTry = parseInt(sessionStorage.getItem('tv_admin_reload_ts') || '0', 10) || 0; } catch (eT) {}
+      if (nowMs - lastTry < 8000) return;
+      var u = new URL(location.href);
+      u.searchParams.delete('_v');
+      u.searchParams.set('_tvnc', String(nowMs));
+      fetch(u.pathname + u.search, { cache: 'no-store', credentials: 'same-origin' })
+        .then(function (r) { return r && r.ok ? r.text() : ''; })
+        .then(function (txt) {
+          if (!txt) return;
+          var m = /var BUILD_TAG = '([^']+)'/.exec(txt);
+          if (m && m[1] && m[1] !== BUILD_TAG) {
+            try { sessionStorage.setItem('tv_admin_reload_ts', String(nowMs)); } catch (eS) {}
+            var p = ('caches' in window) ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }) : Promise.resolve();
+            p.finally(function () {
+              var next = new URL(location.href);
+              next.searchParams.set('_v', m[1] + '_' + nowMs);
+              location.replace(next.pathname + next.search + next.hash);
+            });
+          }
+        }).catch(function () {});
+    }
+    checkFresh();
+    window.addEventListener('pageshow', function (ev) { if (ev && ev.persisted) checkFresh(); });
   } catch (e) {}
 })();
 </script>
@@ -4603,6 +4626,7 @@ window.TEVES_DEMO = (function () {
     logoutBtn.hidden = false;
     renderSkeleton();
     window.dispatchEvent(new Event('teves:dashboard'));
+    document.dispatchEvent(new Event('teves:dashboard'));
     try {
       await loadData();
       setStatus(true);
@@ -5536,12 +5560,16 @@ window.TEVES_DEMO = (function () {
   function start() {
     if (started) return; started = true;
     tabs.hidden = false;
-    /* اللوحة بتفتح دايمًا على الطلبات */
-    setView('orders');
-    setTimeout(function () {
-      if (view !== 'orders') setView('orders');
-      document.dispatchEvent(new CustomEvent('teves:view', { detail: 'orders' }));
-    }, 60);
+    var initV = 'orders';
+    try {
+      var h = (location.hash || '');
+      var hv = h.indexOf('#v=') === 0 ? h.slice(3) : '';
+      var sv = localStorage.getItem('teves_last_view') || '';
+      var cand = hv || sv;
+      if (cand && tabs.querySelector('.view-tab[data-v="' + cand + '"]')) initV = cand;
+    } catch (eV) {}
+    setView(initV);
+    try { document.documentElement.classList.remove('tv-restoring'); } catch (eR) {}
     load();
     document.addEventListener('teves:orders-changed', function () { try { poll(); } catch (e) {} });
   }
@@ -6138,6 +6166,7 @@ window.TEVES_DEMO = (function () {
   });
 
   document.addEventListener('teves:view', (e) => { if (e.detail === 'siterev') { if (!loaded) load(); else render(); } });
+  { var _sv = document.getElementById('siteRevView'); if (_sv && !_sv.hidden && !loaded) load(); }
 })();
 
 </script>
@@ -6398,6 +6427,7 @@ window.TEVES_DEMO = (function () {
   view.addEventListener('keydown', (e) => { if (e.key === 'Enter' && /^cp(Code|Pct|Num)$/.test(e.target.id)) { e.preventDefault(); add(); } });
   view.addEventListener('input', (e) => { if (note && /^cp/.test(e.target.id || '')) { note = ''; setMsg(); } });
   document.addEventListener('teves:view', (e) => { if (e.detail === 'coupons') { if (!loaded) load(); else render(); } });
+  { var _cv = document.getElementById('couponsView'); if (_cv && !_cv.hidden && !loaded) load(); }
   
 }());
 </script>
@@ -6734,6 +6764,7 @@ window.TEVES_DEMO = (function () {
     if (e.target && e.target.id === 'shBarOn') { const s = document.getElementById('shBarOnState'); if (s) s.textContent = e.target.checked ? 'ظاهر' : 'مخفي'; updatePreview(); }
   });
   document.addEventListener('teves:view', (e) => { if (e.detail === 'shipping') { if (!loaded) load(); else render(); } });
+  { var _shv = document.getElementById('shippingView'); if (_shv && !_shv.hidden && !loaded) load(); }
 }());
 </script>
   <script>
@@ -7152,6 +7183,7 @@ window.TEVES_DEMO = (function () {
     if (/^wl/.test(e.target.id || '')) updatePreview();
   });
   document.addEventListener('teves:view', (e) => { if (e.detail === 'welcome') { if (!loaded) load(); else { render(); refreshCoupons(); } } });
+  { var _wv = document.getElementById('welcomeView'); if (_wv && !_wv.hidden && !loaded) load(); }
 }
 }());
 </script>
@@ -7208,7 +7240,10 @@ window.TEVES_DEMO = (function () {
     '.cu-line>span:first-child{color:var(--muted)}.cu-line>span:last-child{color:var(--wine);font-weight:700;direction:ltr}' +
     '.cu-line.tot>span:last-child{font-size:15px}' +
     '.cu-more{display:grid;justify-items:center}' +
-    '.cu-open{justify-self:start}';
+    '.cu-open{justify-self:start}' +
+    '.cu-ord-real{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:var(--shadow-sm);display:grid;gap:12px}' +
+    '.cu-ord-foot{display:flex;justify-content:flex-start;padding-top:4px}' +
+    '@media(max-width:700px){.cu-ord-real{padding:10px}}';
   document.head.appendChild(style);
 
   const money = (n) => (Math.round((Number(n) || 0) * 100) / 100).toLocaleString('en-US');
@@ -7261,7 +7296,42 @@ window.TEVES_DEMO = (function () {
   function line(label, value, cls) {
     return '<div class="cu-line' + (cls ? ' ' + cls : '') + '"><span>' + label + '</span><span>' + value + '</span></div>';
   }
+  function cuReceiptDaysLeft(createdAt) {
+    const t = Date.parse(createdAt || '');
+    if (!t) return null;
+    const d = 90 - Math.floor((Date.now() - t) / 86400000);
+    return d > 0 ? d : 0;
+  }
+  async function enrichOrders(list) {
+    const codes = (list || []).map((o) => o && o.code).filter(Boolean);
+    if (!codes.length) return list;
+    try {
+      const res = await A().request('/rest/v1/orders?code=in.(' + codes.map(encodeURIComponent).join(',') + ')&select=*');
+      const full = await res.json();
+      if (Array.isArray(full) && full.length) {
+        const byCode = new Map(full.map((r) => [r.code, r]));
+        return list.map((o) => Object.assign({}, o, byCode.get(o.code) || {}));
+      }
+    } catch (e) {}
+    return list;
+  }
   function orderHTML(o) {
+    if (window.__tvOrderDetails) {
+      const details = window.__tvOrderDetails(o);
+      if (details) {
+        const left = cuReceiptDaysLeft(o.created_at);
+        const rcpt = o.receipt_path
+          ? '<img data-receipt="' + esc(o.receipt_path) + '" alt="إيصال إنستاباي">' + (left === null ? '' : '<span class="ord-rcpt-days">باقي ' + left + ' يوم</span>')
+          : '<span class="ord-rcpt-none">مفيش إيصال</span>';
+        return '<div class="cu-ord-real">' +
+          '<div class="ord-detail-wrap">' +
+            '<div class="ord-detail-main">' + details + '</div>' +
+            '<div class="ord-detail-rcpt">' + rcpt + '</div>' +
+          '</div>' +
+          '<div class="cu-ord-foot"><button type="button" class="ord-btn cu-open" data-open="' + esc(o.code) + '">افتح الطلب في الطلبات</button></div>' +
+        '</div>';
+      }
+    }
     const items = o.items || [];
     let h = '<div class="cu-ord"><div class="cu-ord-head"><span class="cu-ord-code">' + esc(o.code) + '</span>' +
       '<span>' + (o.status === 'cancelled' ? '<span class="cu-badge canc">ملغي</span>' : '<span class="cu-badge paid">' + esc(STATUS_TXT[o.status] || o.status) + '</span>') + '</span></div>';
@@ -7318,7 +7388,7 @@ window.TEVES_DEMO = (function () {
     view.innerHTML = '<div class="cu-wrap"><div class="cu-empty">جارٍ التحميل…</div></div>';
     try {
       const j = await rpc('customer_orders', { p_key: key, p_limit: OPAGE, p_offset: 0 });
-      openOrders = (j && j.rows) || []; openTotal = (j && j.total) || 0; openPaid = (j && j.paid) || 0; openCanc = (j && j.cancelled) || 0;
+      openOrders = await enrichOrders((j && j.rows) || []); openTotal = (j && j.total) || 0; openPaid = (j && j.paid) || 0; openCanc = (j && j.cancelled) || 0;
     } catch (e) { A().showToast('تعذر تحميل طلبات العميل'); }
     paintDetail();
   }
@@ -7329,7 +7399,7 @@ window.TEVES_DEMO = (function () {
     if (b) { b.disabled = true; b.textContent = 'جارٍ التحميل…'; }
     try {
       const j = await rpc('customer_orders', { p_key: openKey, p_limit: OPAGE, p_offset: openOrders.length });
-      if (j && Array.isArray(j.rows)) { const seen = new Set(openOrders.map((o) => o.code)); j.rows.forEach((o) => { if (!seen.has(o.code)) { openOrders.push(o); seen.add(o.code); } }); openTotal = j.total || openTotal; }
+      if (j && Array.isArray(j.rows)) { const fullRows = await enrichOrders(j.rows); const seen = new Set(openOrders.map((o) => o.code)); fullRows.forEach((o) => { if (!seen.has(o.code)) { openOrders.push(o); seen.add(o.code); } }); openTotal = j.total || openTotal; }
     } catch (e) { A().showToast('تعذر تحميل المزيد'); }
     moreBusy = false; paintDetail();
   }
@@ -7366,6 +7436,7 @@ window.TEVES_DEMO = (function () {
     if (!loaded || failed) { load(); return; }
     if (openKey) paintDetail(); else paint();
   });
+  { var _cuv = document.getElementById('customersView'); if (_cuv && !_cuv.hidden && !loaded) load(); }
 })();
   </script>
   <script>
@@ -7445,12 +7516,14 @@ window.TEVES_DEMO = (function () {
   }
 
   function watch() {
-    const view = document.getElementById('ordersView');
-    if (!view) return;
-    fill(view);
-    new MutationObserver(() => fill(view)).observe(view, { childList: true, subtree: true });
+    ['ordersView', 'customersView'].forEach((id) => {
+      const view = document.getElementById(id);
+      if (!view) return;
+      fill(view);
+      new MutationObserver(() => fill(view)).observe(view, { childList: true, subtree: true });
+    });
   }
-  if (document.getElementById('ordersView')) watch();
+  if (document.getElementById('ordersView') || document.getElementById('customersView')) watch();
   else document.addEventListener('DOMContentLoaded', watch);
 
   async function saveReceipt(path) {
@@ -7518,6 +7591,7 @@ window.TEVES_DEMO = (function () {
   }
 
   document.addEventListener('teves:view', (e) => {
+    if (e.detail === 'customers') { fill(document.getElementById('customersView') || document); return; }
     if (e.detail !== 'orders') return;
     fill(document.getElementById('ordersView') || document);
     let done = false;
@@ -8112,6 +8186,7 @@ window.TEVES_DEMO = (function () {
     const v = typeof ev.detail === 'string' ? ev.detail : (ev.detail && ev.detail.view);
     if (v === 'stats') { if (!data) load(); else render(); }
   });
+  { var _stv = document.getElementById('statsView'); if (_stv && !_stv.hidden && !data) load(); }
 
   let rz = null;
   window.addEventListener('resize', () => {
@@ -9057,6 +9132,7 @@ window.TEVES_DEMO = (function () {
     });
     var polLoaded = false;
     document.addEventListener('teves:view', function (e) { if (e.detail === 'policies' && !polLoaded) { polLoaded = true; try { load(); } catch (err) {} } });
+    { var _pv = document.getElementById('policiesView'); if (_pv && !_pv.hidden && !polLoaded) { polLoaded = true; try { load(); } catch (err) {} } }
   }
   boot();
 })();
@@ -9307,7 +9383,7 @@ window.TEVES_DEMO = (function () {
     'html{touch-action:manipulation}' +
     '#tvSide{display:flex;position:fixed;top:var(--tvhdr,68px);bottom:0;right:0;width:292px;z-index:9990;background:#fffdf9;border-left:1px solid rgba(184,154,104,.5);box-shadow:-12px 0 34px rgba(44,8,1,.10);flex-direction:column;transition:transform .22s ease,box-shadow .22s ease}' +
     'html:not(.tv-side-open) #tvSide{transform:translateX(105%);box-shadow:none;pointer-events:none;visibility:hidden}' +
-    'html.tv-side-open body{padding-right:292px!important}' +
+    '@media(min-width:900px){html.tv-side-open body{padding-right:292px!important}html.tv-side-open header{margin-right:-292px}}' +
     'body{transition:padding-right .22s ease}' +
     '#tvSide .tvs-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:18px 16px 12px;border-bottom:1px solid rgba(184,154,104,.4);background:#fffdf9}' +
     '#tvSide .tvs-head b{font-size:15px;color:#5e002d}' +
@@ -9369,6 +9445,8 @@ window.TEVES_DEMO = (function () {
     }
   }
   function setSide(open, save) {
+    /* v37: على الموبايل مفيش قائمة جانبية ثابتة — الحالة دي كانت بتزحزح اللوحة 292px وتقفل اللمس */
+    if (!mqDesktop.matches) { open = false; save = false; }
     document.documentElement.classList.toggle('tv-side-open', !!open);
     menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
     if (save !== false) { try { localStorage.setItem('teves_side_open', open ? '1' : '0'); } catch (eS) {} }
@@ -9492,15 +9570,7 @@ window.TEVES_DEMO = (function () {
     if (next !== list.scrollTop) list.scrollTop = next;
   }, { passive: false });
   /* v31: أي ضغطة بره القائمة الجانبية تقفلها — والضغطة نفسها متوصلش لأي حاجة ورا القائمة */
-  document.addEventListener('click', function (e) {
-    if (!mqDesktop.matches || !sideOpen()) return;
-    var t2 = e.target;
-    if (!t2 || side.contains(t2) || t2 === menuBtn || (menuBtn.contains && menuBtn.contains(t2))) return;
-    e.preventDefault();
-    e.stopPropagation();
-    if (e.stopImmediatePropagation) e.stopImmediatePropagation();
-    setSide(false);
-  }, true);
+  /* On desktop, sidebar sits beside content; only toggle via menuBtn/#tvsClose so clicks never shift layout mid-click */
   side.addEventListener('click', function (e) {
     if (e.target.closest('#tvsClose')) { setSide(false); return; }
     var item = e.target.closest('.tvd-item');
@@ -9615,6 +9685,7 @@ window.TEVES_DEMO = (function () {
   document.addEventListener('teves:view', function () { markActive(); });
   document.addEventListener('teves:dashboard', function () { setTimeout(buildList, 200); });
   try { var _sv = localStorage.getItem('teves_side_open'); setSide(_sv !== '0', false); } catch (eI) { setSide(true, false); }
+  if (mqDesktop.addEventListener) mqDesktop.addEventListener('change', function (e) { if (!e.matches) setSide(false, false); else setSide(localStorage.getItem('teves_side_open') !== '0', false); });
   buildList();
   setTimeout(buildList, 800);
   setTimeout(buildList, 2200);
@@ -11894,6 +11965,7 @@ window.TEVES_DEMO = (function () {
   #buttonsView .bt-btn{display:inline-flex;align-items:center;justify-content:center;padding:10px 18px;border-radius:12px;border:1px solid rgba(184,154,104,.75);background:#fff;color:#5e002d;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
   #buttonsView .bt-btn.primary{background:linear-gradient(135deg,#5e002d 0%,#7a0a3f 100%);color:#fff;border-color:transparent}
   #buttonsView .bt-btn.danger{color:#a12626;border-color:rgba(161,38,38,.4);background:#fff8f8}
+  #buttonsView .bt-btn.ghost{color:#8d6a7b;border-color:rgba(184,154,104,.6);background:#fffdf9}
   #buttonsView .bt-btn:disabled{opacity:.6;cursor:default}
   @media(max-width:640px){#buttonsView .bt-grid{grid-template-columns:1fr}#buttonsView .bt-footer{flex-direction:column;align-items:stretch}#buttonsView .bt-actions{width:100%}#buttonsView .bt-btn{flex:1}}
 </style>
@@ -11914,38 +11986,38 @@ window.TEVES_DEMO = (function () {
   };
   var GROUPS = [
     { name: 'أعلى الموقع', items: [
-      { id: 'cart_icon', place: 'المربع المدوّر اللي فوق على الشمال جنب اللوجو، جواه أيقونة العربة والرقم في الدايرة الدهبي، وجنبه كلمة «عربة التسوق»', icon: 1, text: 1, label: 'عربة التسوق', svg: '<span class="cart-icon-wrap"><svg class="cart-icon" viewBox="0 0 58 76" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 34V13a12 12 0 0 1 24 0v21"/><path d="M10 22h38q8 0 6.5 6L50.5 66q-1 8-7.5 8H15q-6.5 0-7.5-8L3.5 28Q2 22 10 22z"/></svg><span class="cart-count" id="cartCount" aria-live="polite">0</span></span>', bg: '#ffffff', fg: '#5e002d' },
-      { id: 'menu', place: 'زرار ☰ اللي فوق على اليمين جنب اللوجو، بيفتح القائمة على الموبايل', icon: 1, svg: '☰', bg: '#ffffff', fg: '#5e002d' }
+      { id: 'cart_icon', place: 'مربع أيقونة العربة فوق جنب اللوجو.', icon: 1, text: 1, label: 'عربة التسوق', svg: '<span class="cart-icon-wrap"><svg class="cart-icon" viewBox="0 0 58 76" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 34V13a12 12 0 0 1 24 0v21"/><path d="M10 22h38q8 0 6.5 6L50.5 66q-1 8-7.5 8H15q-6.5 0-7.5-8L3.5 28Q2 22 10 22z"/></svg><span class="cart-count" id="cartCount" aria-live="polite">0</span></span>', bg: '#ffffff', fg: '#5e002d' },
+      { id: 'menu', place: 'زرار ☰ اللي بيفتح القائمة على الموبايل.', icon: 1, svg: '☰', bg: '#ffffff', fg: '#5e002d' }
     ] },
     { name: 'الهيرو (أول الصفحة)', items: [
-      { id: 'hero_cta', place: 'الزرار اللي تحت كلام الهيرو في أول الصفحة', label: 'اكتشفي المنتجات', bg: '#b58880', fg: '#ffffff' }
+      { id: 'hero_cta', place: 'زرار تحت كلام أول صورة في الرئيسية.', label: 'اكتشفي المنتجات', bg: '#b58880', fg: '#ffffff' }
     ] },
     { name: 'صفحة المنتج', items: [
-      { id: 'pp_add', place: 'الزرار اللي تحت سعر المنتج في صفحة المنتج', label: 'Add to cart', bg: '#9d786f', fg: '#fffdf9' },
-      { id: 'offer_add', place: 'زرار العرض اللي تحت السعر في صفحة المنتج', label: 'احصلي على العرض', bg: '#9d786f', fg: '#fffdf9' },
-      { id: 'rel_more', place: 'زرار «عرض المزيد» تحت المنتجات المشابهة في آخر صفحة المنتج', label: 'عرض المزيد', bg: '#ffffff', fg: '#5e002d' },
-      { id: 'pp_back', place: 'سهم «رجوع» فوق في صفحة المنتج جنب اسم المنتج', icon: 1, svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg> <span>رجوع</span>', bg: '#ffffff', fg: '#5e002d' },
-      { id: 'pp_share', place: 'أيقونة المشاركة فوق في صفحة المنتج، على الناحية التانية جنب اسم المنتج', icon: 1, svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="10.5" x2="15.4" y2="6.5"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/></svg>', bg: '#ffffff', fg: '#5e002d' },
-      { id: 'pp_qty_minus', place: 'زرار − بتاع الكمية في صفحة المنتج', cap: 'تقليل الكمية', icon: 1, svg: '−', bg: '#ffffff', fg: '#5e002d' },
-      { id: 'pp_qty_plus', place: 'زرار + بتاع الكمية في صفحة المنتج', cap: 'زيادة الكمية', icon: 1, svg: '+', bg: '#ffffff', fg: '#5e002d' }
+      { id: 'pp_add', place: 'زرار تحت سعر المنتج.', label: 'Add to cart', bg: '#9d786f', fg: '#fffdf9' },
+      { id: 'offer_add', place: 'زرار العرض تحت السعر.', label: 'احصلي على العرض', bg: '#9d786f', fg: '#fffdf9' },
+      { id: 'rel_more', place: 'زرار «عرض المزيد» تحت المنتجات المشابهة.', label: 'عرض المزيد', bg: '#ffffff', fg: '#5e002d' },
+      { id: 'pp_back', place: 'سهم «رجوع» فوق في صفحة المنتج.', icon: 1, svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg> <span>رجوع</span>', bg: '#ffffff', fg: '#5e002d' },
+      { id: 'pp_share', place: 'أيقونة المشاركة فوق في صفحة المنتج.', icon: 1, svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="10.5" x2="15.4" y2="6.5"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/></svg>', bg: '#ffffff', fg: '#5e002d' },
+      { id: 'pp_qty_minus', place: 'زرار − بتاع الكمية.', cap: 'تقليل الكمية', icon: 1, svg: '−', bg: '#ffffff', fg: '#5e002d' },
+      { id: 'pp_qty_plus', place: 'زرار + بتاع الكمية.', cap: 'زيادة الكمية', icon: 1, svg: '+', bg: '#ffffff', fg: '#5e002d' }
     ] },
     { name: 'قسم المنتجات والآراء', items: [
-      { id: 'sort_btn', place: 'زرار الترتيب اللي فوق شبكة المنتجات', label: 'الترتيب', bg: '#ffffff', fg: '#5e002d' },
-      { pair: ['cat_prev', 'cat_next', 'review_prev', 'review_next'], place: 'أسهم التنقل يمين ويسار في كل أجزاء الموقع', icon: 1, bg: '#ffffff', fg: '#5e002d' },
-      { id: 'reviews_more', place: 'زرار «عرض المزيد» تحت كروت آراء العملاء', label: 'عرض المزيد', bg: '#9d786f', fg: '#ffffff' },
+      { id: 'sort_btn', place: 'زرار الترتيب فوق شبكة المنتجات.', label: 'الترتيب', bg: '#ffffff', fg: '#5e002d' },
+      { pair: ['cat_prev', 'cat_next', 'review_prev', 'review_next'], place: 'أسهم التنقل يمين ويسار.', icon: 1, bg: '#ffffff', fg: '#5e002d' },
+      { id: 'reviews_more', place: 'زرار «عرض المزيد» تحت آراء العملاء.', label: 'عرض المزيد', bg: '#9d786f', fg: '#ffffff' },
     ] },
     { name: 'عربة التسوق ونافذة المنتج', items: [
-      { legacy: 'cart', place: 'زرار الإضافة اللي على كروت المنتجات', label: 'Add to cart', bg: '#9d786f', fg: '#fffdf9' },
-      { id: 'modal_add', place: 'زرار الإضافة جوه نافذة العرض السريع', label: 'أضِف إلى عربة التسوق', bg: '#9d786f', fg: '#fffdf9' },
-      { id: 'checkout', place: 'الزرار الكبير «تأكيد الطلب» آخر عربة التسوق', label: 'تأكيد الطلب', bg: '#9c776e', fg: '#ffffff' },
-      { id: 'alert_ok', place: 'زرار «موافق» في رسالة تنبيه عربة التسوق', label: 'موافق', bg: '#9c776e', fg: '#ffffff' },
-      { pair: ['cart_close', 'modal_close', 'review_close'], place: 'كل أزرار الإغلاق (×) في الموقع: قفل عربة التسوق، قفل العرض السريع، وقفل نافذة آراء العملاء', icon: 1, svg: '×', bg: '#ffffff', fg: '#5e002d' },
+      { legacy: 'cart', place: 'زرار الإضافة على كروت المنتجات.', label: 'Add to cart', bg: '#9d786f', fg: '#fffdf9' },
+      { id: 'modal_add', place: 'زرار الإضافة جوه نافذة العرض السريع.', label: 'أضِف إلى عربة التسوق', bg: '#9d786f', fg: '#fffdf9' },
+      { id: 'checkout', place: 'الزرار الكبير «تأكيد الطلب» في آخر العربة.', label: 'تأكيد الطلب', bg: '#9c776e', fg: '#ffffff' },
+      { id: 'alert_ok', place: 'زرار «موافق» في رسالة تنبيه العربة.', label: 'موافق', bg: '#9c776e', fg: '#ffffff' },
+      { pair: ['cart_close', 'modal_close', 'review_close'], place: 'أزرار الإغلاق (×).', icon: 1, svg: '×', bg: '#ffffff', fg: '#5e002d' },
     ] },
     { name: 'صفحة الطلب بعد الشراء', items: [
-      { id: 'copy_code', place: 'زرار «نسخ الكود» جنب كود الطلب في صفحة الطلب بعد الشراء', label: 'نسخ الكود', bg: '#ffffff', fg: '#5e002d' },
-      { id: 'open_wa', place: 'زرار «فتح واتساب بالكود» في صفحة الطلب بعد الشراء', label: 'فتح واتساب بالكود', bg: '#25d366', fg: '#ffffff' },
-      { id: 'back_cart', place: 'زرار «رجوع للعربة» في صفحة الطلب بعد الشراء', label: 'رجوع للعربة', bg: '#ffffff', fg: '#5e002d' },
-      { id: 'retry_order', place: 'زرار «إعادة المحاولة» اللي بيظهر لو الطلب ما تمّش', label: 'إعادة المحاولة', bg: '#ffffff', fg: '#5e002d' }
+      { id: 'copy_code', place: 'زرار «نسخ الكود» جنب كود الطلب.', label: 'نسخ الكود', bg: '#ffffff', fg: '#5e002d' },
+      { id: 'open_wa', place: 'زرار «فتح واتساب بالكود».', label: 'فتح واتساب بالكود', bg: '#25d366', fg: '#ffffff' },
+      { id: 'back_cart', place: 'زرار «رجوع للعربة».', label: 'رجوع للعربة', bg: '#ffffff', fg: '#5e002d' },
+      { id: 'retry_order', place: 'زرار «إعادة المحاولة» لو الطلب ما تمش.', label: 'إعادة المحاولة', bg: '#ffffff', fg: '#5e002d' }
     ] },
   ];
   var LEGACY_MAP = {
@@ -11955,6 +12027,12 @@ window.TEVES_DEMO = (function () {
     socialTikTok: { t: 'socialTikTokText', bg: 'socialTikTokColor', url: 'socialTikTokUrl' }
   };
   var legacy = Object.assign({}, LEGACY_DEF);
+  /* v37: آخر حالة محفوظة، عشان زر «إلغاء» يرجّعها */
+  var savedMap = {}, savedLegacy = {};
+  function snapshotSaved() {
+    try { savedMap = JSON.parse(JSON.stringify(map || {})); } catch (eS1) { savedMap = {}; }
+    try { savedLegacy = Object.assign({}, legacy || {}); } catch (eS2) { savedLegacy = Object.assign({}, LEGACY_DEF); }
+  }
   var rawButtonSettings = {};
   var map = {};
   var built = false;
@@ -12014,8 +12092,12 @@ window.TEVES_DEMO = (function () {
       '<div class="bt-row-fields' + (hasLab(it) ? '' : ' bt-fields-ico') + (it.nobg ? ' bt-fields-1' : '') + '">';
     if (hasLab(it)) h += '<div class="bt-field"><label for="bt_' + key + '_t">الكلام اللي على الزر</label><input type="text" class="bt-input" id="bt_' + key + '_t" data-k="' + key + '" data-f="t" value="' + esc(labVal) + '"></div>';
     if (!it.nobg) h += '<div class="bt-field bt-col"><label for="bt_' + key + '_bg">لون الزر</label><input type="color" id="bt_' + key + '_bg" data-k="' + key + '" data-f="bg" value="' + bgVal + '"></div>';
-    h += '<div class="bt-field bt-col"><label for="bt_' + key + '_fg">لون الكلام والأيقونة</label><input type="color" id="bt_' + key + '_fg" data-k="' + key + '" data-f="fg" value="' + fgVal + '"></div>';
+    var fgLab = (it.id === 'cart_icon') ? 'لون الكلام ولون أيقونة العربة' : 'لون الكلام والأيقونة';
+    var hvVal = it.id ? (cur.hv || it.hv || cur.bg || it.bg) : (lt ? (legacy[lt.hv] || legacy[lt.bg] || it.bg) : it.bg);
+    h += '<div class="bt-field bt-col"><label for="bt_' + key + '_fg">' + fgLab + '</label><input type="color" id="bt_' + key + '_fg" data-k="' + key + '" data-f="fg" value="' + fgVal + '"></div>';
     if (it.url) h += '<div class="bt-field bt-url"><label for="bt_' + key + '_u">الرابط</label><input type="text" class="bt-input" id="bt_' + key + '_u" data-k="' + key + '" data-f="url" dir="ltr" value="' + esc(lt ? (legacy[lt.url] || '') : '') + '"></div>';
+    h += '<div class="bt-field bt-col"><label for="bt_' + key + '_hv">لون عند اللمس</label><input type="color" id="bt_' + key + '_hv" data-k="' + key + '" data-f="hv" value="' + hvVal + '"></div>';
+    h += '<div class="bt-reset-wrap"><button type="button" class="bt-row-reset" data-reset="' + key + '" onclick="window.tvRowReset && window.tvRowReset(\'' + key + '\')" title="يرجّع الزرار ده لوحده لشكله الأصلي">استعادة للافتراضي</button></div>';
     h += '</div></details>';
     return h;
   }
@@ -12023,26 +12105,54 @@ window.TEVES_DEMO = (function () {
     if (built) return;
     built = true;
     var html = '<div class="bt-wrap"><div class="bt-head"><h2>الأزرار</h2>' +
-      '<p>كل أزرار الموقع في مكان واحد: الكلام اللي على الزر، لون الزر، ولون الكلام. كل زرار مكتوب جنبه مكانه في الموقع، وجنبه معاينة بتتغير معاك وانت بتعدل. ' +
-      'أي زرار مش هتلمسه هيفضل شكله زي ما هو. بعد الحفظ حدّث صفحة الموقع عشان التغيير يظهر.</p></div>';
+      '<p>كل أزرار الموقع في مكان واحد: كلام الزرار ولونه، ومكانه مكتوب جنبه. أي زرار مش هتلمسه هيفضل زي ما هو.</p></div>';
     GROUPS.forEach(function (g, gi) {
       var isPP = /بعد الشراء/.test(g.name);
-      html += '<details class="bt-group"' + ((gi === 0 || isPP) ? ' open' : '') + '><summary><span>' + g.name + '</span><span class="bt-count">' + g.items.length + '</span></summary>' +
-        (isPP ? '<div class="bt-pp-pv"><div class="bt-pp-pv-lab">معاينة الصفحة اللي العميلة بتشوفها بعد ما تخلص الطلب</div><div class="bt-pp-pv-box"><div class="order-card">' +
+      var ppPv = isPP ? '<div class="bt-pp-pv"><div class="bt-pp-pv-lab">معاينة الصفحة اللي العميلة بتشوفها بعد ما تخلص الطلب</div><div class="bt-pp-pv-box"><div class="order-card">' +
           '<h3>تم تأكيد طلبك بنجاح</h3><div class="order-lbl">كود الطلب</div><div class="order-code">TV-58241</div>' +
           '<button type="button" class="btn btn-copy" data-pv="id_copy_code">نسخ الكود</button>' +
           '<button type="button" class="btn btn-wa" data-pv="id_open_wa">فتح واتساب بالكود</button>' +
           '<button type="button" class="order-back" data-pv="id_back_cart">رجوع للعربة</button>' +
-          '</div></div></div>' : '') +
+          '</div></div></div>' : '';
+      html += '<details class="bt-group"' + ((gi === 0 || isPP) ? ' open' : '') + '><summary><span>' + g.name + '</span><span class="bt-count">' + g.items.length + '</span></summary>' +
         '<div class="bt-rows">' +
-        g.items.map(rowHTML).join('') + '</div></details>';
+        g.items.map(rowHTML).join('') + '</div>' + ppPv + '</details>';
     });
     html += '<div class="bt-footer"><span class="bt-note">الحفظ بيوصل التغيرات للموقع وهتكون ظاهرة للعملاء</span>' +
       '<div class="bt-actions"><button type="button" class="bt-btn danger" id="btReset">استعادة الافتراضي</button>' +
+      '<button type="button" class="bt-btn ghost" id="btCancel">إلغاء</button>' +
       '<button type="button" class="bt-btn primary" id="btSave">حفظ الأزرار</button></div></div></div>';
     view.innerHTML = html;
     rows().forEach(pv);
     document.getElementById('btSave').addEventListener('click', save);
+    /* v37: إلغاء — بيرجّع كل الخانات لآخر حالة محفوظة من غير ما يبعت حاجة للموقع */
+    document.getElementById('btCancel').addEventListener('click', function () {
+      try {
+        map = JSON.parse(JSON.stringify(savedMap || {}));
+        legacy = Object.assign({}, savedLegacy || LEGACY_DEF);
+        sync();
+        try { A().showToast('تم إلغاء التعديلات — الخانات رجعت لآخر حفظ'); } catch (eT2) {}
+      } catch (eC) {}
+    });
+    /* v37: استعادة زرار واحد لوحده — بترجّع خاناته للافتراضي، والحفظ بيحصل بزرار «حفظ الأزرار» زي أي تعديل */
+    document.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('#buttonsView .bt-row-reset') : null;
+      if (!b) return;
+      e.preventDefault();
+      var key = b.getAttribute('data-reset');
+      var it = rows().filter(function (x) { return kOf(x) === key; })[0];
+      if (!it) return;
+      if (it.legacy) {
+        var lt = LEGACY_MAP[it.legacy] || {};
+        [lt.t, lt.bg, lt.url].forEach(function (kk) { if (kk && LEGACY_DEF[kk] != null) legacy[kk] = LEGACY_DEF[kk]; });
+      } else {
+        idsOf(it).forEach(function (id) { delete map[id]; });
+      }
+      sync();
+      var hvEl = document.getElementById('bt_' + key + '_hv');
+      if (hvEl) hvEl.value = it.bg || it.fg || hvEl.value;
+      try { A().showToast('الزرار رجع للافتراضي — اضغط «حفظ الأزرار» عشان يوصل للموقع'); } catch (eT) {}
+    });
     document.getElementById('btReset').addEventListener('click', async function () {
       var ok = await A().customConfirm('هل تريد استعادة كل إعدادات الأزرار للوضع الافتراضي؟');
       if (!ok) return;
@@ -12059,10 +12169,8 @@ window.TEVES_DEMO = (function () {
         var bgEl = document.getElementById('bt_' + k + '_bg');
         var fgEl = document.getElementById('bt_' + k + '_fg');
         if (tEl && String(tEl.value || '').trim()) b.textContent = String(tEl.value).trim();
-        if (k !== 'id_back_cart') {
-          if (bgEl && bgEl.value) b.style.background = bgEl.value;
-          if (fgEl && fgEl.value) b.style.color = fgEl.value;
-        }
+        if (bgEl && bgEl.value) b.style.background = bgEl.value;
+        if (fgEl && fgEl.value) b.style.color = fgEl.value;
       });
     }
     paintPP();
@@ -12088,6 +12196,8 @@ window.TEVES_DEMO = (function () {
       if (tEl) tEl.value = it.id ? (cur.t || it.label || '') : (lt ? (legacy[lt.t] || it.label || '') : (it.label || ''));
       if (bEl) { bEl.value = (it.id || it.pair) ? (cur.bg || it.bg) : (lt ? (legacy[lt.bg] || it.bg) : it.bg); if (bEl.dataset) delete bEl.dataset.dirty; }
       if (fEl) { fEl.value = (it.id || it.pair) ? (cur.fg || it.fg) : it.fg; if (fEl.dataset) delete fEl.dataset.dirty; }
+      var hEl = document.getElementById('bt_' + key + '_hv');
+      if (hEl) { hEl.value = (it.id || it.pair) ? (cur.hv || cur.bg || it.bg) : (lt && lt.hv ? (legacy[lt.hv] || it.bg) : it.bg); if (hEl.dataset) delete hEl.dataset.dirty; }
       if (uEl && lt && lt.url) uEl.value = legacy[lt.url] || '';
       pv(it);
     });
@@ -12100,6 +12210,8 @@ window.TEVES_DEMO = (function () {
       var bEl = document.getElementById('bt_' + key + '_bg');
       var fEl = document.getElementById('bt_' + key + '_fg');
       var uEl = document.getElementById('bt_' + key + '_u');
+      var hEl2 = document.getElementById('bt_' + key + '_hv');
+      var hv = hEl2 ? String(hEl2.value || '').trim() : '';
       var t = tEl ? String(tEl.value || '').trim() : '';
       var bg = bEl ? String(bEl.value || '').trim() : '';
       var fg = fEl ? String(fEl.value || '').trim() : '';
@@ -12109,6 +12221,7 @@ window.TEVES_DEMO = (function () {
         if (hasLab(it) && t && t !== (it.label || '')) e.t = t;
         if (!it.nobg && bg && bg.toLowerCase() !== String(it.bg).toLowerCase()) e.bg = bg;
         if (fg && fg.toLowerCase() !== String(it.fg).toLowerCase()) e.fg = fg;
+        if (hv && /^#[0-9a-f]{6}$/i.test(hv) && hv.toLowerCase() !== String(bg || it.bg).toLowerCase()) e.hv = hv;
         if (Object.keys(e).length) idsOf(it).forEach(function (id) { nextMap[id] = Object.assign({}, e); });
       } else if (it.legacy) {
         var lt = LEGACY_MAP[it.legacy];
@@ -12143,6 +12256,7 @@ window.TEVES_DEMO = (function () {
       });
       A().showToast('تم حفظ الأزرار بنجاح');
       sync();
+      snapshotSaved();
     } catch (err) {
       A().showToast((err && err.message) ? err.message : 'تعذر حفظ الأزرار');
     } finally {
@@ -12172,8 +12286,46 @@ window.TEVES_DEMO = (function () {
         });
       }
       sync();
+      snapshotSaved();
     } catch (e) {}
   }
+  /* v37: نلتقط الكليك من أول الطريق (capture) عشان محدش يوقفه قبل الزرار */
+  document.addEventListener('click', function (ev) {
+    var el = ev.target;
+    var btn = el && el.closest ? el.closest('#buttonsView .bt-row-reset') : null;
+    if (!btn) return;
+    ev.preventDefault(); ev.stopPropagation();
+    var k = btn.getAttribute('data-reset');
+    if (window.tvRowReset) window.tvRowReset(k);
+  }, true);
+  /* v37: الاستعادة لكل زرار — دالة عامة عشان زرار السطر نفسه يناديها مباشرة */
+  window.tvRowReset = function (key) {
+    try {
+      var it = rows().filter(function (x) { return kOf(x) === key; })[0];
+      if (!it) return;
+      if (it.legacy) {
+        var lt = LEGACY_MAP[it.legacy] || {};
+        [lt.t, lt.bg, lt.url].forEach(function (kk) { if (kk && LEGACY_DEF[kk] != null) legacy[kk] = LEGACY_DEF[kk]; });
+      } else {
+        idsOf(it).forEach(function (id) { delete map[id]; });
+      }
+      var tEl = document.getElementById('bt_' + key + '_t');
+      var bEl = document.getElementById('bt_' + key + '_bg');
+      var fEl = document.getElementById('bt_' + key + '_fg');
+      var hEl = document.getElementById('bt_' + key + '_hv');
+      if (tEl) tEl.value = it.id ? (it.label || '') : (LEGACY_MAP[it.legacy] ? (LEGACY_DEF[LEGACY_MAP[it.legacy].t] || '') : '');
+      if (bEl) bEl.value = it.bg || bEl.value;
+      if (fEl) fEl.value = it.fg || fEl.value;
+      if (hEl) hEl.value = it.bg || hEl.value;
+      try { sync(); } catch (eS) {}
+      if (tEl) tEl.value = it.id ? (it.label || '') : tEl.value;
+      if (bEl) bEl.value = it.bg || bEl.value;
+      if (fEl) fEl.value = it.fg || fEl.value;
+      if (hEl) hEl.value = it.bg || hEl.value;
+      try { pv(it); } catch (eP) {}
+      try { A().showToast('الزرار رجع للافتراضي — اضغط «حفظ الأزرار» عشان يوصل للموقع'); } catch (eT) {}
+    } catch (eR) {}
+  };
   document.addEventListener('teves:view', function (e) { if (e.detail === 'buttons') { buildUI(); load(); } });
   if (!view.hidden) { buildUI(); load(); }
 })();
@@ -12410,7 +12562,7 @@ window.TEVES_DEMO = (function () {
 #buttonsView .bt-group>summary span{color:#5e002d!important;font-weight:800!important}
 #buttonsView .bt-group>summary .bt-count{color:#5e002d!important;font-weight:700!important}
 #buttonsView .bt-group>summary::-webkit-details-marker{display:none}
-#buttonsView .bt-group>summary:after{content:'▾';font-size:12px;color:#8a6a58;transition:transform .2s}
+#buttonsView .bt-group>summary:after{content:'▾';font-size:20px;font-weight:900;color:#5e002d;transition:transform .2s;line-height:1}
 #buttonsView .bt-group[open]>summary:after{transform:rotate(180deg)}
 #buttonsView .bt-count{font-size:11.5px;font-weight:700;color:#7d5f6d;background:#fff;border:1px solid rgba(184,154,104,.5);border-radius:999px;padding:2px 9px;margin-inline-start:auto;margin-inline-end:8px}
 #buttonsView .bt-rows{display:flex;flex-direction:column}
@@ -12425,7 +12577,7 @@ window.TEVES_DEMO = (function () {
 #buttonsView .order-card .btn{width:100%;height:48px;border-radius:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:10px;border:1px solid transparent;font-family:inherit;font-size:14px;cursor:default}
 #buttonsView .order-card .btn-copy{background:#fff;border-color:rgba(184,154,104,.6);color:#3b2a31}
 #buttonsView .order-card .btn-wa{background:#25d366;color:#fff;border:0}
-#buttonsView .order-card .order-back{background:none;border:0;color:#8a7b80;font-family:inherit;font-size:14px;padding:8px;cursor:default}
+#buttonsView .order-card .order-back{background:#fff;border:1px solid rgba(184,154,104,.6);color:#3b2a31;font-family:inherit;font-size:14px;padding:10px 18px;border-radius:12px;width:100%;min-height:48px;display:inline-flex;align-items:center;justify-content:center;cursor:default}
 #buttonsView .bt-row>summary{list-style:none;cursor:pointer;padding:14px 18px}
 #buttonsView .bt-row>summary::-webkit-details-marker{display:none}
 #buttonsView .bt-row[open]>summary{padding-bottom:10px}
@@ -12493,8 +12645,8 @@ window.TEVES_DEMO = (function () {
 .pg-save[disabled]{opacity:.6}
 .pg-pv{border:1px dashed rgba(184,154,104,.6);border-radius:14px;padding:14px;display:flex;align-items:center;justify-content:center;background:#faf6f2;min-height:76px;overflow:visible}
 .pg-pv .bt-live{display:inline-flex;align-items:center;max-width:100%}
-.hd-nav-rows{display:flex;flex-direction:column;gap:8px}
-.hd-nav-row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+.hd-nav-rows{display:flex;flex-direction:column;gap:12px}
+.hd-nav-row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:12px;border:1px solid rgba(184,154,104,.35);border-radius:14px;background:#fffdf9}
 .hd-nav-row input[type=text]{grid-column:1;grid-row:1;min-width:0}
 .hd-nav-row .hd-nav-del{grid-column:2;grid-row:1}
 .hd-nav-page{grid-column:1/-1;grid-row:2;width:100%;min-width:0;border:1px solid rgba(184,154,104,.6);border-radius:10px;background:#fff;color:#3b2a31;font:inherit;font-size:12.5px;padding:9px 10px;cursor:pointer}
@@ -12504,6 +12656,12 @@ window.TEVES_DEMO = (function () {
 .hd-nav-row .hd-ext{grid-column:1/-1;grid-row:3;width:100%;min-width:0;box-sizing:border-box;border:1px solid rgba(140,115,80,.5);border-radius:10px;background:#f5ebdc;color:#4a3a2c;font:inherit;font-size:12.5px;padding:9px 10px}
 .hd-nav-row .hd-ext[hidden]{display:none}
 .hd-nav-row .hd-ext.bad{border-color:#b3261e;box-shadow:0 0 0 3px rgba(179,38,30,.12)}
+#headerView .hd-nav-page{position:relative;padding:0!important;border:0!important;background:transparent!important}
+#headerView .hd-nav-page .hd-nav-btn{display:block;width:100%;box-sizing:border-box;text-align:start;border:1px solid rgba(184,154,104,.6);border-radius:10px;background:#fdfaf4;color:#5a4a3a;font:inherit;font-size:13px;font-weight:700;padding:10px 12px;cursor:pointer}
+#headerView .hd-nav-page .hd-nav-menu{position:absolute;inset-inline:0;top:calc(100% + 4px);background:#fff;border:1px solid rgba(184,154,104,.6);border-radius:10px;box-shadow:0 10px 24px rgba(94,0,45,.12);z-index:50;max-height:220px;overflow:auto;padding:4px}
+#headerView .hd-nav-page .hd-nav-menu[hidden]{display:none}
+#headerView .hd-nav-page .hd-nav-menu button{display:block;width:100%;text-align:start;border:0;background:#fff;color:#4a3a2c;font:inherit;font-size:12.5px;padding:8px 10px;border-radius:8px;cursor:pointer}
+#headerView .hd-nav-page .hd-nav-menu button:hover{background:#f6efe3}
 #headerView .hd-pv{position:relative;display:block;border:1px solid rgba(184,154,104,.5);border-radius:14px;overflow:hidden;background:#fffdf9;margin-top:4px;height:80px}
 #headerView .hd-pv-f{border:0;display:block;background:#fffdf9}
 
@@ -12585,7 +12743,8 @@ window.TEVES_DEMO = (function () {
     logoColor: '#5e002d',
     logoHoverColor: '#b89a68',
     logoSize: '34',
-    navText: 'الرئيسية | أقسام المنتجات | تواصلي معنا',
+    navText: 'الرئيسية | المنتجات | وصل حديثاً | الأكثر مبيعاً | أقسام المنتجات | آراء العملاء | تواصلي معنا | السياسات',
+    navHrefs: ['#home', '#products', '#newArrivals', '#bestSellers', '#categories', '#reviews', '#contact', '#sitePolicies'],
     navColor: '#5e002d',
     navSize: '15'
   };
@@ -12689,27 +12848,53 @@ window.TEVES_DEMO = (function () {
     ['#contact', 'تواصلي معنا'],
     ['#sitePolicies', 'السياسات']
   ];
+  /* v37: قايمة الصفحات بقت زرار + ليستة عادية بدل select الأصلي (الـ select كان بيوقّع المتصفح في الشاشة دي) */
   function pageSelect(value) {
-    var sel = document.createElement('select');
-    sel.className = 'hd-nav-page';
-    var known = false;
+    var wrap = document.createElement('div');
+    wrap.className = 'hd-nav-page';
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'hd-nav-btn';
+    btn.setAttribute('aria-haspopup', 'listbox');
+    btn.setAttribute('aria-expanded', 'false');
+    wrap.appendChild(btn);
+    var menu = document.createElement('div');
+    menu.className = 'hd-nav-menu';
+    menu.setAttribute('role', 'listbox');
+    menu.hidden = true;
+    wrap.appendChild(menu);
+    var v = value || SITE_PAGES[0][0];
+    if (/^https?:\/\//i.test(v)) v = '__ext__';
+    wrap.setAttribute('data-v', v);
+    fillPageSelect(wrap);
+    return wrap;
+  }
+  function fillPageSelect(wrap) {
+    if (!wrap || !wrap.classList || !wrap.classList.contains('hd-nav-page')) return;
+    var value = wrap.getAttribute('data-v') || SITE_PAGES[0][0];
+    var menu = wrap.querySelector('.hd-nav-menu');
+    var btn = wrap.querySelector('.hd-nav-btn');
+    if (!menu || !btn) return;
+    var known = false, items = [];
+    var LB = window.tvPageLabels || {};
     SITE_PAGES.forEach(function (pg) {
-      var o = document.createElement('option');
-      o.value = pg[0]; o.textContent = 'يفتح: ' + pg[1];
+      items.push([pg[0], 'يفتح: ' + (LB[pg[0]] || pg[1])]);
       if (pg[0] === value) known = true;
-      sel.appendChild(o);
     });
-    if (value && !known) {
-      var extra = document.createElement('option');
-      extra.value = value; extra.textContent = 'يفتح: ' + value;
-      sel.appendChild(extra);
-    }
-    var ext = document.createElement('option');
-    ext.value = '__ext__'; ext.textContent = 'يفتح: لينك خارجي';
-    sel.appendChild(ext);
-    if (value && /^https?:\/\//i.test(value)) sel.value = '__ext__';
-    else sel.value = value || SITE_PAGES[0][0];
-    return sel;
+    if (value && value !== '__ext__' && !known) items.push([value, 'يفتح: ' + value]);
+    items.push(['__ext__', 'يفتح: لينك خارجي']);
+    menu.innerHTML = '';
+    items.forEach(function (it) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('data-v', it[0]);
+      b.textContent = it[1];
+      b.setAttribute('role', 'option');
+      if (it[0] === value) b.setAttribute('aria-selected', 'true');
+      menu.appendChild(b);
+    });
+    var cur = items.filter(function (it) { return it[0] === value; })[0] || items[0];
+    btn.textContent = cur[1] + ' \u25BE';
   }
   function navHrefValues(root) {
     return hdRowData(root).map(function (r) { return r.href; });
@@ -12850,7 +13035,7 @@ window.TEVES_DEMO = (function () {
       var sel = row.querySelector('.hd-nav-page');
       var ext = row.querySelector('.hd-ext');
       var name = inp ? String(inp.value || '').trim() : '';
-      var v = sel ? String(sel.value || '') : '';
+      var v = sel ? String(sel.getAttribute ? (sel.getAttribute('data-v') || '') : '') : '';
       var href = (v === '__ext__') ? (ext ? String(ext.value || '').trim() : '') : (v || '#home');
       return { name: name, href: href, ext: v === '__ext__' };
     });
@@ -12985,12 +13170,17 @@ window.TEVES_DEMO = (function () {
     var saved = null;
     loadKey(HEAD_KEY).then(function (v) {
       saved = v;
-      var data = Object.assign({}, HEAD_DEF, v || {});
+      var cleanV = (v && typeof v === 'object') ? Object.assign({}, v) : {};
+      if (cleanV.navText && String(cleanV.navText).replace(/\s*\|\s*/g, '|').trim() === 'الرئيسية|أقسام المنتجات|تواصلي معنا') {
+        delete cleanV.navText;
+        delete cleanV.navHrefs;
+      }
+      var data = Object.assign({}, HEAD_DEF, cleanV);
       fill(view, data);
-      renderNavRows(view, splitNav(data.navText), data.navHrefs || []);
+      renderNavRows(view, splitNav(data.navText), data.navHrefs || HEAD_DEF.navHrefs || []);
       paintHeader(view);
     });
-    fill(view, HEAD_DEF); renderNavRows(view, splitNav(HEAD_DEF.navText), []); paintHeader(view);
+    fill(view, HEAD_DEF); renderNavRows(view, splitNav(HEAD_DEF.navText), HEAD_DEF.navHrefs || []); paintHeader(view);
     view.addEventListener('input', function () { paintHeader(view); });
     view.querySelector('#hdNavAdd').addEventListener('click', function () {
       var row = addNavRow(view, '');
@@ -12998,13 +13188,47 @@ window.TEVES_DEMO = (function () {
       if (inp) inp.focus();
       paintHeader(view);
     });
+    view.querySelector('#hdNavRows').addEventListener('click', function (e) {
+      var t2 = e.target;
+      var pick = t2 && t2.closest ? t2.closest('.hd-nav-page') : null;
+      if (!pick) return;
+      var btn = t2.closest('.hd-nav-btn');
+      var opt = t2.closest('.hd-nav-menu button');
+      if (opt) {
+        pick.setAttribute('data-v', opt.getAttribute('data-v') || '#home');
+        fillPageSelect(pick);
+        pick.querySelector('.hd-nav-menu').hidden = true;
+        pick.querySelector('.hd-nav-btn').setAttribute('aria-expanded', 'false');
+        var row0 = pick.closest('.hd-nav-row');
+        var ext0 = row0 ? row0.querySelector('.hd-ext') : null;
+        if (ext0) {
+          var isExt = pick.getAttribute('data-v') === '__ext__';
+          ext0.hidden = !isExt;
+          ext0.classList.remove('bad');
+          if (isExt) { try { ext0.focus(); } catch (eF) {} }
+        }
+        paintHeader(view);
+        e.stopPropagation();
+        return;
+      }
+      if (btn) {
+        var m = pick.querySelector('.hd-nav-menu');
+        var willOpen = m.hidden;
+        Array.prototype.forEach.call(view.querySelectorAll('.hd-nav-menu'), function (mm) { mm.hidden = true; });
+        Array.prototype.forEach.call(view.querySelectorAll('.hd-nav-btn'), function (bb) { bb.setAttribute('aria-expanded', 'false'); });
+        m.hidden = !willOpen;
+        btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        e.stopPropagation();
+      }
+    });
     view.querySelector('#hdNavRows').addEventListener('change', function (e) {
       var sel = e.target && e.target.closest ? e.target.closest('.hd-nav-page') : null;
       if (!sel) return;
       var row = sel.closest('.hd-nav-row');
       var ext = row ? row.querySelector('.hd-ext') : null;
       if (ext) {
-        ext.hidden = sel.value !== '__ext__';
+        var sv2 = sel.getAttribute ? sel.getAttribute('data-v') : '';
+        ext.hidden = sv2 !== '__ext__';
         ext.classList.remove('bad');
         if (!ext.hidden) { try { ext.focus(); } catch (er) {} }
       }
@@ -13031,7 +13255,7 @@ window.TEVES_DEMO = (function () {
       var badRow = null, badName = '';
       Array.prototype.forEach.call(view.querySelectorAll('#hdNavRows .hd-nav-row'), function (row) {
         var sel = row.querySelector('.hd-nav-page');
-        if (!sel || sel.value !== '__ext__') return;
+        if (!sel || sel.getAttribute('data-v') !== '__ext__') return;
         var nm = row.querySelector('.hd-nav-name');
         var ext = row.querySelector('.hd-ext');
         var url = ext ? String(ext.value || '').trim() : '';
@@ -13048,13 +13272,20 @@ window.TEVES_DEMO = (function () {
       var keep = hdRowData(view).filter(function (r) { return r.name; });
       data.navText = keep.map(function (r) { return r.name; }).join(' | ');
       data.navHrefs = keep.map(function (r) { return r.href; });
+      saved = data;
       saveKey(HEAD_KEY, data, view.querySelector('#hdSave'));
     });
+    document.addEventListener('click', function (e) {
+      if (e.target && e.target.closest && e.target.closest('#headerView .hd-nav-page')) return;
+      Array.prototype.forEach.call(view.querySelectorAll('.hd-nav-menu'), function (mm) { mm.hidden = true; });
+      Array.prototype.forEach.call(view.querySelectorAll('.hd-nav-btn'), function (bb) { bb.setAttribute('aria-expanded', 'false'); });
+    });
+    window.addEventListener('resize', function () { if (!view.hidden) paintHeader(view); });
   }
 
   document.addEventListener('teves:view', function (e) {
     if (e.detail === 'cart') buildCart();
-    if (e.detail === 'header') buildHeader();
+    if (e.detail === 'header') { buildHeader(); var hv = document.getElementById('headerView'); if (hv) requestAnimationFrame(function () { paintHeader(hv); }); }
   });
   if (!document.getElementById('cartView').hidden) buildCart();
   if (!document.getElementById('headerView').hidden) buildHeader();
@@ -13518,15 +13749,17 @@ window.tvRealPreview = function (host, opts) {
   }
 
   function pvMount(box, key, width, apply) {
+    var w = width || 1180;
     box.__render = apply;
-    if (box.getAttribute('data-blk') === key && box.__ap) { box.__ap(); return; }
-    if (box.getAttribute('data-blk') === key && box.querySelector('iframe')) return;
+    if (box.getAttribute('data-blk') === key && box.getAttribute('data-pv-w') === String(w) && box.__ap) { box.__ap(); return; }
+    if (box.getAttribute('data-blk') === key && box.getAttribute('data-pv-w') === String(w) && box.querySelector('iframe')) return;
     box.setAttribute('data-blk', key);
+    box.setAttribute('data-pv-w', String(w));
     box.__ap = null;
     if (!window.tvRealPreview || !window.TV_BLK || !window.TV_BLK[key]) return;
     window.tvRealPreview(box, {
       html: key === 'social' ? '<main>' + window.TV_BLK[key] + '</main>' : window.TV_BLK[key],
-      width: width || 1180,
+      width: w,
       onReady: function (doc) {
         box.__ap = function () { box.__render(doc); };
         box.__ap();
@@ -13587,7 +13820,8 @@ window.tvRealPreview = function (host, opts) {
           if (window.teves_applySocialButtons && window.tvSocialDraft) window.teves_applySocialButtons(window.tvSocialDraft(), doc);
         }
       };
-      pvMount(box, key, key === 'social' ? (card.clientWidth < 510 ? 390 : 760) : 1180, apply);
+      var isMob = card.clientWidth > 0 ? card.clientWidth < 510 : window.innerWidth <= 640;
+      pvMount(box, key, key === 'social' ? (isMob ? 390 : 760) : (isMob ? 360 : 1180), apply);
     });
   }
 
@@ -13658,7 +13892,8 @@ window.tvRealPreview = function (host, opts) {
       if (sbp) { var svv = val('socSub').trim(); sbp.textContent = svv; sbp.hidden = !svv; sbp.style.display = svv ? '' : 'none'; }
       if (window.teves_applySocialButtons && window.tvSocialDraft) window.teves_applySocialButtons(window.tvSocialDraft(), doc);
     };
-    pvMount(box, 'social', card.clientWidth < 510 ? 390 : 760, apply);
+    var isMob = card.clientWidth > 0 ? card.clientWidth < 510 : window.innerWidth <= 640;
+    pvMount(box, 'social', isMob ? 390 : 760, apply);
   }
 
   function run() {
@@ -13689,6 +13924,11 @@ window.tvRealPreview = function (host, opts) {
       t = setTimeout(function () { t = null; run(); }, 300);
     }).observe(document.body, { childList: true, subtree: true });
   }
+  var rzT = null;
+  window.addEventListener('resize', function () {
+    clearTimeout(rzT);
+    rzT = setTimeout(run, 180);
+  });
   setTimeout(run, 900);
 }());
 </script>
@@ -13696,7 +13936,7 @@ window.tvRealPreview = function (host, opts) {
 /* v15: each button row = framed tappable title with a chevron, then a centred, slightly smaller preview */
 #buttonsView .bt-row-head{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:9px!important;text-align:center!important;margin-bottom:8px!important;cursor:pointer}
 #buttonsView .bt-where{flex:none!important;display:inline-flex!important;align-items:center!important;gap:8px!important;border:1px solid rgba(184,154,104,.65)!important;background:#fffdf9!important;border-radius:12px!important;padding:8px 14px!important;font-size:12.5px!important;font-weight:700!important;color:#5e002d!important;line-height:1.65!important;max-width:100%!important;box-shadow:0 1px 0 rgba(94,0,45,.04)}
-#buttonsView .bt-chev{font-size:11px;color:#8a6a58;transition:transform .2s;flex:none}
+#buttonsView .bt-chev{font-size:20px;font-weight:900;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;background:rgba(184,154,104,.18);color:#5e002d;transition:transform .2s,background .2s;flex:none;line-height:1}
 #buttonsView .bt-row[open] .bt-chev{transform:rotate(180deg)}
 #buttonsView .bt-pv{justify-content:center!important;width:100%!important;pointer-events:none;flex-direction:column!important;gap:6px!important}
 #buttonsView .bt-cap{display:block;font-size:11px;font-weight:800;color:rgba(94,0,45,.55);letter-spacing:.02em}
@@ -13865,6 +14105,27 @@ window.tvRealPreview = function (host, opts) {
 #buttonsView .bt-row-fields .bt-url{grid-column:1/-1!important}
 @media(max-width:640px){#buttonsView .bt-row-fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:10px!important}#buttonsView .bt-row-fields .bt-field:first-child{grid-column:1/-1!important}}
 </style>
+<style id="tv-v37-css">
+/* v39: زرار ال٣ شرطات جوه الهيدر جنب اللوجو من غير ما يأثر على مقاس أو ترتيب الهيدر */
+@media(max-width:640px){
+  header .brand{flex-wrap:nowrap!important;align-items:center!important;gap:8px!important;min-width:0!important}
+  html.tvd-in #tvMenuBtn{position:static!important;width:36px!important;height:36px!important;margin:0!important;flex:none!important}
+}
+
+/* v37: العنوان الرئيسي أغمق بشكل واضح من السطر الفرعي اللي تحته (العنوان #5e002d زي ما هو، والسطر بقى #8d6a7b) */
+#buttonsView .bt-head p{color:#8d6a7b!important}
+#buttonsView .bt-group>summary .tv-note{color:#8d6a7b!important;font-weight:600!important}
+/* v42: اسم القسم الكبير أغمق بوضوح من اسم الزرار الفرعي اللي تحتيه */
+#buttonsView .bt-group>summary>span:first-child{color:#360018!important}
+#buttonsView .bt-group>summary:after{color:#360018!important}
+#buttonsView .bt-where,#buttonsView .bt-where-t{color:#803d5c!important}
+#buttonsView .bt-chev{color:#803d5c!important}
+/* v37: استعادة للافتراضي لكل زرار لوحده، جوه سطر الزرار نفسه */
+#buttonsView .bt-reset-wrap{grid-column:1/-1!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;padding-top:2px!important}
+#buttonsView .bt-row-reset{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(184,154,104,.62);background:#fffdf9;color:#8d6a7b;font:inherit;font-size:12.5px;font-weight:700;padding:9px 14px;border-radius:10px;cursor:pointer;white-space:nowrap}
+#buttonsView .bt-row-reset:hover{background:rgba(184,154,104,.14);color:#5e002d;border-color:rgba(94,0,45,.35)}
+#buttonsView .bt-row-reset:active{transform:translateY(1px)}
+</style>
 <style id="tv-pt-help-css">
 #pagetitlesView .pt-help{margin:2px 0 0;font-size:11.5px;line-height:1.85;color:rgba(94,0,45,.62);font-weight:600}
 </style>
@@ -13889,7 +14150,43 @@ window.tvRealPreview = function (host, opts) {
   };
   var LABELS = {};
   function A() { return window.TevesAdmin; }
-  function load() {
+  function syncHeaderInDB(labels) {
+    var a = A();
+    if (!a || !a.request || !labels || !Object.keys(labels).length) return;
+    a.request('/rest/v1/site_settings?select=key,value&key=eq.header_settings')
+      .then(function (r) { return r.json(); })
+      .then(function (rows) {
+        var cur = null;
+        if (Array.isArray(rows) && rows[0] && rows[0].value) {
+          var v = rows[0].value;
+          if (typeof v === 'string') { try { v = JSON.parse(v); } catch (e) { v = null; } }
+          if (v && typeof v === 'object') cur = v;
+        }
+        var defNames = ['الرئيسية', 'المنتجات', 'وصل حديثاً', 'الأكثر مبيعاً', 'أقسام المنتجات', 'آراء العملاء', 'تواصلي معنا', 'السياسات'];
+        var defHrefs = ['#home', '#products', '#newArrivals', '#bestSellers', '#categories', '#reviews', '#contact', '#sitePolicies'];
+        var base = cur || { logoText: 'Teves', logoColor: '#5e002d', logoHoverColor: '#b89a68', logoSize: '34', navColor: '#5e002d', navSize: '15' };
+        var rawTxt = String(base.navText || '').trim();
+        var isOldDef = !rawTxt || rawTxt.replace(/\s*\|\s*/g, '|') === 'الرئيسية|أقسام المنتجات|تواصلي معنا';
+        var names = isOldDef ? defNames.slice() : rawTxt.split('|').map(function (x) { return x.trim(); });
+        var hrefs = isOldDef ? defHrefs.slice() : (Array.isArray(base.navHrefs) ? base.navHrefs.slice() : []);
+        var changed = false;
+        hrefs.forEach(function (h, i) {
+          if (h && labels[h] && h !== '#home' && h !== '#categories' && names[i] !== labels[h]) {
+            names[i] = labels[h];
+            changed = true;
+          }
+        });
+        if (!changed && !isOldDef) return;
+        var next = Object.assign({}, base, { navText: names.join(' | '), navHrefs: hrefs });
+        return a.request('/rest/v1/site_settings?on_conflict=key', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=representation' },
+          body: JSON.stringify([{ key: 'header_settings', value: JSON.stringify(next) }])
+        });
+      })
+      .catch(function () {});
+  }
+  function load(pushToHeader) {
     var a = A();
     if (!a || !a.request) return;
     a.request('/rest/v1/site_settings?select=key,value&key=in.(page_titles_settings,policies_hub_title)')
@@ -13914,29 +14211,42 @@ window.tvRealPreview = function (host, opts) {
         if (!LABELS['#reviews']) LABELS['#reviews'] = 'آراء عملائنا';
         if (!LABELS['#contact']) LABELS['#contact'] = 'تابعي عالم Teves';
         if (!LABELS['#sitePolicies']) LABELS['#sitePolicies'] = 'السياسات';
-        apply();
+        apply(!!pushToHeader);
+        if (pushToHeader) syncHeaderInDB(LABELS);
       })
       .catch(function () {});
   }
-  function apply() {
-    var sels = document.querySelectorAll('select.hd-nav-page');
-    Array.prototype.forEach.call(sels, function (sel) {
-      Array.prototype.forEach.call(sel.options, function (o) {
-        if (o.value === '__ext__') { o.textContent = 'يفتح: لينك خارجي'; return; }
-        var label = LABELS[o.value];
-        if (label) o.textContent = 'يفتح: ' + label;
-      });
+  function syncHeaderTab() {
+    var hv = document.getElementById('headerView');
+    if (!hv || !Object.keys(LABELS).length) return;
+    var changed = false;
+    hv.querySelectorAll('#hdNavRows .hd-nav-row').forEach(function (row) {
+      var pick = row.querySelector('.hd-nav-page');
+      var inp = row.querySelector('.hd-nav-name');
+      var href = pick ? pick.getAttribute('data-v') : '';
+      if (inp && href && LABELS[href] && href !== '#home' && href !== '#categories' && inp.value.trim() !== LABELS[href]) {
+        inp.value = LABELS[href];
+        changed = true;
+      }
     });
+    if (changed) {
+      var firstInp = hv.querySelector('#hdNavRows .hd-nav-name');
+      if (firstInp) firstInp.dispatchEvent(new Event('input', { bubbles: true }));
+    }
   }
-  window.tvRefreshPageLabels = function () { load(); };
-  load();
-  [1500, 4000].forEach(function (t) { setTimeout(load, t); });
+  function apply(pushToHeader) {
+    window.tvPageLabels = LABELS;
+    if (pushToHeader) syncHeaderTab();
+  }
+  window.tvRefreshPageLabels = function () { load(false); };
+  load(false);
+  [1500, 4000].forEach(function (t) { setTimeout(function () { load(false); }, t); });
   document.addEventListener('click', function (e) {
     var t = e.target;
     if (!t || !t.closest) return;
-    if (t.closest('#ptSaveBtn')) setTimeout(load, 1200);
-    if (t.closest('#polSave')) setTimeout(load, 1200);
-    if (t.closest('[data-v="header"]')) setTimeout(load, 500);
+    if (t.closest('#ptSaveBtn')) setTimeout(function () { load(true); }, 1200);
+    if (t.closest('#polSave')) setTimeout(function () { load(true); }, 1200);
+    if (t.closest('[data-v="header"]')) setTimeout(function () { load(false); }, 500);
   }, true);
   try { new MutationObserver(function () { apply(); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
 })();
