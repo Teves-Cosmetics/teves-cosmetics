@@ -4988,7 +4988,7 @@ window.TEVES_DEMO = (function () {
   
   const tabs = document.createElement('div');
   tabs.className = 'view-tabs'; tabs.id = 'viewTabs'; tabs.hidden = true;
-  tabs.innerHTML = '<button type="button" class="view-tab" data-v="products">المنتجات</button><button type="button" class="view-tab on" data-v="orders">الطلبات <span class="new-count" id="newCount" hidden>0</span></button><button type="button" class="view-tab" data-v="customers">العملاء</button><button type="button" class="view-tab" data-v="coupons">الكوبونات</button><button type="button" class="view-tab" data-v="shipping">الشحن</button><button type="button" class="view-tab" data-v="welcome">الإعلانات والرسالة</button><button type="button" class="view-tab" data-v="stats">الاحصائيات</button><button type="button" class="view-tab" data-v="siterev">آراء العملاء</button><button type="button" class="view-tab" data-v="policies">السياسات</button><button type="button" class="view-tab" data-v="homepage">الصفحة الرئيسية</button><button type="button" class="view-tab" data-v="pagetitles">عناوين الصفحات</button><button type="button" class="view-tab" data-v="cart">السلة</button><button type="button" class="view-tab" data-v="header">الهيدر</button><button type="button" class="view-tab" data-v="buttons">الأزرار</button>';
+  tabs.innerHTML = '<button type="button" class="view-tab" data-v="products">المنتجات</button><button type="button" class="view-tab on" data-v="orders">الطلبات <span class="new-count" id="newCount" hidden>0</span></button><button type="button" class="view-tab" data-v="customers">العملاء</button><button type="button" class="view-tab" data-v="coupons">الكوبونات</button><button type="button" class="view-tab" data-v="shipping">الشحن</button><button type="button" class="view-tab" data-v="welcome">الإعلانات والرسالة</button><button type="button" class="view-tab" data-v="stats">الاحصائيات</button><button type="button" class="view-tab" data-v="siterev">آراء العملاء</button><button type="button" class="view-tab" data-v="policies">السياسات</button><button type="button" class="view-tab" data-v="homepage">الصفحة الرئيسية</button><button type="button" class="view-tab" data-v="pagetitles">عناوين الصفحات</button><button type="button" class="view-tab" data-v="links">اللينكات</button><button type="button" class="view-tab" data-v="cart">السلة</button><button type="button" class="view-tab" data-v="header">الهيدر</button><button type="button" class="view-tab" data-v="buttons">الأزرار</button>';
   const ordersView = document.createElement('section');
   ordersView.id = 'ordersView'; ordersView.hidden = true;
   const siteRevView = document.createElement('section');
@@ -5011,6 +5011,8 @@ window.TEVES_DEMO = (function () {
   pagetitlesView.id = 'pagetitlesView'; pagetitlesView.hidden = true;
   const buttonsView = document.createElement('section');
   buttonsView.id = 'buttonsView'; buttonsView.hidden = true;
+  const linksView = document.createElement('section');
+  linksView.id = 'linksView'; linksView.hidden = true;
   const homeView = document.createElement('section');
   homeView.id = 'homeView'; homeView.hidden = true;
   const cartView = document.createElement('section');
@@ -5018,7 +5020,7 @@ window.TEVES_DEMO = (function () {
   const headerView = document.createElement('section');
   headerView.id = 'headerView'; headerView.hidden = true;
   tabs.style.alignItems = 'center'; 
-  panel.prepend(tabs); panel.appendChild(ordersView); panel.appendChild(siteRevView); panel.appendChild(couponsView); panel.appendChild(shippingView); panel.appendChild(welcomeView); panel.appendChild(customersView); panel.appendChild(statsView); panel.appendChild(policiesView); panel.appendChild(homepageView); panel.appendChild(pagetitlesView); panel.appendChild(buttonsView); panel.appendChild(homeView); panel.appendChild(cartView); panel.appendChild(headerView);
+  panel.prepend(tabs); panel.appendChild(ordersView); panel.appendChild(siteRevView); panel.appendChild(couponsView); panel.appendChild(shippingView); panel.appendChild(welcomeView); panel.appendChild(customersView); panel.appendChild(statsView); panel.appendChild(policiesView); panel.appendChild(homepageView); panel.appendChild(pagetitlesView); panel.appendChild(linksView); panel.appendChild(buttonsView); panel.appendChild(homeView); panel.appendChild(cartView); panel.appendChild(headerView);
 
   function blinkSave() {
     document.querySelectorAll('.ord-save').forEach((b) => { b.classList.remove('blink'); void b.offsetWidth; b.classList.add('blink'); });
@@ -5059,6 +5061,7 @@ window.TEVES_DEMO = (function () {
       else if (c === headerView) c.hidden = v !== 'header';
       else if (c === pagetitlesView) c.hidden = v !== 'pagetitles';
       else if (c === buttonsView) c.hidden = v !== 'buttons';
+      else if (c === linksView) c.hidden = v !== 'links';
 
       else if (v !== 'products') { if (c.dataset.wasHidden === undefined) c.dataset.wasHidden = c.hidden ? '1' : ''; c.hidden = true; }
       else if (c.dataset.wasHidden !== undefined) { c.hidden = c.dataset.wasHidden === '1'; delete c.dataset.wasHidden; }
@@ -8963,7 +8966,7 @@ window.TEVES_DEMO = (function () {
 
   var t = document.getElementById('viewTabs');
   if (!t) return;
-  var ORDER = ['orders', 'homepage', 'pagetitles', 'buttons', 'products', 'new', 'home', 'siterev', 'coupons', 'shipping', 'ads', 'welcome', 'customers', 'stats', 'policies'];
+  var ORDER = ['orders', 'products', 'coupons', 'siterev', 'homepage', 'new', 'shipping', 'links', 'buttons', 'ads', 'pagetitles', 'header', 'cart', 'welcome', 'customers', 'stats', 'policies'];
   function reorder() {
     try {
       var btns = Array.prototype.slice.call(t.querySelectorAll('.view-tab'));
@@ -9012,6 +9015,7 @@ window.TEVES_DEMO = (function () {
     '#tvDrawer .tvd-item:before{content:"";position:absolute;top:-3px;inset-inline:8px;height:1px;background:linear-gradient(90deg,rgba(184,154,104,0),rgba(184,154,104,.42) 14%,rgba(94,0,45,.2) 86%,rgba(94,0,45,0));pointer-events:none}' +
     '#tvDrawer .tvd-item:first-child:before{display:none}' +
     '#tvDrawer .tvd-item.on{background:rgba(184,154,104,.18);box-shadow:inset 3px 0 0 #b89a68}' +
+    '#tvDrawer .tvd-lbl{flex:1 1 auto;min-width:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
     '#tvDrawer .tvd-badge{min-width:20px;height:20px;border-radius:999px;background:#5e002d;color:#fff;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;padding:0 6px}' +
     '@media(max-width:899px){#viewTabs{display:none!important}#tvMenuBtn{display:inline-flex}}' +
     'body.tvd-locked #tvMenuBtn{display:none!important}' +
@@ -9059,6 +9063,7 @@ window.TEVES_DEMO = (function () {
       dot.setAttribute('aria-hidden', 'true');
       item.appendChild(dot);
       var span = document.createElement('span');
+      span.className = 'tvd-lbl';
       span.textContent = label;
       item.appendChild(span);
       if (b.dataset.v === 'orders') {
@@ -9921,7 +9926,6 @@ window.TEVES_DEMO = (function () {
   .hp-pv-viewport.mobile-mode{width:min(100%,275px);aspect-ratio:9/16;border-radius:28px;border:4px solid #5e002d}
   .hp-preview{position:absolute;top:0;left:0;transform-origin:top left;width:1280px;height:720px;direction:rtl;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:60px 40px;background-color:#faf4ed;background-size:cover;background-repeat:no-repeat;background-position:center center}
   .hp-preview.mobile-mode{width:390px;height:693px;padding:44px 22px}
-  .hp-preview:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 75% 60% at 50% 45%,rgba(255,253,250,.55),rgba(255,253,250,.15) 78%);pointer-events:none}
   .hp-preview-inner{position:relative;z-index:2;max-width:740px;display:flex;flex-direction:column;align-items:center;gap:8px}
   .hp-pv-text-zone{position:relative;display:inline-flex;flex-direction:column;align-items:center;gap:8px;max-width:100%;z-index:1}
   .hp-pv-text-zone.has-halo{text-shadow:0 2px 18px rgba(255,250,245,.42)}
@@ -10431,7 +10435,7 @@ window.TEVES_DEMO = (function () {
     if (pv) {
       pv.classList.toggle('mobile-mode', previewDevice === 'mobile');
       if (activeBg) {
-        pv.style.backgroundImage = 'linear-gradient(rgba(255,252,248,.20),rgba(255,246,240,.14)), url("' + activeBg + '")';
+        pv.style.backgroundImage = 'url("' + activeBg + '")';
       } else {
         pv.style.backgroundImage = 'linear-gradient(135deg,#f8efe7 0%,#efe0d2 55%,#e6d0be 100%)';
       }
@@ -10830,8 +10834,9 @@ window.TEVES_DEMO = (function () {
 
 
 <style id="tv-pagetitles-css">
-  #pagetitlesView,#pagetitlesView *{box-sizing:border-box}
+  #pagetitlesView,#pagetitlesView *,#linksView,#linksView *{box-sizing:border-box}
   #pagetitlesView{width:100%;max-width:100%;overflow-x:hidden}
+  #linksView{width:100%;max-width:100%;overflow-x:hidden}
   .pt-wrap{display:flex;flex-direction:column;gap:16px;width:100%;max-width:960px;margin:0 auto;padding-bottom:40px}
   .pt-head{background:linear-gradient(135deg,#fffdf9 0%,#faf3ea 100%);border:1px solid rgba(184,154,104,.5);border-radius:18px;padding:18px 20px;box-shadow:0 8px 24px rgba(94,0,45,.05)}
   .pt-head h2{margin:0;font-size:20px;font-weight:800;color:#5e002d}
@@ -10853,9 +10858,9 @@ window.TEVES_DEMO = (function () {
   .pt-footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;background:#fffdf9;border:1px solid rgba(184,154,104,.5);border-radius:16px;padding:14px 18px}
   .pt-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
   @media(min-width:680px){.pt-actions{width:auto;min-width:300px}}
-  #pagetitlesView .pt-btn{display:inline-flex;align-items:center;justify-content:center;padding:10px 16px;border-radius:12px!important;border:1px solid rgba(184,154,104,.75)!important;background:#fff!important;color:#5e002d!important;font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer;min-height:42px}
-  #pagetitlesView .pt-btn.primary,#pagetitlesView .pt-btn.primary:hover,#pagetitlesView .pt-btn.primary:focus,#pagetitlesView .pt-btn.primary:active{background:linear-gradient(135deg,#5e002d 0%,#7a0a3f 100%)!important;color:#fff!important;border-color:#5e002d!important}
-  #pagetitlesView .pt-btn.danger{color:#a12626!important;border-color:rgba(161,38,38,.4)!important;background:#fff8f8!important}
+  :is(#pagetitlesView,#linksView) .pt-btn{display:inline-flex;align-items:center;justify-content:center;padding:10px 16px;border-radius:12px!important;border:1px solid rgba(184,154,104,.75)!important;background:#fff!important;color:#5e002d!important;font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer;min-height:42px}
+  :is(#pagetitlesView,#linksView) .pt-btn.primary,:is(#pagetitlesView,#linksView) .pt-btn.primary:hover,:is(#pagetitlesView,#linksView) .pt-btn.primary:focus,:is(#pagetitlesView,#linksView) .pt-btn.primary:active{background:linear-gradient(135deg,#5e002d 0%,#7a0a3f 100%)!important;color:#fff!important;border-color:#5e002d!important}
+  :is(#pagetitlesView,#linksView) .pt-btn.danger{color:#a12626!important;border-color:rgba(161,38,38,.4)!important;background:#fff8f8!important}
 </style>
 <script id="tv-pagetitles-js">
 (function () {
@@ -10930,9 +10935,6 @@ window.TEVES_DEMO = (function () {
         '<div class="pt-card">' +
           '<div class="pt-card-top"><b>صفحة لينكات التواصل</b><span class="pt-badge on">ظاهرة في الموقع</span></div>' +
           '<div class="pt-field"><label for="pt_secSocialTitle">اسم الصفحة</label><input type="text" class="pt-input" id="pt_secSocialTitle" placeholder="تابعي عالم Teves"></div>' +
-          '<div class="pt-field"><label for="socEyebrow">الكلمة الصغيرة أعلى العنوان</label><input type="text" class="pt-input" id="socEyebrow" placeholder="STAY CONNECTED"></div>' +
-          '<div class="pt-field full"><label for="socSub">النص التوضيحي أسفل العنوان</label><input type="text" class="pt-input" id="socSub"></div>' +
-          '<div class="soc-editor"><div id="socLinks"></div><button id="socAddLink" type="button" class="pt-btn">+ إضافة زرار لينك</button></div>' +
         '</div>' +
 
         '<div class="pt-footer">' +
@@ -10944,6 +10946,7 @@ window.TEVES_DEMO = (function () {
         '</div>' +
       '</div>';
 
+    buildLinksUI();
     setupLinks();
     document.getElementById('ptSaveBtn').addEventListener('click', savePT);
     document.getElementById('ptResetBtn').addEventListener('click', async function () {
@@ -10982,19 +10985,41 @@ window.TEVES_DEMO = (function () {
       return b;
     });
   }
+  var SOC_ORD = ['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر'];
+  function socTitle(i) { return 'الزرار ' + (SOC_ORD[i] || ('رقم ' + (i + 1))); }
   function linkButton(b, i) {
     var uid = 'soc_link_' + i;
-    var title = {group:'زرار مجتمع فيسبوك',page:'زرار صفحة فيسبوك',tiktok:'زرار تيك توك'}[b.id] || 'زرار لينك ' + (i+1);
-    function field(f, label, attr) {
-      return '<div class="pt-field"><label for="' + uid + f + '">' + label + '</label><input class="pt-input" id="' + uid + f + '" data-soc-field="' + f + '" ' + attr + '></div>';
+    var title = socTitle(i);
+    function field(f, label, attr, cls) {
+      return '<div class="pt-field' + (cls ? ' ' + cls : '') + '"><label for="' + uid + f + '">' + label + '</label><input class="pt-input" id="' + uid + f + '" data-soc-field="' + f + '" ' + attr + '></div>';
     }
-    return '<section class="soc-row" data-soc-i="' + i + '"><div class="soc-top"><b>' + title + '</b>' +
-      '<label class="soc-check"><input type="checkbox" role="switch" data-soc-field="on"> ظاهر في الموقع</label>' +
-      (SOCIAL_BTNS.indexOf(b.id)<0 ? '<button class="pt-btn soc-remove" type="button" data-soc-remove aria-label="احذف زرار اللينك ' + (i+1) + '">حذف</button>' : '') + '</div>' +
-      '<div class="pt-grid">' + field('label','الكلام جوه الزرار','type="text" maxlength="100"') + field('url','اللينك','type="url" dir="ltr" placeholder="https://"') + field('waPhone','رقم الواتساب','type="tel" inputmode="tel" dir="ltr" placeholder="01XXXXXXXXX"') +
-      field('bg','لون الزرار','type="color"') + field('ink','لون الكلام','type="color"') + field('size','حجم الخط (px)','type="number" min="10" max="30" step="0.5"') +
-      '<div class="soc-logo"><label class="soc-check"><input type="checkbox" role="switch" data-soc-field="logo"> إضافة لوجو للزرار</label><div class="soc-picker" data-soc-picker><span data-soc-mark></span><div class="pt-field"><label for="' + uid + 'icon">اسم اللوجو</label><select class="pt-input" id="' + uid + 'icon" data-soc-field="icon">' +
-      Object.keys(SOCIAL_LABELS).map(function(k) { return '<option value="' + k + '">' + SOCIAL_LABELS[k] + '</option>'; }).join('') + '</select></div></div></div></div></section>';
+    function colorField(f, label) {
+      return '<div class="pt-field soc-color-field soc-full"><label for="' + uid + f + '">' + label + '</label>' +
+        '<div class="soc-color-wrap">' +
+          '<button type="button" class="soc-swatch" id="' + uid + f + 'Pick" data-tvpick-target="' + uid + f + '" aria-label="اختيار اللون"></button>' +
+          '<input type="text" class="soc-hex" id="' + uid + f + '" data-soc-field="' + f + '" data-soc-hex="' + f + '" maxlength="7" dir="ltr" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="#9c776e">' +
+        '</div></div>';
+    }
+    return '<section class="soc-row" data-soc-i="' + i + '">' +
+      '<div class="soc-top"><b>' + title + '</b>' +
+        '<label class="soc-check"><input type="checkbox" role="switch" data-soc-field="on"> ظاهر في الموقع</label>' +
+        (SOCIAL_BTNS.indexOf(b.id)<0 ? '<button class="pt-btn soc-remove" type="button" data-soc-remove data-tvnoask="1" aria-label="احذف الزرار ' + (i+1) + '">حذف</button>' : '') +
+      '</div>' +
+      '<div class="soc-fields">' +
+        field('label','الكلام جوه الزرار','type="text" maxlength="100"','soc-full') +
+        field('url','اللينك','type="url" dir="ltr" placeholder="https://"','soc-full') +
+        field('waPhone','رقم الواتساب','type="tel" inputmode="tel" dir="ltr" placeholder="01XXXXXXXXX"','soc-full') +
+        colorField('bg','لون الزرار') +
+        colorField('ink','لون الكلام') +
+        field('size','حجم الخط (px)','type="number" min="10" max="30" step="0.5"','soc-num') +
+        '<div class="soc-logo soc-full"><label class="soc-check"><input type="checkbox" role="switch" data-soc-field="logo"> إضافة لوجو للزرار</label>' +
+          '<div class="soc-picker" data-soc-picker>' +
+            '<div class="pt-field"><label for="' + uid + 'icon">اسم اللوجو</label><div class="soc-pick-row"><select class="pt-input" id="' + uid + 'icon" data-soc-field="icon">' +
+              Object.keys(SOCIAL_LABELS).map(function(k) { return '<option value="' + k + '">' + SOCIAL_LABELS[k] + '</option>'; }).join('') +
+            '</select><span class="soc-mark" data-soc-mark></span></div></div>' +
+          '</div>' +
+        '</div>' +
+      '</div></section>';
   }
   function paintLogo(row, b) {
     row.querySelector('[data-soc-picker]').hidden = !b.logo;
@@ -11007,6 +11032,8 @@ window.TEVES_DEMO = (function () {
     var host = document.getElementById('socLinks');
     if (!host) return;
     host.innerHTML = socialList.map(linkButton).join('');
+    var cnt = document.getElementById('socCountBadge');
+    if (cnt) cnt.textContent = socialList.length === 1 ? 'زرار واحد' : (socialList.length === 2 ? 'زرارين' : socialList.length + ' أزرار');
     host.querySelectorAll('[data-soc-i]').forEach(function(row, i) {
       var b = socialList[i];
       row.querySelectorAll('[data-soc-field]').forEach(function(el) {
@@ -11016,6 +11043,14 @@ window.TEVES_DEMO = (function () {
       });
       paintLogo(row, b);
     });
+    host.querySelectorAll('[data-soc-hex]').forEach(function(sp) {
+      var b2 = socialList[+sp.closest('[data-soc-i]').dataset.socI];
+      if (!b2) return;
+      var v = String(b2[sp.dataset.socHex] || '').toLowerCase();
+      sp.value = v;
+      var sw = sp.parentNode ? sp.parentNode.querySelector('.soc-swatch') : null;
+      if (sw) sw.style.background = v || '#fff';
+    });
     document.dispatchEvent(new Event('teves:social-preview'));
   }
   function setupLinks() {
@@ -11024,11 +11059,39 @@ window.TEVES_DEMO = (function () {
       var f = e.target.dataset.socField, row = e.target.closest('[data-soc-i]');
       if (!row || !f) return;
       var b = socialList[+row.dataset.socI];
+      if (f === 'bg' || f === 'ink') {
+        var hv = String(e.target.value || '').trim().toLowerCase();
+        var hOk = /^#[0-9a-f]{6}$/.test(hv);
+        var sw = e.target.parentNode ? e.target.parentNode.querySelector('.soc-swatch') : null;
+        if (sw && hOk) sw.style.background = hv;
+        e.target.classList.toggle('bad', !!hv && !hOk);
+        if (!hOk) return;
+        b[f] = hv;
+        document.dispatchEvent(new Event('teves:social-preview'));
+        return;
+      }
       b[f] = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
       if (f === 'logo' && b.logo && !b.icon) b.icon = row.querySelector('select').value;
       if (f === 'logo' || f === 'icon') paintLogo(row, b);
       document.dispatchEvent(new Event('teves:social-preview'));
     });
+    host.addEventListener('blur', function(e) {
+      var t = e.target;
+      if (!t || !t.dataset || !t.dataset.socHex) return;
+      var row = t.closest('[data-soc-i]');
+      if (!row) return;
+      var b = socialList[+row.dataset.socI];
+      if (!b) return;
+      var f = t.dataset.socHex;
+      var raw = String(t.value || '').trim();
+      if (raw && raw.charAt(0) !== '#') raw = '#' + raw;
+      if (/^#[0-9a-f]{6}$/i.test(raw)) { t.value = raw.toLowerCase(); b[f] = t.value; }
+      else { t.value = String(b[f] || '').toLowerCase(); }
+      t.classList.remove('bad');
+      var sw = t.parentNode ? t.parentNode.querySelector('.soc-swatch') : null;
+      if (sw) sw.style.background = String(b[f] || '#fff');
+      document.dispatchEvent(new Event('teves:social-preview'));
+    }, true);
     host.addEventListener('click', function(e) {
       var btn = e.target.closest('[data-soc-remove]');
       if (!btn) return;
@@ -11041,12 +11104,64 @@ window.TEVES_DEMO = (function () {
       drawLinks();
       host.lastElementChild.querySelector('[data-soc-field=label]').focus();
     });
+    var socSaveBtn = document.getElementById('socSaveBtn');
+    if (socSaveBtn) socSaveBtn.addEventListener('click', saveLinks);
+    var socReloadBtn = document.getElementById('socReloadBtn');
+    if (socReloadBtn) socReloadBtn.addEventListener('click', function () { loadLinks(true); });
     drawLinks();
   }
   window.tvSocialDraft = function() { return socialList; };
+  var linksLoaded = false;
+  async function loadLinks(force) {
+    if (!A()) return;
+    if (linksLoaded && !force) return;
+    try {
+      var res = await A().request('/rest/v1/site_settings?select=key,value');
+      var got = (res && typeof res.json === 'function') ? await res.json() : res;
+      var sm = {};
+      if (Array.isArray(got)) got.forEach(function (r) { if (r && r.key) sm[r.key] = r.value; });
+      if (sm[KEY]) {
+        try { var p = JSON.parse(sm[KEY]); if (p && typeof p === 'object') { state = Object.assign({}, DEFAULTS, p); syncInputs(); } } catch (e1) {}
+      }
+      socialState = state;
+      var bs = {};
+      try { if (sm.buttons_settings) bs = JSON.parse(sm.buttons_settings) || {}; } catch (e2) { bs = {}; }
+      btnState = bs;
+      syncSocialInputs();
+      linksLoaded = true;
+    } catch (e) {}
+  }
+  async function saveLinks() {
+    var ta = A();
+    var btn = document.getElementById('socSaveBtn');
+    if (btn) { btn.disabled = true; btn.textContent = 'جاري الحفظ...'; }
+    try {
+      var nextButtons = readSocialButtons();
+      readInputs();
+      var nextPT = Object.assign({}, state, { secSocialEyebrow: socVal('socEyebrow'), secSocialSub: socVal('socSub') });
+      var res = await ta.request('/rest/v1/site_settings?on_conflict=key', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=representation' },
+        body: JSON.stringify([
+          { key: KEY, value: JSON.stringify(nextPT) },
+          { key: 'buttons_settings', value: JSON.stringify(nextButtons) }
+        ])
+      });
+      if (res && res.ok === false) throw new Error('تعذر حفظ اللينكات');
+      state = nextPT; socialState = state;
+      btnState = nextButtons;
+      ta.showToast('تم حفظ اللينكات بنجاح');
+    } catch (err) {
+      ta.showToast((err && err.message) ? err.message : 'تعذر حفظ اللينكات');
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = 'حفظ اللينكات'; }
+    }
+  }
   function syncSocialInputs() {
-    document.getElementById('socEyebrow').value = socialState.secSocialEyebrow == null ? "STAY CONNECTED" : socialState.secSocialEyebrow;
-    document.getElementById('socSub').value = socialState.secSocialSub == null ? "المحتوى الجديد، المنتجات، والتحديثات الرسمية، تابعي صفحات Teves الرسمية على منصات التواصل" : socialState.secSocialSub;
+    var ey = document.getElementById('socEyebrow');
+    if (ey) ey.value = socialState.secSocialEyebrow == null ? "STAY CONNECTED" : socialState.secSocialEyebrow;
+    var sb = document.getElementById('socSub');
+    if (sb) sb.value = socialState.secSocialSub == null ? "المحتوى الجديد، المنتجات، والتحديثات الرسمية، تابعي صفحات Teves الرسمية على منصات التواصل" : socialState.secSocialSub;
     socialList = Array.isArray(btnState.socialButtons) ? btnState.socialButtons.map(function (b) {
       var oldWa = /^https:\/\/wa\.me\/([1-9][0-9]+)\/?(?:\?.*)?$/i.exec(b.url || '');
       return Object.assign({}, b, {on:b.on !== false, logo:b.logo == null ? !!b.icon : b.logo !== false, waPhone:b.waPhone || (b.icon === 'whatsapp' && oldWa ? '+' + oldWa[1] : '')});
@@ -11055,6 +11170,7 @@ window.TEVES_DEMO = (function () {
   }
   function readSocialButtons() {
     var out = Object.assign({}, SOC_DEF, btnState || {});
+    if (!socialList.length && btnState && Array.isArray(btnState.socialButtons)) { out.socialButtons = btnState.socialButtons; return out; }
     out.socialButtons = socialList.map(function(b,i) {
       var row = Object.assign({}, b, {label:String(b.label || '').trim(),url:String(b.url || '').trim()});
       if (!(row.logo && row.icon === 'whatsapp') && row.url && !/^(https:\/\/[^\s]+|tel:\+?[0-9][0-9(). -]*|mailto:[^\s@]+@[^\s@]+)$/i.test(row.url)) throw new Error('راجع لينك زرار رقم ' + (i+1) + '. استخدم https:// أو tel: أو mailto:');
@@ -11074,6 +11190,37 @@ window.TEVES_DEMO = (function () {
     el.textContent = (isHidden ? ('ملغية من الإدارة بسبب: ' + reason) : 'ظاهرة في الموقع') + (extra ? ' — ' + extra : '');
   }
 
+  function buildLinksUI() {
+    var lv = document.getElementById('linksView');
+    if (!lv || lv.dataset.built === '1') return;
+    lv.dataset.built = '1';
+    lv.innerHTML =
+      '<div class="pt-wrap">' +
+        '<div class="pt-head">' +
+          '<h2>اللينكات</h2>' +
+          '<p>كل زرار هنا بيظهر في قسم اللينكات آخر الصفحة الرئيسية. التعديل بيتحفظ من زرار «حفظ اللينكات» تحت، وبعدها حدّث صفحة الموقع عشان التغيير يظهر.</p>' +
+        '</div>' +
+        '<div class="pt-card">' +
+          '<div class="pt-card-top"><b>عنوان قسم اللينكات</b><span class="pt-badge on">ظاهرة في الموقع</span></div>' +
+          '<div class="pt-grid">' +
+            '<div class="pt-field"><label for="socEyebrow">الكلمة الصغيرة أعلى العنوان</label><input type="text" class="pt-input" id="socEyebrow" placeholder="STAY CONNECTED"></div>' +
+            '<div class="pt-field full"><label for="socSub">النص التوضيحي أسفل العنوان</label><input type="text" class="pt-input" id="socSub"></div>' +
+          '</div>' +
+          '<div class="pg-pv tv-gpv" id="socLinksPv"></div>' +
+        '</div>' +
+        '<div class="pt-card">' +
+          '<div class="pt-card-top"><b>أزرار اللينكات</b><span class="pt-badge on" id="socCountBadge"></span></div>' +
+          '<div class="soc-editor"><div id="socLinks"></div><button id="socAddLink" type="button" class="pt-btn">+ إضافة زرار جديد</button></div>' +
+        '</div>' +
+        '<div class="pt-footer">' +
+          '<span style="font-size:13px;font-weight:600;color:rgba(94,0,45,.78)">احفظ التعديلات لتطبيقها فورًا على المتجر.</span>' +
+          '<div class="pt-actions">' +
+            '<button type="button" class="pt-btn" id="socReloadBtn">إلغاء التعديلات</button>' +
+            '<button type="button" class="pt-btn primary" id="socSaveBtn">حفظ اللينكات</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+  }
   function syncInputs() {
     Object.keys(DEFAULTS).forEach(function (k) {
       var el = document.getElementById('pt_' + k);
@@ -11182,6 +11329,10 @@ window.TEVES_DEMO = (function () {
       buildUI();
       loadAndCheckStatus();
     }
+    if (e.detail === 'links') {
+      buildUI();
+      loadLinks(false);
+    }
   });
   if (!view.hidden) {
     buildUI();
@@ -11279,11 +11430,6 @@ window.TEVES_DEMO = (function () {
       { id: 'back_cart', place: 'زرار «رجوع للعربة» في صفحة الطلب بعد الشراء', label: 'رجوع للعربة', bg: '#ffffff', fg: '#5e002d' },
       { id: 'retry_order', place: 'زرار «إعادة المحاولة» اللي بيظهر لو الطلب ما تمّش', label: 'إعادة المحاولة', bg: '#ffffff', fg: '#5e002d' }
     ] },
-    { name: 'أزرار السوشيال (آخر الصفحة)', items: [
-      { legacy: 'socialGroup', place: 'زرار مجتمع فيسبوك في قسم «تابعي عالم Teves» آخر الصفحة', label: LEGACY_DEF.socialGroupText, bg: '#9c776e', fg: '#ffffff', url: 1, ico: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2-.1-2 0-3.4 1.2-3.4 3.5V11H8.5v3h2.4v7z"/></svg>' },
-      { legacy: 'socialPage', place: 'زرار صفحة فيسبوك في قسم «تابعي عالم Teves» آخر الصفحة', label: LEGACY_DEF.socialPageText, bg: '#9c776e', fg: '#ffffff', url: 1, ico: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2-.1-2 0-3.4 1.2-3.4 3.5V11H8.5v3h2.4v7z"/></svg>' },
-      { legacy: 'socialTikTok', place: 'زرار تيك توك في قسم «تابعي عالم Teves» آخر الصفحة', label: LEGACY_DEF.socialTikTokText, bg: '#9c776e', fg: '#ffffff', url: 1, ico: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>' }
-    ] }
   ];
   var LEGACY_MAP = {
     cart: { t: 'cartText', bg: 'cartColor' },
@@ -11423,7 +11569,7 @@ window.TEVES_DEMO = (function () {
     if (btn) { btn.disabled = true; btn.textContent = 'جاري الحفظ...'; }
     try {
       collect();
-      var bad = [['socialGroupUrl', 'زرار مجتمع فيسبوك'], ['socialPageUrl', 'زرار صفحة فيسبوك'], ['socialTikTokUrl', 'زرار تيك توك']];
+      var bad = [['socialGroupUrl', 'الزرار الأول'], ['socialPageUrl', 'الزرار الثاني'], ['socialTikTokUrl', 'الزرار الثالث']];
       for (var i = 0; i < bad.length; i++) {
         var v = legacy[bad[i][0]];
         if (v && !/^(https:\/\/|tel:|mailto:)/i.test(v)) throw new Error('رابط ' + bad[i][1] + ' لازم يبدأ بـ https://');
@@ -11777,6 +11923,11 @@ window.TEVES_DEMO = (function () {
 .pg-save[disabled]{opacity:.6}
 .pg-pv{border:1px dashed rgba(184,154,104,.6);border-radius:14px;padding:14px;display:flex;align-items:center;justify-content:center;background:#faf6f2;min-height:76px;overflow:visible}
 .pg-pv .bt-live{display:inline-flex;align-items:center;max-width:100%}
+.hd-nav-rows{display:flex;flex-direction:column;gap:8px}
+.hd-nav-row{display:flex;gap:8px;align-items:center}
+.hd-nav-row input[type=text]{flex:1;min-width:0}
+.hd-nav-del{border:1px solid rgba(161,38,38,.4);background:#fff8f8;color:#a12626;border-radius:10px;padding:9px 14px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;flex:none}
+.pg-add{border:1px dashed rgba(184,154,104,.85);background:#fffdf9;color:#5e002d;border-radius:10px;padding:10px 16px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;align-self:flex-start}
 #cartView .pg-wrap{max-width:1040px}
 .ct-mock-wrap{max-width:430px;margin:0 auto}
 .ct-mock{border:1px solid rgba(184,154,104,.55);border-radius:18px;background:#fdfaf6;padding:16px;display:flex;flex-direction:column;gap:11px;font:600 13px Cairo,system-ui,sans-serif;color:#3a2118;box-shadow:0 10px 26px rgba(94,0,45,.06)}
@@ -11821,6 +11972,7 @@ window.TEVES_DEMO = (function () {
     receiptTitle: 'رفع صورة التحويل على الموقع',
     receiptHint: 'ارفع صورة إيصال إنستاباي هنا ثم أرسل كود الطلب على واتساب',
     receiptPick: 'ارفع صورة الإيصال',
+    receiptWa: 'إرسال صورة التحويل عبر واتساب',
     receiptConfirm: 'أؤكد أنني قرأت التعليمات، وأن صورة الإيصال التي رفعتها هي صورة تحويل إنستاباي الحقيقي',
     checkout: 'تأكيد الطلب',
     retry: 'إعادة المحاولة',
@@ -11845,15 +11997,15 @@ window.TEVES_DEMO = (function () {
     ['couponBtn', 'كلام زرار تطبيق الكوبون', 'text', 0],
     ['sumOrder', 'سطر إجمالي الطلب', 'text', 0],
     ['sumDiscount', 'سطر خصم الكوبون', 'text', 0],
-    ['sumShip', 'سطر الشحن', 'text', 0],
+    ['sumShip', 'سطر مبلغ الشحن', 'text', 0],
     ['sumTotal', 'سطر الإجمالي النهائي', 'text', 0],
     ['payMethod', 'عنوان طريقة إتمام الطلب', 'text', 0],
     ['receiptTitle', 'عنوان رفع صورة التحويل', 'text', 0],
     ['receiptHint', 'تعليمات رفع الصورة', 'textarea', 1],
     ['receiptPick', 'كلام زرار رفع الصورة', 'text', 0],
+    ['receiptWa', 'كلام زر إرسال الصورة على واتساب', 'text', 0],
     ['receiptConfirm', 'كلام الإقرار قبل تأكيد الطلب', 'textarea', 1],
     ['checkout', 'كلام الزرار الكبير «تأكيد الطلب»', 'text', 0],
-    ['retry', 'كلام زرار «إعادة المحاولة»', 'text', 0],
     ['failMsg', 'رسالة فشل تأكيد الطلب', 'textarea', 1]
   ];
 
@@ -11882,17 +12034,16 @@ window.TEVES_DEMO = (function () {
       ctCard('خانة كود الخصم', 'الكلام اللي جوه خانة الكود وكلام زرار تطبيقه.',
         [['couponLabel', 'كلام خانة كود الخصم', 'text', 1], ['couponBtn', 'كلام زرار تطبيق الكوبون', 'text', 1]], 'ctPvCoupon') +
       ctCard('الإجمالي والخصم والشحن', 'أسماء السطور اللي بتظهر تحت بعض في آخر السلة. الأرقام في المعاينة تجريبية للشكل بس.',
-        [['sumOrder', 'سطر إجمالي الطلب', 'text', 1], ['sumDiscount', 'سطر خصم الكوبون', 'text', 1], ['sumShip', 'سطر الشحن', 'text', 1], ['sumTotal', 'سطر الإجمالي النهائي', 'text', 1]], 'ctPvSum') +
+        [['sumOrder', 'سطر إجمالي الطلب', 'text', 1], ['sumDiscount', 'سطر خصم الكوبون', 'text', 1], ['sumShip', 'سطر مبلغ الشحن', 'text', 1], ['sumTotal', 'سطر الإجمالي النهائي', 'text', 1]], 'ctPvSum') +
       ctCard('طريقة إتمام الطلب ورفع صورة التحويل', 'العنوان والتعليمات اللي العميل بيقراها قبل ما يرفع صورة التحويل.',
-        [['payMethod', 'عنوان طريقة إتمام الطلب', 'text', 1], ['receiptTitle', 'عنوان رفع صورة التحويل', 'text', 1], ['receiptHint', 'تعليمات رفع الصورة', 'textarea', 1], ['receiptPick', 'كلام زرار رفع الصورة', 'text', 1], ['receiptConfirm', 'كلام الإقرار قبل تأكيد الطلب', 'textarea', 1]], 'ctPvReceipt') +
+        [['payMethod', 'عنوان طريقة إتمام الطلب', 'text', 1], ['receiptTitle', 'عنوان رفع صورة التحويل', 'text', 1], ['receiptHint', 'تعليمات رفع الصورة', 'textarea', 1], ['receiptPick', 'كلام زرار رفع الصورة', 'text', 1], ['receiptWa', 'كلام زر إرسال الصورة على واتساب', 'text', 1], ['receiptConfirm', 'كلام الإقرار قبل تأكيد الطلب', 'textarea', 1]], 'ctPvReceipt') +
       '<div class="pg-card"><h3>الزرار الكبير ورسالة الخطأ</h3>' +
-        '<p class="pg-note">كلام الزرار اللي بيأكد الطلب ولونه، وكلام زرار إعادة المحاولة ورسالة الفشل.</p>' +
+        '<p class="pg-note">كلام الزرار اللي بيأكد الطلب ولونه، ورسالة الفشل اللي بتظهر للعميل في نافذة تنبيه وسط الشاشة.</p>' +
         '<div class="pg-grid">' +
         fieldHTML('checkout', 'كلام الزرار الكبير «تأكيد الطلب»', 'text', 1) +
-        fieldHTML('retry', 'كلام زرار «إعادة المحاولة»', 'text', 1) +
         fieldHTML('failMsg', 'رسالة فشل تأكيد الطلب', 'textarea', 1) +
-        '<div class="pg-field"><label for="ct_btnBg">لون الزرار</label><input type="color" id="ct_btnBg" data-k="btnBg"></div>' +
-        '<div class="pg-field"><label for="ct_btnFg">لون الكلام على الزرار</label><input type="color" id="ct_btnFg" data-k="btnFg"></div>' +
+        '<div class="pg-field"><label for="ct_btnBg">لون زر تأكيد الطلب</label><input type="color" id="ct_btnBg" data-k="btnBg"></div>' +
+        '<div class="pg-field"><label for="ct_btnFg">لون الكلام على زر تأكيد الطلب</label><input type="color" id="ct_btnFg" data-k="btnFg"></div>' +
         '</div><div class="pg-pv ct-pv" id="ctPvBtn"></div></div>' +
       '<div class="pg-actions"><button type="button" class="pg-save" id="ctSave">حفظ السلة</button></div>' +
       '</div>';
@@ -11907,7 +12058,7 @@ window.TEVES_DEMO = (function () {
       '<div class="pg-field"><label for="hd_logoColor">لون اللوجو</label><input type="color" id="hd_logoColor" data-k="logoColor"></div>' +
       '</div></div>' +
       '<div class="pg-card"><h3>كلام الهيدر (لينكات القائمة)</h3><div class="pg-grid">' +
-      '<div class="pg-field pg-full"><label for="hd_navText">كلام اللينكات، افصل بينهم بعلامة |</label><input type="text" id="hd_navText" data-k="navText"></div>' +
+      '<div class="pg-field pg-full"><label>كلام اللينكات (كل لينك في خانة لوحده)</label><div class="hd-nav-rows" id="hdNavRows"></div><button type="button" class="pg-add" id="hdNavAdd">+ إضافة لينك</button></div>' +
       '<div class="pg-field"><label for="hd_navSize">حجم كلام الهيدر</label><input type="text" id="hd_navSize" data-k="navSize" inputmode="numeric"></div>' +
       '<div class="pg-field"><label for="hd_navColor">لون كلام الهيدر</label><input type="color" id="hd_navColor" data-k="navColor"></div>' +
       '<div class="pg-field pg-full"><label>معاينة الهيدر</label><div class="pg-pv" id="hdPreview" style="gap:18px;flex-wrap:wrap"></div></div>' +
@@ -11916,6 +12067,40 @@ window.TEVES_DEMO = (function () {
       '</div>';
   }
 
+  function splitNav(t) {
+    return String(t == null ? '' : t).split('|').map(function (x) { return x.trim(); });
+  }
+  function navValues(root) {
+    return Array.prototype.slice.call(root.querySelectorAll('#hdNavRows input[type=text]')).map(function (i) { return String(i.value || '').trim(); });
+  }
+  function addNavRow(root, v) {
+    var host = root.querySelector('#hdNavRows');
+    if (!host) return null;
+    var row = document.createElement('div');
+    row.className = 'hd-nav-row';
+    var inp = document.createElement('input');
+    inp.type = 'text';
+    inp.value = v || '';
+    inp.setAttribute('placeholder', 'اسم اللينك زي ما يظهر في الهيدر');
+    var del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'hd-nav-del';
+    del.textContent = 'حذف';
+    del.setAttribute('data-tvnoask', '1');
+    del.setAttribute('aria-label', 'احذف اللينك');
+    row.appendChild(inp);
+    row.appendChild(del);
+    host.appendChild(row);
+    return row;
+  }
+  function renderNavRows(root, list) {
+    var host = root.querySelector('#hdNavRows');
+    if (!host) return;
+    host.innerHTML = '';
+    var arr = (Array.isArray(list) ? list : []).filter(function (t, i, a) { return !(t === '' && a.length > 1); });
+    if (!arr.length) arr = [''];
+    arr.forEach(function (v) { addNavRow(root, v); });
+  }
   function fill(root, obj) {
     root.querySelectorAll('[data-k]').forEach(function (el) {
       var k = el.dataset.k;
@@ -11935,6 +12120,32 @@ window.TEVES_DEMO = (function () {
     var el = root.querySelector('#ct_' + k);
     var v = el ? String(el.value || '').trim() : '';
     return v || CART_DEF[k] || '';
+  }
+
+  function paintFailPopup(doc, msg) {
+    if (!doc || !doc.body) return;
+    var bar = doc.getElementById('orderError');
+    if (bar) bar.style.display = 'none';
+    var host = doc.querySelector('.cart-drawer') || doc.querySelector('.tv-rp-root') || doc.body;
+    var modal = doc.getElementById('tvFailPv');
+    if (!modal) {
+      modal = doc.createElement('div');
+      modal.id = 'tvFailPv';
+      modal.className = 'cart-alert-modal';
+      modal.setAttribute('role', 'alertdialog');
+      modal.innerHTML = '<div class="cart-alert-card">' +
+        '<div class="cart-alert-ico" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="13"></line><line x1="12" y1="16.5" x2="12" y2="16.6"></line></svg></div>' +
+        '<p class="cart-alert-msg" id="tvFailMsg"></p>' +
+        '<button type="button" class="btn btn-primary cart-alert-ok" id="tvFailOk">موافق</button>' +
+        '</div>';
+      modal.style.position = 'absolute';
+      modal.style.inset = '0';
+      host.style.position = 'relative';
+      host.style.minHeight = '270px';
+      host.appendChild(modal);
+    }
+    var m = doc.getElementById('tvFailMsg');
+    if (m) m.textContent = msg;
   }
 
   function paintCart(root) {
@@ -11957,11 +12168,13 @@ window.TEVES_DEMO = (function () {
           var first=label.firstChild; if (first && first.nodeType===3) first.nodeValue=ctVal(root,'payMethod')+' ';
           set('.completion-mode-btn[data-mode=site] strong','receiptTitle'); set('.completion-mode-btn[data-mode=site] small','receiptHint');
           set('#receiptPickLabel','receiptPick');
+          set('.completion-mode-btn[data-mode=whatsapp] strong','receiptWa');
           set('#paymentConfirmationText','receiptConfirm');
         }
         if (id==='ctPvBtn') {
-          set('#checkoutLabel','checkout'); set('#orderRetry','retry'); set('#orderError > span','failMsg');
+          set('#checkoutLabel','checkout');
           var btn=doc.querySelector('#checkoutButton'); btn.style.setProperty('background',ctVal(root,'btnBg'),'important');btn.style.setProperty('color',ctVal(root,'btnFg'),'important');
+          paintFailPopup(doc, ctVal(root,'failMsg'));
         }
       });
     });
@@ -11972,7 +12185,8 @@ window.TEVES_DEMO = (function () {
     var logo = (root.querySelector('#hd_logoText') || {}).value || HEAD_DEF.logoText;
     var logoColor = (root.querySelector('#hd_logoColor') || {}).value || HEAD_DEF.logoColor;
     var logoSize = parseInt((root.querySelector('#hd_logoSize') || {}).value, 10) || 34;
-    var nav = (root.querySelector('#hd_navText') || {}).value || HEAD_DEF.navText;
+    var navVals = navValues(root).filter(function (t) { return t; });
+    var nav = navVals.length ? navVals.join(' | ') : HEAD_DEF.navText;
     var navColor = (root.querySelector('#hd_navColor') || {}).value || HEAD_DEF.navColor;
     var navSize = parseInt((root.querySelector('#hd_navSize') || {}).value, 10) || 15;
     var links = nav.split('|').map(function (t) { return '<span>' + esc(t.trim()) + '</span>'; }).join('');
@@ -12036,13 +12250,30 @@ window.TEVES_DEMO = (function () {
     var saved = null;
     loadKey(HEAD_KEY).then(function (v) {
       saved = v;
-      fill(view, Object.assign({}, HEAD_DEF, v || {}));
+      var data = Object.assign({}, HEAD_DEF, v || {});
+      fill(view, data);
+      renderNavRows(view, splitNav(data.navText));
       paintHeader(view);
     });
-    fill(view, HEAD_DEF); paintHeader(view);
+    fill(view, HEAD_DEF); renderNavRows(view, splitNav(HEAD_DEF.navText)); paintHeader(view);
     view.addEventListener('input', function () { paintHeader(view); });
+    view.querySelector('#hdNavAdd').addEventListener('click', function () {
+      var row = addNavRow(view, '');
+      var inp = row ? row.querySelector('input') : null;
+      if (inp) inp.focus();
+      paintHeader(view);
+    });
+    view.querySelector('#hdNavRows').addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('.hd-nav-del') : null;
+      if (!b) return;
+      var row = b.closest('.hd-nav-row');
+      if (row && row.parentNode) row.parentNode.removeChild(row);
+      if (!view.querySelector('#hdNavRows .hd-nav-row')) addNavRow(view, '');
+      paintHeader(view);
+    });
     view.querySelector('#hdSave').addEventListener('click', function () {
       var data = Object.assign({}, HEAD_DEF, saved || {}, read(view));
+      data.navText = navValues(view).filter(function (t) { return t; }).join(' | ');
       saveKey(HEAD_KEY, data, view.querySelector('#hdSave'));
     });
   }
@@ -12096,7 +12327,7 @@ window.TEVES_DEMO = (function () {
 </script>
 <style id="tv-even-css">
 /* even grid pass: the older pages share the same rhythm as the cart and header pages */
-#homepageView .hp-wrap,#pagetitlesView .pt-wrap,#buttonsView .bt-wrap,#policiesView .pol-wrap,#statsView .st-wrap,#customersView .cu-wrap,#newView .cp-wrap,#couponsView .cp-wrap,#shippingView .cp-wrap,#welcomeView .cp-wrap{width:100%;max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+#homepageView .hp-wrap,#pagetitlesView .pt-wrap,#linksView .pt-wrap,#buttonsView .bt-wrap,#policiesView .pol-wrap,#statsView .st-wrap,#customersView .cu-wrap,#newView .cp-wrap,#couponsView .cp-wrap,#shippingView .cp-wrap,#welcomeView .cp-wrap{width:100%;max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
 .pt-grid,.cp-form,.wl-two,.bt-row-fields,.hp-grid,.st-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;align-items:start}
 .pt-card,.hp-card,.hp-text-item,.pol-card,.st-card,.cp-form,.wl-form,.tk-card{background:#fff;border:1px solid rgba(184,154,104,.45);border-radius:16px;padding:16px;box-shadow:0 6px 20px rgba(94,0,45,.04)}
 .pt-card,.hp-card,.hp-text-item,.pol-card,.st-card{display:flex;flex-direction:column;gap:14px}
@@ -12175,7 +12406,7 @@ window.TEVES_DEMO = (function () {
     ['قسم المنتجات والآراء', 'الأزرار اللي حوالين شبكة المنتجات والآراء في الصفحة الرئيسية.'],
     ['السلة ونافذة المنتج', 'الأزرار اللي جوه السلة وجوه النافذة اللي بتفتح على المنتج.'],
     ['صفحة الطلب بعد الشراء', 'الأزرار اللي العميل بيشوفها بعد ما يخلص الطلب.'],
-    ['أزرار السوشيال (آخر الصفحة)', 'زرارات صفحات السوشيال في آخر الموقع، وتقدر تغيّر اللينك بتاع كل واحد.'],
+    ['اللينكات', 'زرارات صفحات السوشيال في آخر الموقع: الكلام اللي على الزر ولونه ولينكه أو رقم الواتساب واللوجو، مع إضافة زرار جديد أو إخفائه أو حذفه.'],
     ['شريط الإعلانات', 'الشريط اللي بيمشي فوق في الموقع. من هنا تغيّر كلامه ولونه وسرعته، وتقدر تقفله خالص.'],
     ['آراء العملاء في الموقع (نصية)', 'الآراء اللي بتظهر تحت المنتجات. اكتبها بإيدك، أو استورد الآراء اللي العملاء بعتوها.'],
     ['كوبونات الخصم', 'الكوبونات اللي العميل بيكتبها في السلة عشان ياخد خصم. كل كوبون له كود ونوع خصم (نسبة أو مبلغ) ومدة.'],
@@ -12422,31 +12653,46 @@ window.tvRealPreview = function (host, opts) {
 <style id="tv-verified-sizing-css">
 #couponsView .cp-form>.tv-gpv,#shippingView [data-ship-preview]{min-width:0;max-width:100%}
 #shippingView .cp-form>.sh-field:has(#shPrev){grid-column:1/-1}
-#pagetitlesView .soc-row .pt-input,#shippingView .sh-field input:not([type=checkbox]),#shippingView .sh-field textarea{min-height:44px}
+#linksView .soc-row .pt-input,#shippingView .sh-field input:not([type=checkbox]),#shippingView .sh-field textarea{min-height:44px}
 #shippingView .sh-field .sh-flow-ta{min-height:40px}
 @media(max-width:640px){
-#couponsView .cp-form,#shippingView .cp-form,#pagetitlesView .soc-row .pt-grid{grid-template-columns:minmax(0,1fr)!important}
+#couponsView .cp-form,#shippingView .cp-form{grid-template-columns:minmax(0,1fr)!important}
 #couponsView .cp-form>.cp-f>div[style*="repeat(3"]{grid-template-columns:repeat(3,minmax(0,1fr))!important}
-#couponsView .cp-f input,#couponsView .cp-f select,#shippingView .sh-field input:not([type=checkbox]),#shippingView .sh-field textarea,#pagetitlesView .soc-row input:not([type=checkbox]),#pagetitlesView .soc-row select,#policiesView .pol-row input,#policiesView .pol-row textarea,#cartView .pg-field input,#cartView .pg-field textarea{font-size:16px}
+#couponsView .cp-f input,#couponsView .cp-f select,#shippingView .sh-field input:not([type=checkbox]),#shippingView .sh-field textarea,#linksView .soc-row input:not([type=checkbox]),#linksView .soc-row select,#policiesView .pol-row input,#policiesView .pol-row textarea,#cartView .pg-field input,#cartView .pg-field textarea{font-size:16px}
 #couponsView .cp-form button,#shippingView .cp-form .ord-btn,#policiesView .pol-actions .ord-btn{min-height:44px}
 }
 </style>
-<style id="tv-social-editor-css">#pagetitlesView .soc-editor{order:3;display:grid;gap:12px}
-#pagetitlesView #socLinks{display:grid;gap:12px}
-#pagetitlesView .soc-row{display:grid;gap:12px;border:1px solid rgba(184,154,104,.42);border-radius:14px;padding:14px;background:#fff;min-width:0}
-#pagetitlesView .soc-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
-#pagetitlesView .soc-top b{font-size:14px;color:#5e002d}
-#pagetitlesView .soc-check{display:flex;align-items:center;gap:8px;min-height:34px;font-size:13px;font-weight:700;color:#5e002d;cursor:pointer}
-#pagetitlesView .soc-check input{appearance:none;margin:0;width:34px;height:20px;border-radius:20px;position:relative;background:#e6d7da;border:1px solid #a67986;box-sizing:border-box;cursor:pointer;flex:none}
-#pagetitlesView .soc-check input:checked{background:#5e002d;border-color:#5e002d}
-#pagetitlesView .soc-check input::after{content:'';display:block;position:absolute;inset-block-start:2px;inset-inline-start:2px;width:14px;height:14px;border-radius:50%;background:white}
-#pagetitlesView .soc-check input:checked::after{inset-inline-start:16px}
-#pagetitlesView .soc-logo{display:grid;gap:5px}
-#pagetitlesView .soc-picker{display:grid;grid-template-columns:32px minmax(0,1fr);align-items:end;gap:8px;color:#5e002d}
-#pagetitlesView .soc-picker[hidden],#pagetitlesView .soc-row .pt-field[hidden]{display:none}
-#pagetitlesView .soc-picker>span{display:grid;place-items:center;height:42px}
-#pagetitlesView #socAddLink{justify-self:start;color:#5e002d}
-#pagetitlesView .soc-remove{color:#8c2343;font-size:12px;padding:4px 10px}
+<style id="tv-social-editor-css">#linksView .soc-editor{display:grid;gap:12px}
+#linksView #socLinks{display:grid;gap:12px}
+#linksView .soc-row{display:grid;gap:12px;border:1px solid rgba(184,154,104,.42);border-radius:14px;padding:14px;background:#fff;min-width:0}
+#linksView .soc-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#linksView .soc-fields>.soc-full{grid-column:1/-1}
+#linksView .soc-fields>.pt-field{min-width:0}
+#linksView .soc-color-field .soc-color-wrap{display:flex;align-items:center;gap:10px;min-height:44px}
+#linksView .soc-swatch{flex:none;width:52px;height:44px;border:1px solid rgba(184,154,104,.75);border-radius:10px;background:#fff;cursor:pointer;box-sizing:border-box;box-shadow:inset 0 0 0 2px #fff}
+#linksView input.soc-hex{flex:1 1 auto;min-width:0;height:44px;padding:0 12px;border:1px solid rgba(184,154,104,.75);border-radius:10px;background:#fff;font:700 13px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:#5e002d;letter-spacing:.04em;direction:ltr;text-align:left;box-sizing:border-box}
+#linksView input.soc-hex.bad{border-color:#a12626;color:#a12626}
+#linksView .soc-logo{display:grid;gap:10px;padding-top:12px;border-top:1px dashed rgba(184,154,104,.45)}
+#linksView .soc-picker{display:block}
+#linksView .soc-pick-row{display:flex;align-items:center;gap:10px}
+#linksView .soc-pick-row select{flex:1 1 auto;min-width:0}
+#linksView .soc-mark{display:grid;place-items:center;width:52px;height:44px;border:1px solid rgba(184,154,104,.6);border-radius:10px;background:#faf4ec;color:#5e002d}
+#linksView .soc-mark svg{width:22px;height:22px;display:block}
+#linksView .soc-top .soc-check{margin-inline-start:auto}
+#linksView .soc-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+#linksView .soc-top b{font-size:14px;color:#5e002d}
+#linksView .soc-check{display:flex;align-items:center;gap:8px;min-height:34px;font-size:13px;font-weight:700;color:#5e002d;cursor:pointer}
+#linksView .soc-check input{appearance:none;margin:0;width:34px;height:20px;border-radius:20px;position:relative;background:#e6d7da;border:1px solid #a67986;box-sizing:border-box;cursor:pointer;flex:none}
+#linksView .soc-check input:checked{background:#5e002d;border-color:#5e002d}
+#linksView .soc-check input::after{content:'';display:block;position:absolute;inset-block-start:2px;inset-inline-start:2px;width:14px;height:14px;border-radius:50%;background:white}
+#linksView .soc-check input:checked::after{inset-inline-start:16px}
+#linksView .soc-logo{display:grid;gap:5px}
+#linksView .soc-picker{display:block;color:#5e002d}
+#linksView .soc-pick-row{gap:8px}
+#linksView .soc-picker[hidden],#linksView .soc-row .pt-field[hidden]{display:none}
+#linksView .soc-pick-row .soc-mark{height:42px}
+#linksView #socAddLink{justify-self:start;color:#5e002d}
+#linksView .soc-remove{color:#8c2343;font-size:12px;padding:4px 10px}
 </style>
 <script id="tv-group-pv-js">
 (function () {
@@ -12512,8 +12758,8 @@ window.tvRealPreview = function (host, opts) {
         : /pt_secBest/.test(first) ? 'head_bestSellers'
         : /pt_secProducts/.test(first) ? 'head_products'
         : /pt_secReviews/.test(first) ? 'head_reviews'
-        : /pt_secSocial/.test(first) ? 'social' : '';
-      if (!key) { set(box, ''); return; }
+        : '';
+      if (!key) { box.remove(); return; }
       var apply = function (doc) {
         var q = function (sel) { return doc.querySelector(sel); };
         var setT = function (sel, v) { var e = q(sel); if (e) e.textContent = v || ''; };
@@ -12530,9 +12776,11 @@ window.tvRealPreview = function (host, opts) {
           setT('.section-head h2', title);
           setT('.section-head p', sub);
         } else if (key === 'social') {
-          setT('.social-intro .eyebrow', val('socEyebrow'));
+          var eyb = q('.social-intro .eyebrow');
+      if (eyb) { var evv = val('socEyebrow').trim(); eyb.textContent = evv; eyb.hidden = !evv; eyb.style.display = evv ? 'inline-flex' : 'none'; }
           setT('.social-intro h2', title);
-          setT('.social-intro p', val('socSub'));
+          var sbp = q('.social-intro p');
+      if (sbp) { var svv = val('socSub').trim(); sbp.textContent = svv; sbp.hidden = !svv; sbp.style.display = svv ? '' : 'none'; }
           if (window.teves_applySocialButtons && window.tvSocialDraft) window.teves_applySocialButtons(window.tvSocialDraft(), doc);
         }
       };
@@ -12568,11 +12816,32 @@ window.tvRealPreview = function (host, opts) {
   }
   window.tvMountExactPreview = pvMount;
 
+  function paintLinksSocial() {
+    var view = document.getElementById('linksView');
+    if (!view || view.hidden) return;
+    var card = view.querySelector('.pt-card');
+    if (!card) return;
+    var box = card.querySelector('#socLinksPv');
+    if (!box) return;
+    var apply = function (doc) {
+      var q = function (sel) { return doc.querySelector(sel); };
+      var setT = function (sel, v) { var e = q(sel); if (e) e.textContent = v || ''; };
+      var eyb = q('.social-intro .eyebrow');
+      if (eyb) { var evv = val('socEyebrow').trim(); eyb.textContent = evv; eyb.hidden = !evv; eyb.style.display = evv ? 'inline-flex' : 'none'; }
+      setT('.social-intro h2', val('pt_secSocialTitle'));
+      var sbp = q('.social-intro p');
+      if (sbp) { var svv = val('socSub').trim(); sbp.textContent = svv; sbp.hidden = !svv; sbp.style.display = svv ? '' : 'none'; }
+      if (window.teves_applySocialButtons && window.tvSocialDraft) window.teves_applySocialButtons(window.tvSocialDraft(), doc);
+    };
+    pvMount(box, 'social', card.clientWidth < 510 ? 390 : 760, apply);
+  }
+
   function run() {
     var v = document.querySelector('[id$="View"]:not([hidden])');
     if (!v) return;
     try {
       if (v.id === 'pagetitlesView') paintPagetitles(v);
+      else if (v.id === 'linksView') paintLinksSocial();
       else if (v.id === 'couponsView') paintCoupons(v);
       else if (v.id === 'policiesView') paintPolicies(v);
     } catch (e) {}
