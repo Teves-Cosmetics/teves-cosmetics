@@ -5,7 +5,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <script>
-window.TEVES_BUILD = 'v142';
+window.TEVES_BUILD = 'v143';
 (function () {
   var bootEl = document.documentElement;
   var bootDone = false;
@@ -1868,6 +1868,14 @@ body.tv-sub main {
 .tvc-stage:active{cursor:grabbing}
 .tvc-glow{position:absolute;left:50%;top:180px;width:400px;height:360px;transform:translate(-50%,-50%);border-radius:50%;background:#fff;filter:blur(52px);opacity:.95;pointer-events:none;z-index:0}
 @media(min-width:768px){.tvc-glow{width:760px;height:400px;filter:blur(78px);opacity:1}}
+/* v143: blend the glow edge above «الأكثر مبيعاً» — soft fade at both ends + softer tone */
+#newArrivals .tvc-glow{
+  opacity:.62!important;
+  -webkit-mask-image:linear-gradient(180deg,#000 0%,#000 52%,rgba(0,0,0,0) 97%),linear-gradient(90deg,rgba(0,0,0,0) 0%,#000 11%,#000 89%,rgba(0,0,0,0) 100%);
+  -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(180deg,#000 0%,#000 52%,rgba(0,0,0,0) 97%),linear-gradient(90deg,rgba(0,0,0,0) 0%,#000 11%,#000 89%,rgba(0,0,0,0) 100%);
+  mask-composite:intersect;
+}
 .tvc-card{position:absolute;left:50%;top:38px;width:196px;height:286px;margin-left:-98px;box-sizing:border-box;border-radius:22px;border:1.5px solid #CDB68C;background:#FFFDF8;overflow:hidden;will-change:transform}
 .tvc-card img{display:block;width:100%;height:206px;object-fit:cover;object-position:center;pointer-events:none;background:#f4ece2}
 .tvc-badge{position:absolute;top:8px;right:8px;z-index:2;display:inline-flex;align-items:center;gap:3px;padding:1px 9px;border-radius:999px;background:linear-gradient(135deg,#c9a227 0%,#e4c87e 46%,#d9b95e 62%,#c9a227 100%);color:#3b2408;font-size:10px;font-weight:800;line-height:1.95;letter-spacing:.02em;border:1px solid rgba(255,250,235,.55);box-shadow:0 3px 10px rgba(120,86,20,.35),inset 0 1px 0 rgba(255,255,255,.6);pointer-events:none;direction:rtl;text-shadow:0 1px 0 rgba(255,255,255,.35)}
@@ -2094,7 +2102,7 @@ body.tv-sub main {
 
 <section class="section products" id="products"><div class="leaf-shadow ls-p1" aria-hidden="true"><svg viewBox="0 0 200 320" xmlns="http://www.w3.org/2000/svg"><path d="M100 318 C 88 250 84 160 106 12" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="119.2" cy="269.0" rx="26.0" ry="10.1" fill="currentColor" transform="rotate(42.6 96.1 269.0)"/><ellipse cx="72.6" cy="232.3" rx="24.1" ry="9.3" fill="currentColor" transform="rotate(-45.4 94.0 232.3)"/><ellipse cx="112.6" cy="195.6" rx="22.2" ry="8.6" fill="currentColor" transform="rotate(47.3 92.9 195.6)"/><ellipse cx="75.1" cy="158.9" rx="20.4" ry="7.9" fill="currentColor" transform="rotate(-48.0 93.1 158.9)"/><ellipse cx="111.2" cy="122.2" rx="18.5" ry="7.2" fill="currentColor" transform="rotate(47.4 94.8 122.2)"/><ellipse cx="83.0" cy="85.4" rx="16.6" ry="6.4" fill="currentColor" transform="rotate(-45.6 97.7 85.4)"/><ellipse cx="114.7" cy="48.7" rx="14.7" ry="5.7" fill="currentColor" transform="rotate(42.8 101.6 48.7)"/></svg></div>
   <div class="container">
-    <div class="cat-divider" aria-hidden="true"><span></span></div>
+    <div class="section-head reveal"><div><span class="eyebrow"></span><h2>منتجات Teves</h2></div></div>
     <div class="products-tools reveal">
       <label class="product-search" for="productSearch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg><input id="productSearch" type="search" inputmode="search" autocomplete="off" placeholder="ابحث عن منتج" aria-label="ابحث عن منتج"></label>
       <div class="product-sort-wrap" id="productSortWrap">
@@ -2111,8 +2119,7 @@ body.tv-sub main {
         <select id="productSort" class="product-sort" hidden aria-hidden="true" tabindex="-1"><option value="default">الترتيب الافتراضي</option><option value="asc">السعر: من الأقل للأعلى</option><option value="desc">السعر: من الأعلى للأقل</option></select>
       </div>
     </div>
-    <div class="cat-divider tv-div-pv" aria-hidden="true"><span></span></div>
-    <div class="section-head reveal"><div><span class="eyebrow"></span><h2>منتجات Teves</h2></div></div>
+
     <div class="categories-wrap">
       <button class="cat-nav cat-prev" type="button" aria-label="الأقسام السابقة" onclick="scrollCategories(-1)" data-tvbtn="cat_prev"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 5 16 12 9 19"/></svg></button>
       <div class="categories" id="categories">
