@@ -12100,6 +12100,9 @@ window.TEVES_DEMO = (function () {
   var rawButtonSettings = {};
   var map = {};
   var built = false;
+  /* v49: اسم زرار الإضافة واحد في التلاتة — كروت المنتجات وصفحة المنتج ونافذة العرض السريع */
+  var lastAddEdit = null;
+  var ADD_LABEL_KEYS = { lg_cart: 'cart', id_pp_add: 'pp_add', id_modal_add: 'modal_add' };
   function rows() { var out = []; GROUPS.forEach(function (g) { g.items.forEach(function (it) { out.push(it); }); }); return out; }
   function kOf(it) { return it.pair ? ('pair_' + it.pair.join('_')) : (it.id ? ('id_' + it.id) : ('lg_' + it.legacy)); }
   function idsOf(it) { return it.pair ? it.pair.slice() : (it.id ? [it.id] : []); }
@@ -12257,6 +12260,7 @@ window.TEVES_DEMO = (function () {
       if (t && t.dataset && t.dataset.k) paintPP();
       if (!t || !t.dataset || !t.dataset.k) return;
       if (t.dataset.f === 'bg' || t.dataset.f === 'fg') t.dataset.dirty = '1';
+      if (t.dataset.f === 't' && ADD_LABEL_KEYS[t.dataset.k]) lastAddEdit = ADD_LABEL_KEYS[t.dataset.k];
       var it = rows().filter(function (x) { return kOf(x) === t.dataset.k; })[0];
       if (it) pv(it);
     });
@@ -12315,6 +12319,24 @@ window.TEVES_DEMO = (function () {
     if (btn) { btn.disabled = true; btn.textContent = 'جاري الحفظ...'; }
     try {
       collect();
+      /* v49: الاسم اللي اتعدل في أي صف من التلاتة بيتكتب في التلاتة مع بعض */
+      try {
+        var addWinner = lastAddEdit;
+        if (!addWinner) {
+          if (String(legacy.cartText || '') !== String(savedLegacy.cartText || '')) addWinner = 'cart';
+          else if (String((map.pp_add || {}).t || '') !== String((savedMap.pp_add || {}).t || '')) addWinner = 'pp_add';
+          else if (String((map.modal_add || {}).t || '') !== String((savedMap.modal_add || {}).t || '')) addWinner = 'modal_add';
+        }
+        if (addWinner) {
+          var addVal = String(addWinner === 'cart' ? (legacy.cartText || '') : ((map[addWinner] || {}).t || '')).trim();
+          if (addVal) {
+            legacy.cartText = addVal;
+            map.pp_add = Object.assign({}, map.pp_add || {}, { t: addVal });
+            map.modal_add = Object.assign({}, map.modal_add || {}, { t: addVal });
+          }
+        }
+        lastAddEdit = null;
+      } catch (eAdd) {}
       var bad = [['socialGroupUrl', 'الزرار الأول'], ['socialPageUrl', 'الزرار الثاني'], ['socialTikTokUrl', 'الزرار الثالث']];
       for (var i = 0; i < bad.length; i++) {
         var v = legacy[bad[i][0]];
