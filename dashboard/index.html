@@ -12103,6 +12103,9 @@ window.TEVES_DEMO = (function () {
   /* v49: اسم زرار الإضافة واحد في التلاتة — كروت المنتجات وصفحة المنتج ونافذة العرض السريع */
   var lastAddEdit = null;
   var ADD_LABEL_KEYS = { lg_cart: 'cart', id_pp_add: 'pp_add', id_modal_add: 'modal_add' };
+  /* v50: الزراير اللي اتعملها «استعادة» بس هي اللي بتتشال من الإعدادات عند الحفظ */
+  var resetIds = {};
+  var resetAll = false;
   function rows() { var out = []; GROUPS.forEach(function (g) { g.items.forEach(function (it) { out.push(it); }); }); return out; }
   function kOf(it) { return it.pair ? ('pair_' + it.pair.join('_')) : (it.id ? ('id_' + it.id) : ('lg_' + it.legacy)); }
   function idsOf(it) { return it.pair ? it.pair.slice() : (it.id ? [it.id] : []); }
@@ -12224,7 +12227,7 @@ window.TEVES_DEMO = (function () {
         var lt = LEGACY_MAP[it.legacy] || {};
         [lt.t, lt.bg, lt.url].forEach(function (kk) { if (kk && LEGACY_DEF[kk] != null) legacy[kk] = LEGACY_DEF[kk]; });
       } else {
-        idsOf(it).forEach(function (id) { delete map[id]; });
+        idsOf(it).forEach(function (id) { delete map[id]; resetIds[id] = 1; });
       }
       sync();
       clearPvOverrides();
@@ -12235,7 +12238,7 @@ window.TEVES_DEMO = (function () {
     document.getElementById('btReset').addEventListener('click', async function () {
       var ok = await A().customConfirm('هل تريد استعادة كل إعدادات الأزرار للوضع الافتراضي؟');
       if (!ok) return;
-      map = {}; legacy = Object.assign({}, LEGACY_DEF); sync();
+      map = {}; legacy = Object.assign({}, LEGACY_DEF); resetAll = true; sync();
       clearPvOverrides();
       await save();
     });
@@ -12343,17 +12346,26 @@ window.TEVES_DEMO = (function () {
         if (v && !/^(https:\/\/|tel:|mailto:)/i.test(v)) throw new Error('رابط ' + bad[i][1] + ' لازم يبدأ بـ https://');
       }
       var payload = Object.assign({}, rawButtonSettings, legacy);
-      rows().forEach(function(it){ idsOf(it).forEach(function(id){ delete payload[id]; }); });
-      if (Array.isArray(payload.socialButtons)) payload.socialButtons = payload.socialButtons.map(function (b) {
-        var pre = {group:'socialGroup',page:'socialPage',tiktok:'socialTikTok'}[b.id];
-        return pre ? Object.assign({}, b, {label:legacy[pre+'Text'],url:legacy[pre+'Url'],bg:legacy[pre+'Color']}) : b;
+      /* v50: بنسيب كل مفتاح محفوظ زي ما هو، وبنغيّر بس اللي اتعدل فعلاً في اللوحة.
+         قبل كده كان بيشيل كل الزراير ويرجّع بس اللي قيمته مختلفة عن الافتراضي، فأي زرار محفوظ
+         بقيمته الافتراضية (زي pp_add) كان بيتشال من الإعدادات مع كل حفظ. */
+      rows().forEach(function (it) {
+        idsOf(it).forEach(function (id) {
+          if (resetAll || resetIds[id]) { delete payload[id]; return; }
+          if (map[id]) payload[id] = Object.assign({}, rawButtonSettings[id] || {}, map[id]);
+        });
       });
-      Object.keys(map).forEach(function (id) { payload[id] = map[id]; });
+      /* v50: socialButtons بتفضل زي ما هي بالظبط. مفيش خانة في صفحة الأزرار بتعدّل زرار اجتماعي،
+         والصفحة اللي بتعدّلها (اللينكات) هي اللي بتكتب المصفوفة بنفسها.
+         قبل كده كان الحفظ هنا بيعيد كتابة label/url/bg بتاع كل زرار من خانات social*،
+         ولو الخانة مش محفوظة كان بيحط القيمة الافتراضية مكان المحفوظة. */
       await A().request('/rest/v1/site_settings?on_conflict=key', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=representation' },
         body: JSON.stringify([{ key: KEY, value: JSON.stringify(payload) }])
       });
+      rawButtonSettings = JSON.parse(JSON.stringify(payload));
+      resetIds = {}; resetAll = false;
       A().showToast('تم حفظ الأزرار بنجاح');
       sync();
       snapshotSaved();
@@ -12407,7 +12419,7 @@ window.TEVES_DEMO = (function () {
         var lt = LEGACY_MAP[it.legacy] || {};
         [lt.t, lt.bg, lt.url].forEach(function (kk) { if (kk && LEGACY_DEF[kk] != null) legacy[kk] = LEGACY_DEF[kk]; });
       } else {
-        idsOf(it).forEach(function (id) { delete map[id]; });
+        idsOf(it).forEach(function (id) { delete map[id]; resetIds[id] = 1; });
       }
       var tEl = document.getElementById('bt_' + key + '_t');
       var bEl = document.getElementById('bt_' + key + '_bg');
