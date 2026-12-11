@@ -5,11 +5,15 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <script>
-window.TEVES_BUILD = 'v124';
+window.TEVES_BUILD = 'v131';
 (function () {
   var bootEl = document.documentElement;
   var bootDone = false;
   var bootTimer = null;
+  var bootTouched = false;
+  ['pointerdown', 'mousedown', 'keydown', 'touchstart', 'wheel'].forEach(function (t) {
+    try { addEventListener(t, function () { bootTouched = true; }, { passive: true, capture: true }); } catch (e) {}
+  });
   function bootReveal() {
     if (bootDone) return;
     bootDone = true;
@@ -17,10 +21,8 @@ window.TEVES_BUILD = 'v124';
     try { bootEl.style.removeProperty('visibility'); } catch (e) {}
   }
   function bootHold(ms) {
-    if (bootDone) return;
-    try { bootEl.style.setProperty('visibility', 'hidden', 'important'); } catch (e) {}
-    if (bootTimer) clearTimeout(bootTimer);
-    bootTimer = setTimeout(bootReveal, ms);
+    /* v127: الصفحة بتظهر فورًا — الحجب كان بيبلع أول كليك وهو بيسأل على نسخة جديدة */
+    bootReveal();
   }
   try {
     bootHold(3000);
@@ -90,6 +92,7 @@ window.TEVES_BUILD = 'v124';
           }
           try { sessionStorage.setItem('teves_reload_ts', String(nowMs)); } catch (e) {}
           try { if (res.sig) localStorage.setItem(SIG_K, res.sig); } catch (e) {}
+          if (bootTouched) { bootReveal(); return; }
           bootHold(6000);
           var next = new URL(location.href);
           next.searchParams.set('_v', serverBuild + '_' + nowMs);
@@ -1385,7 +1388,7 @@ body.tv-sub main > .tv-page-on{display:block!important}
 .tv-pol-card p{font-size:14.5px;line-height:1.95;color:#4b3b3b;margin:0}
 
 
-@media(min-width:901px){.footer-grid{grid-template-columns:1.15fr .75fr .75fr .75fr 1.1fr}}
+@media(min-width:901px){.footer-grid{grid-template-columns:minmax(0,420px) auto auto minmax(0,260px);justify-content:space-between}}
 
 @media(max-width:420px){
   .tv-offer{grid-template-columns:minmax(0,1fr) 84px;padding:14px}
@@ -1879,6 +1882,7 @@ body.tv-sub main {
 #products .cat-divider:before,#products .cat-divider:after{content:none!important;background:none!important;display:none!important}
 #products .cat-divider{gap:0;justify-content:center}
 #products .cat-divider span{width:56px;height:2px;background:linear-gradient(90deg,rgba(184,154,104,0) 0%,rgba(184,154,104,.85) 50%,rgba(184,154,104,0) 100%);box-shadow:0 0 6px rgba(184,154,104,.28)}
+#products .cat-divider.tv-div-pv span{width:64px;background:var(--gold);background-image:none;box-shadow:none}
 /* reviews: at rest the card sits centred with equal peeks, and reaches the edges while travelling */
 @media(max-width:720px){
   .reviews .fc .fc-viewport{padding-inline:28px!important;border-radius:0}
@@ -2084,6 +2088,7 @@ body.tv-sub main {
         <select id="productSort" class="product-sort" hidden aria-hidden="true" tabindex="-1"><option value="default">الترتيب الافتراضي</option><option value="asc">السعر: من الأقل للأعلى</option><option value="desc">السعر: من الأعلى للأقل</option></select>
       </div>
     </div>
+    <div class="cat-divider tv-div-pv" aria-hidden="true"><span></span></div>
     <div class="section-head reveal"><div><span class="eyebrow"></span><h2>منتجات Teves</h2></div></div>
     <div class="categories-wrap">
       <button class="cat-nav cat-prev" type="button" aria-label="الأقسام السابقة" onclick="scrollCategories(-1)" data-tvbtn="cat_prev"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 5 16 12 9 19"/></svg></button>
@@ -7655,7 +7660,7 @@ body.tv-sub .reveal,body.tv-sub footer *{opacity:1!important;transform:none!impo
     if(!a)return;
     e.preventDefault();
     sec.hidden=false;
-    setOpen(true);
+    /* v128: مفيش فتح تلقائي للسياسات — القسم يبان مقفول زي ما هو، والادارة تفتحه لو حبت */
     try{ sec.scrollIntoView({block:'start',behavior:'smooth'}); }catch(e2){}
   }, true);
   // footer: link yظهر بس لو القسم ظاهر
