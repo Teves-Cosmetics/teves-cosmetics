@@ -2084,7 +2084,7 @@ button.view-tab{border-radius:0}
 </style>
 <script id="tv-fresh-check">
 (function () {
-  var BUILD_TAG = 'tv-admin-2026-12-11-v72';
+  var BUILD_TAG = 'tv-admin-2026-12-11-v78';
   window.TEVES_ADMIN_BUILD = BUILD_TAG;
   try {
     if (location.protocol === 'file:' || location.protocol === 'about:' || location.protocol === 'blob:') return;
@@ -6021,12 +6021,13 @@ window.TEVES_DEMO = (function () {
   }
 
   function groupFields(grp) {
-    return grp === 'product' ? [['blockTitle', 'عنوان قسم الآراء', 'text']].concat(RT_FIELDS) : RT_FIELDS;
+    /* v77: عنوان «آراء العملاء» اللي في صفحة المنتج اتنقل لصفحة «عناوين الصفحات» */
+    return RT_FIELDS;
   }
 
   function previewHtml(grp, g) {
     return '<div class="sr-prev-card">' +
-      (grp === 'product' ? '<div class="sr-prev-h" data-prev="blockTitle">' + esc(g.blockTitle) + '</div>' : '') +
+
       '<div class="sr-prev-t" data-prev="title">' + esc(g.title) + '</div>' +
       '<div class="sr-prev-s" data-prev="sub">' + esc(g.sub) + '</div>' +
       '<div class="sr-prev-l" data-prev="labelName">' + esc(g.labelName) + '</div>' +
@@ -6236,6 +6237,8 @@ window.TEVES_DEMO = (function () {
     const msgEl = sec ? sec.querySelector('[data-tmsg]') : null;
     const next = Object.assign({}, rvTexts);
     next[grp] = readGroup(grp);
+    /* v77: عنوان قسم الآراء بقى بيتحفظ من «عناوين الصفحات»، فبنحافظ على القيمة القديمة زي ما هي */
+    if (grp === 'product') next.product.blockTitle = (rvTexts && rvTexts.product && rvTexts.product.blockTitle) || next.product.blockTitle;
     busy = true;
     if (msgEl) { msgEl.className = 'sr-msg'; msgEl.textContent = 'جاري الحفظ...'; }
     try {
@@ -10488,6 +10491,16 @@ window.TEVES_DEMO = (function () {
           .then(function (rows) { if (!rows.length) throw new Error('not saved'); }));
       });
       await Promise.all(jobs);
+      /* v74: القائمة نفسها بتتحفظ في صف واحد — الموقع بيعرضها هي بالظبط بدل ما يقرا علامة على كل منتج */
+      var slugList = sel.map(function (id) {
+        var pp = A().products().filter(function (x) { return S(x.id) === id; })[0];
+        return pp && pp.slug ? String(pp.slug) : '';
+      }).filter(Boolean);
+      await A().request('/rest/v1/site_settings?on_conflict=key', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=representation' },
+        body: JSON.stringify([{ key: 'new_arrivals', value: JSON.stringify(slugList) }])
+      });
       await A().reload();
       saving = false;
       A().showToast(withOrder ? 'تم حفظ المنتجات الجديدة وترتيبها' : 'تم حفظ المنتجات الجديدة (الترتيب محتاج تشغيل SQL)');
@@ -11873,6 +11886,8 @@ window.TEVES_DEMO = (function () {
     secProductsTitleAlign: 'right',
     secReviewsTitleAlign: 'right',
     secRelatedTitleAlign: 'right',
+    ppReviewsTitle: 'آراء العملاء',
+    ppReviewsTitleAlign: 'right',
     secSocialTitleAlign: 'right'
   };
   var state = Object.assign({}, DEFAULTS);
@@ -11954,7 +11969,7 @@ window.TEVES_DEMO = (function () {
         '</div>' +
 
         '<div class="pt-card">' +
-          '<div class="pt-card-top"><b>صفحة آراء العملاء</b><span class="pt-badge on" id="ptBadgeReviews">جاري الفحص...</span></div>' +
+          '<div class="pt-card-top"><b>آراء عملائنا — آخر الموقع</b><span class="pt-badge on" id="ptBadgeReviews">جاري الفحص...</span></div>' +
           '<div class="pt-grid">' +
             '<div class="pt-field"><label for="pt_secReviewsTitle">العنوان الرئيسي للقسم</label><input type="text" class="pt-input" id="pt_secReviewsTitle" placeholder="آراء عملائنا"></div>' +
             alignField('secReviewsTitleAlign') +
@@ -11968,6 +11983,12 @@ window.TEVES_DEMO = (function () {
           '<div class="pt-field"><label for="pt_secSocialTitle">اسم الصفحة</label><input type="text" class="pt-input" id="pt_secSocialTitle" placeholder="تابعي عالم Teves"></div>' +
             alignField('secSocialTitleAlign') +
           '<div class="pt-soc-pv"><div class="pt-soc-pv-lab">معاينة العنوان زي ما بيظهر في الصفحة</div><div class="soc-pv" id="socPv"><div class="social-intro"><span class="eyebrow">STAY CONNECTED</span><h2>تابعي عالم Teves</h2><p>المحتوى الجديد، المنتجات، والتحديثات الرسمية، تابعي صفحات Teves الرسمية على منصات التواصل</p></div></div></div>' +
+        '</div>' +
+
+        '<div class="pt-card">' +
+          '<div class="pt-card-top"><b>آراء عملائنا — صفحة المنتج</b><span class="pt-badge on">ظاهر تحت كل منتج</span></div>' +
+          '<div class="pt-field"><label for="pt_ppReviewsTitle">العنوان الرئيسي للقسم</label><input type="text" class="pt-input" id="pt_ppReviewsTitle" placeholder="آراء العملاء"></div>' +
+            alignField('ppReviewsTitleAlign') +
         '</div>' +
 
         '<div class="pt-card">' +
@@ -12519,7 +12540,6 @@ window.TEVES_DEMO = (function () {
       { id: 'hero_cta', place: 'زرار تحت كلام أول صورة في الرئيسية.', label: 'اكتشفي المنتجات', bg: '#b58880', fg: '#ffffff' }
     ] },
     { name: 'صفحة المنتج', items: [
-      { id: 'pp_add', place: 'زرار تحت سعر المنتج.', label: 'Add to cart', bg: '#9d786f', fg: '#fffdf9' },
       { id: 'offer_add', place: 'زرار العرض تحت السعر.', label: 'احصلي على العرض', bg: '#9d786f', fg: '#fffdf9' },
       { id: 'rel_more', place: 'زرار «عرض المزيد» تحت المنتجات المشابهة.', label: 'عرض المزيد', bg: '#ffffff', fg: '#5e002d' },
       { id: 'pp_back', place: 'سهم «رجوع» فوق في صفحة المنتج.', icon: 1, svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg> <span>رجوع</span>', bg: '#ffffff', fg: '#5e002d' },
@@ -12529,15 +12549,13 @@ window.TEVES_DEMO = (function () {
     ] },
     { name: 'قسم المنتجات والآراء', items: [
       { id: 'sort_btn', place: 'زرار الترتيب فوق شبكة المنتجات.', label: 'الترتيب', bg: '#ffffff', fg: '#5e002d' },
-      { pair: ['cat_prev', 'cat_next', 'review_prev', 'review_next'], place: 'أسهم التنقل يمين ويسار.', icon: 1, bg: '#ffffff', fg: '#5e002d' },
-      { id: 'reviews_more', place: 'زرار «عرض المزيد» تحت آراء العملاء.', label: 'عرض المزيد', bg: '#9d786f', fg: '#ffffff' },
+      { pair: ['cat_prev', 'cat_next'], place: 'أسهم التنقل يمين ويسار في شريط الأقسام.', icon: 1, bg: '#ffffff', fg: '#5e002d' },
     ] },
     { name: 'عربة التسوق ونافذة المنتج', items: [
-      { legacy: 'cart', place: 'زرار الإضافة على كروت المنتجات.', label: 'Add to cart', bg: '#9d786f', fg: '#fffdf9' },
-      { id: 'modal_add', place: 'زرار الإضافة جوه نافذة العرض السريع.', label: 'أضِف إلى عربة التسوق', bg: '#9d786f', fg: '#fffdf9' },
+      { legacy: 'cart', place: 'زرار الإضافة على كروت المنتجات وصفحة المنتج مع بعض — تحكم واحد للاتنين.', label: 'Add to cart', bg: '#9d786f', fg: '#fffdf9' },
       { id: 'checkout', place: 'الزرار الكبير «تأكيد الطلب» في آخر العربة.', label: 'تأكيد الطلب', bg: '#9c776e', fg: '#ffffff' },
       { id: 'alert_ok', place: 'زرار «موافق» في رسالة تنبيه العربة.', label: 'موافق', bg: '#9c776e', fg: '#ffffff' },
-      { pair: ['cart_close', 'modal_close', 'review_close'], place: 'أزرار الإغلاق (×).', icon: 1, svg: '×', bg: '#ffffff', fg: '#5e002d' },
+      { pair: ['cart_close'], place: 'زرار إغلاق عربة التسوق (×).', icon: 1, svg: '×', bg: '#ffffff', fg: '#5e002d' },
     ] },
     { name: 'صفحة الطلب بعد الشراء', items: [
       { id: 'copy_code', place: 'زرار «نسخ الكود» جنب كود الطلب.', label: 'نسخ الكود', bg: '#ffffff', fg: '#5e002d' },
@@ -12809,6 +12827,8 @@ window.TEVES_DEMO = (function () {
         if (v && !/^(https:\/\/|tel:|mailto:)/i.test(v)) throw new Error('رابط ' + bad[i][1] + ' لازم يبدأ بـ https://');
       }
       var payload = Object.assign({}, rawButtonSettings, legacy);
+      /* v75: زرار صفحة المنتج بقى تابع لتحكم الكارت، فبنشيل أي قيمة قديمة محفوظة ليه */
+      delete payload.pp_add;
       /* v50: بنسيب كل مفتاح محفوظ زي ما هو، وبنغيّر بس اللي اتعدل فعلاً في اللوحة.
          قبل كده كان بيشيل كل الزراير ويرجّع بس اللي قيمته مختلفة عن الافتراضي، فأي زرار محفوظ
          بقيمته الافتراضية (زي pp_add) كان بيتشال من الإعدادات مع كل حفظ. */
@@ -13898,16 +13918,35 @@ window.TEVES_DEMO = (function () {
 }());
 
 </script>
+<style id="tv-grow-anchor">#productDialog,#productDialog .dialog-content,#productDialog textarea{overflow-anchor:none}</style>
 <script id="tv-grow-js">
 (function () {
   'use strict';
+  /* v76: الكلام الطويل مبيزوّدش الطول بلا سقف ومبينقلش الشاشة لمكان تاني وانت بتكتب */
+  function scrollerOf(el) {
+    var n = el.parentElement;
+    while (n && n !== document.body && n !== document.documentElement) {
+      var cs = getComputedStyle(n);
+      if ((cs.overflowY === 'auto' || cs.overflowY === 'scroll') && n.scrollHeight > n.clientHeight + 1) return n;
+      n = n.parentElement;
+    }
+    return document.scrollingElement || document.documentElement;
+  }
   function grow(el) {
     if (!el || el.tagName !== 'TEXTAREA') return;
     if (el.offsetParent === null && el.getClientRects().length === 0) return;
+    var sc = scrollerOf(el);
+    var keep = sc ? sc.scrollTop : 0;
+    var keepWin = window.scrollY || 0;
     el.style.height = 'auto';
     var h = el.scrollHeight;
     if (!h) return;
-    el.style.height = (h + 2) + 'px';
+    var cap = Math.max(160, Math.round((window.innerHeight || 800) * 0.5));
+    var tall = (h + 2) > cap;
+    el.style.height = Math.min(h + 2, cap) + 'px';
+    el.style.overflowY = tall ? 'auto' : 'hidden';
+    if (sc && Math.abs(sc.scrollTop - keep) > 1) sc.scrollTop = keep;
+    if (Math.abs((window.scrollY || 0) - keepWin) > 1) window.scrollTo(window.scrollX || 0, keepWin);
   }
   function growAll() {
     var list = document.querySelectorAll('textarea');
