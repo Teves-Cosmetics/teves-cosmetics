@@ -52,6 +52,19 @@
   filter: blur(1.4px) !important;}
 .soc-pv .tv-new .leaf-shadow{color:#e8cdb8;opacity:.5}
 @media(max-width:640px){.soc-pv .social-intro{padding:40px 18px 34px!important}.soc-pv .social-intro h2{font-size:30px!important;line-height:1.3}.soc-pv .social-intro p{font-size:14px!important;line-height:1.9}}</style>
+<style id="tv-socpv-plain">
+/* v43: معاينة صفحة التواصل نص عادي على خلفية الصفحة زي معاينات العناوين اللي فوقها، من غير كارت ولا لوجو */
+.pt-soc-pv{padding:8px 0 0!important;background:transparent!important;border-top:0!important}
+.pt-soc-pv-lab{margin:0 0 8px!important}
+#socPv{margin-top:0!important;background:#faf6f2!important;border:1px dashed rgba(184,154,104,.6)!important;border-radius:12px!important;padding:14px 16px!important;box-shadow:none!important;overflow:visible!important;text-align:right}
+#socPv .social-intro{background:none!important;color:inherit!important;border-radius:0!important;box-shadow:none!important;padding:0!important;text-align:inherit!important}
+#socPv .social-intro:before,#socPv .social-intro:after{content:none!important;display:none!important}
+#socPv .social-intro .eyebrow{display:inline-flex!important;align-items:center!important;gap:9px!important;color:#7d5f6d!important;font-size:11px!important;font-weight:700!important;letter-spacing:.08em!important}
+#socPv .social-intro .eyebrow:before{content:""!important;display:block!important;width:26px!important;height:1px!important;background:#b89a68!important}
+#socPv .social-intro h2{color:#5e002d!important;font-size:26px!important;line-height:1.3!important;margin:6px 0!important}
+#socPv .social-intro p{color:rgba(94,0,45,.72)!important;font-size:13px!important;line-height:1.7!important;margin:0!important;max-width:none!important}
+#socPv .leaf-shadow{display:none!important}
+</style>
 <style id="tv-novflash">html.tv-restoring #dashboardPanel{visibility:hidden!important}</style><script>try{document.documentElement.classList.add("tv-restoring");setTimeout(function(){document.documentElement.classList.remove("tv-restoring");},2500);}catch(e){}</script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2146,8 +2159,7 @@ button.view-tab{border-radius:0}
 .switch input:checked + .slider{background:#1b7a43!important}
 .vis-toggle + .slider{background:#111!important}
 .vis-toggle:checked + .slider{background:#1b7a43!important}
-.soc-check{background:#111!important}
-.soc-check:checked{background:#1b7a43!important}
+#linksView .soc-check{background:transparent!important}
 input.tv-sw{background:#111!important;border-color:#111!important}
 input.tv-sw:checked{background:#1b7a43!important;border-color:#1b7a43!important}
 </style>
@@ -11453,7 +11465,7 @@ window.TEVES_DEMO = (function () {
           '<div class="pt-card-top"><b>صفحة لينكات التواصل</b><span class="pt-badge on">ظاهرة في الموقع</span></div>' +
           '<div class="pt-field"><label for="pt_secSocialTitle">اسم الصفحة</label><input type="text" class="pt-input" id="pt_secSocialTitle" placeholder="تابعي عالم Teves"></div>' +
             alignField('secSocialTitleAlign') +
-          '<div class="pt-soc-pv"><div class="pt-soc-pv-lab">معاينة الصفحة زي ما العميلة بتشوفها</div><div class="soc-pv" id="socPv"><div class="social-intro"><div class="leaf-shadow ls-s1" aria-hidden="true"><svg viewBox="0 0 200 320" xmlns="http://www.w3.org/2000/svg"><path d="M100 318 C 88 250 84 160 106 12" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="119.2" cy="269.0" rx="26.0" ry="10.1" fill="currentColor" transform="rotate(42.6 96.1 269.0)"/><ellipse cx="72.6" cy="232.3" rx="24.1" ry="9.3" fill="currentColor" transform="rotate(-45.4 94.0 232.3)"/><ellipse cx="112.6" cy="195.6" rx="22.2" ry="8.6" fill="currentColor" transform="rotate(47.3 92.9 195.6)"/><ellipse cx="75.1" cy="158.9" rx="20.4" ry="7.9" fill="currentColor" transform="rotate(-48.0 93.1 158.9)"/><ellipse cx="111.2" cy="122.2" rx="18.5" ry="7.2" fill="currentColor" transform="rotate(47.4 94.8 122.2)"/><ellipse cx="83.0" cy="85.4" rx="16.6" ry="6.4" fill="currentColor" transform="rotate(-45.6 97.7 85.4)"/><ellipse cx="114.7" cy="48.7" rx="14.7" ry="5.7" fill="currentColor" transform="rotate(42.8 101.6 48.7)"/></svg></div><span class="eyebrow">STAY CONNECTED</span><h2>تابعي عالم Teves</h2><p>المحتوى الجديد، المنتجات، والتحديثات الرسمية، تابعي صفحات Teves الرسمية على منصات التواصل</p></div></div></div>' +
+          '<div class="pt-soc-pv"><div class="pt-soc-pv-lab">معاينة العنوان زي ما بيظهر في الصفحة</div><div class="soc-pv" id="socPv"><div class="social-intro"><span class="eyebrow">STAY CONNECTED</span><h2>تابعي عالم Teves</h2><p>المحتوى الجديد، المنتجات، والتحديثات الرسمية، تابعي صفحات Teves الرسمية على منصات التواصل</p></div></div></div>' +
         '</div>' +
 
         '<div class="pt-card">' +
@@ -11527,7 +11539,7 @@ window.TEVES_DEMO = (function () {
     }
     return '<section class="soc-row" data-soc-i="' + i + '">' +
       '<div class="soc-top" data-soc-head="1"><b>' + title + '</b>' +
-        '<label class="soc-check"><input type="checkbox" role="switch" data-soc-field="on"> ظاهر في الموقع</label>' +
+        '<label class="soc-check"><input type="checkbox" role="switch" data-soc-field="on"><span data-soc-onlbl>ظاهر في الموقع</span></label>' +
         '<span class="soc-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' +
       '</div>' +
       '<div class="soc-body" data-soc-body hidden>' +
@@ -11584,6 +11596,8 @@ window.TEVES_DEMO = (function () {
         else el.value = (f === 'icon' ? (b.icon || 'whatsapp') : b[f]) || '';
       });
       paintLogo(row, b);
+      var onl = row.querySelector('[data-soc-onlbl]');
+      if (onl) onl.textContent = b.on ? 'ظاهر في الموقع' : 'مخفي من الموقع';
       var open = !!socOpen[socKey(i)];
       row.classList.toggle('soc-open', open);
       var bd = row.querySelector('[data-soc-body]');
@@ -11618,6 +11632,7 @@ window.TEVES_DEMO = (function () {
         return;
       }
       b[f] = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+      if (f === 'on') { var onl2 = row.querySelector('[data-soc-onlbl]'); if (onl2) onl2.textContent = b.on ? 'ظاهر في الموقع' : 'مخفي من الموقع'; }
       if (f === 'logo' && b.logo && !b.icon) b.icon = row.querySelector('select').value;
       if (f === 'logo' || f === 'icon') paintLogo(row, b);
       document.dispatchEvent(new Event('teves:social-preview'));
