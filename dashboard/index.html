@@ -2077,7 +2077,7 @@ button.view-tab{border-radius:0}
 </style>
 <script id="tv-fresh-check">
 (function () {
-  var BUILD_TAG = 'tv-admin-2026-12-11-v63';
+  var BUILD_TAG = 'tv-admin-2026-12-11-v68';
   window.TEVES_ADMIN_BUILD = BUILD_TAG;
   try {
     if (location.protocol === 'file:' || location.protocol === 'about:' || location.protocol === 'blob:') return;
@@ -5881,7 +5881,7 @@ window.TEVES_DEMO = (function () {
   const view = document.getElementById('siteRevView');
   if (!view) return;
   const KEY = 'site_reviews', MAX = 40;
-  let list = [], prodMap = {}, loaded = false, loading = false, failed = false, busy = false, note = '', editIdx = -1;
+  let list = [], prodMap = {}, rvTexts = {}, loaded = false, loading = false, failed = false, busy = false, note = '', editIdx = -1;
   let form = { name: '', role: '', badge: '', stars: 0, text: '', time: '' };
   const esc = (v) => A().esc(v);
 
@@ -5942,6 +5942,154 @@ window.TEVES_DEMO = (function () {
       return a.map(normalizeItem).filter(Boolean);
     } catch (e) { return []; }
   };
+
+  const RT_SHARED = {
+    labelName: 'الاسم',
+    labelStars: 'تقييمك',
+    labelText: 'رأيك',
+    placeholder: 'اكتبي رأيك هنا...',
+    msgMissing: 'اكملي اسمك وتقييمك ورأيك الأول.',
+    btnSubmit: 'إرسال',
+    btnThanks: 'شكراً لمشاركتك',
+    btnBg: '#9c776e',
+    btnFg: '#ffffff',
+    btnDoneBg: '#1b9e5a',
+    btnDoneFg: '#ffffff'
+  };
+  const RT_DEF = {
+    site: Object.assign({}, RT_SHARED, { title: 'شاركينا رأيك', sub: 'اكتبي تجربتك مع Teves.' }),
+    product: Object.assign({}, RT_SHARED, { blockTitle: 'آراء العملاء', title: 'اكتبي رأيك في المنتج', sub: 'رأيك عن المنتج ده بالتحديد.' })
+  };
+  const RT_COLORS = ['btnBg', 'btnFg', 'btnDoneBg', 'btnDoneFg'];
+  const RT_FIELDS = [
+    ['title', 'عنوان الكتابة', 'text'],
+    ['sub', 'السطر تحت العنوان', 'text'],
+    ['labelName', 'عنوان خانة الاسم', 'text'],
+    ['labelStars', 'عنوان خانة التقييم', 'text'],
+    ['labelText', 'عنوان خانة الرأي', 'text'],
+    ['placeholder', 'النص اللي جوه خانة الرأي', 'text'],
+    ['btnSubmit', 'نص زرار الإرسال', 'text'],
+    ['btnBg', 'لون زرار الإرسال', 'color'],
+    ['btnFg', 'لون كلام زرار الإرسال', 'color'],
+    ['btnThanks', 'نص الزرار بعد الإرسال', 'text'],
+    ['btnDoneBg', 'لون الزرار بعد الإرسال', 'color'],
+    ['btnDoneFg', 'لون كلام الزرار بعد الإرسال', 'color'],
+    ['msgMissing', 'رسالة الحقول الناقصة', 'text']
+  ];
+  const RT_GROUPS = [
+    ['site', 'معاينة آراء العملاء في نهاية الموقع', 'النصوص والألوان اللي بتظهر في قسم الآراء آخر الموقع.'],
+    ['product', 'معاينة آراء العملاء في صفحة المنتج', 'النصوص والألوان اللي بتظهر في قسم الآراء في صفحة المنتج.']
+  ];
+
+  function cleanColor(v, d) {
+    const t = String(v == null ? '' : v).trim();
+    if (/^#[0-9a-fA-F]{6}$/.test(t)) return t.toLowerCase();
+    if (/^#[0-9a-fA-F]{3}$/.test(t)) return ('#' + t[1] + t[1] + t[2] + t[2] + t[3] + t[3]).toLowerCase();
+    return d;
+  }
+  function buildGroup(raw, def) {
+    const g = {};
+    Object.keys(def).forEach((k) => {
+      const v = raw ? String(raw[k] == null ? '' : raw[k]).trim() : '';
+      g[k] = RT_COLORS.indexOf(k) >= 0 ? cleanColor(v, def[k]) : (v || def[k]);
+    });
+    return g;
+  }
+  function parseTexts(v) {
+    let o = {};
+    try {
+      const t = JSON.parse(v || '{}');
+      if (t && typeof t === 'object' && !Array.isArray(t)) o = t;
+    } catch (e) { o = {}; }
+    if (o.site || o.product) {
+      return { site: buildGroup(o.site, RT_DEF.site), product: buildGroup(o.product, RT_DEF.product) };
+    }
+    const flatSite = { title: o.siteFormTitle, sub: o.siteFormSub };
+    Object.keys(RT_SHARED).forEach((k) => { flatSite[k] = o[k]; });
+    const flatProd = { blockTitle: o.blockTitle, title: o.prodFormTitle, sub: o.prodFormSub };
+    Object.keys(RT_SHARED).forEach((k) => { flatProd[k] = o[k]; });
+    return { site: buildGroup(flatSite, RT_DEF.site), product: buildGroup(flatProd, RT_DEF.product) };
+  }
+
+  function groupFields(grp) {
+    return grp === 'product' ? [['blockTitle', 'عنوان قسم الآراء', 'text']].concat(RT_FIELDS) : RT_FIELDS;
+  }
+
+  function previewHtml(grp, g) {
+    return '<div class="sr-prev-card">' +
+      (grp === 'product' ? '<div class="sr-prev-h" data-prev="blockTitle">' + esc(g.blockTitle) + '</div>' : '') +
+      '<div class="sr-prev-t" data-prev="title">' + esc(g.title) + '</div>' +
+      '<div class="sr-prev-s" data-prev="sub">' + esc(g.sub) + '</div>' +
+      '<div class="sr-prev-l" data-prev="labelName">' + esc(g.labelName) + '</div>' +
+      '<div class="sr-prev-in"></div>' +
+      '<div class="sr-prev-l" data-prev="labelStars">' + esc(g.labelStars) + '</div>' +
+      '<div class="sr-prev-stars">★★★★★</div>' +
+      '<div class="sr-prev-l" data-prev="labelText">' + esc(g.labelText) + '</div>' +
+      '<div class="sr-prev-in" data-prev="placeholder">' + esc(g.placeholder) + '</div>' +
+      '<div class="sr-prev-btns">' +
+        '<span class="sr-prev-btn" data-prev="btn" style="background:' + esc(g.btnBg) + ';color:' + esc(g.btnFg) + '">' + esc(g.btnSubmit) + '</span>' +
+        '<span class="sr-prev-btn" data-prev="btnDone" style="background:' + esc(g.btnDoneBg) + ';color:' + esc(g.btnDoneFg) + '">' + esc(g.btnThanks) + '</span>' +
+      '</div>' +
+      '<div class="sr-prev-msg" data-prev="msg">' + esc(g.msgMissing) + '</div>' +
+    '</div>';
+  }
+
+  function textsSection() {
+    return RT_GROUPS.map((gr) => {
+      const grp = gr[0], g = rvTexts[grp] || RT_DEF[grp];
+      return '<div class="sr-txt-wrap" data-grp="' + grp + '">' +
+        '<h3 class="sr-prod-h">' + gr[1] + '</h3>' +
+        '<p class="sr-prod-sub">' + gr[2] + '</p>' +
+        previewHtml(grp, g) +
+        '<div class="sr-txt-fields">' +
+        groupFields(grp).map((f) => (
+          '<div class="sr-f" style="margin-bottom:8px"><label>' + f[1] + '</label>' +
+          (f[2] === 'color'
+            ? '<input data-rt="' + f[0] + '" type="color" value="' + esc(g[f[0]] || '') + '" style="height:44px;padding:4px">'
+            : '<input data-rt="' + f[0] + '" type="text" maxlength="160" value="' + esc(g[f[0]] || '') + '">') +
+          '</div>'
+        )).join('') +
+        '</div>' +
+        '<div class="sr-form-acts" style="margin-top:10px">' +
+          '<button type="button" class="primary" data-tsave="' + grp + '"' + (busy ? ' disabled' : '') + '>حفظ</button>' +
+        '</div>' +
+        '<div class="sr-msg" data-tmsg="' + grp + '" role="status"></div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function readGroup(grp) {
+    const sec = view.querySelector('[data-grp="' + grp + '"]');
+    const def = RT_DEF[grp];
+    const out = {};
+    Object.keys(def).forEach((k) => { out[k] = def[k]; });
+    if (!sec) return out;
+    Array.prototype.slice.call(sec.querySelectorAll('[data-rt]')).forEach((inp) => {
+      const k = inp.getAttribute('data-rt');
+      const v = String(inp.value || '').trim();
+      out[k] = RT_COLORS.indexOf(k) >= 0 ? cleanColor(v, def[k] || '#000000') : (v || def[k] || '');
+    });
+    return out;
+  }
+
+  function updatePreview(grp) {
+    const sec = view.querySelector('[data-grp="' + grp + '"]');
+    if (!sec) return;
+    const g = readGroup(grp);
+    const set = (k, v) => { const el = sec.querySelector('[data-prev="' + k + '"]'); if (el) el.textContent = v; };
+    set('blockTitle', g.blockTitle);
+    set('title', g.title);
+    set('sub', g.sub);
+    set('labelName', g.labelName);
+    set('labelStars', g.labelStars);
+    set('labelText', g.labelText);
+    set('placeholder', g.placeholder);
+    set('msg', g.msgMissing);
+    const b1 = sec.querySelector('[data-prev="btn"]');
+    if (b1) { b1.textContent = g.btnSubmit; b1.style.background = g.btnBg; b1.style.color = g.btnFg; }
+    const b2 = sec.querySelector('[data-prev="btnDone"]');
+    if (b2) { b2.textContent = g.btnThanks; b2.style.background = g.btnDoneBg; b2.style.color = g.btnDoneFg; }
+  }
 
   function parseProdMap(v) {
     try {
@@ -6041,6 +6189,7 @@ window.TEVES_DEMO = (function () {
           '</div>');
         }).join('') + '</div>' : '<div class="sr-empty">لسه مفيش آراء مضافة. أضف أول رأي من النموذج فوق ليظهر في الموقع.</div>') +
         prodSection() +
+        textsSection() +
       '</div>';
     try { if (window.tvPendingPaint) window.tvPendingPaint(); } catch (eP) {}
   }
@@ -6056,6 +6205,8 @@ window.TEVES_DEMO = (function () {
       list = parse(r && r.value);
       const pr = (rows || []).find((x) => x && x.key === 'product_text_reviews');
       prodMap = parseProdMap(pr && pr.value);
+      const tx = (rows || []).find((x) => x && x.key === 'reviews_texts');
+      rvTexts = parseTexts(tx && tx.value);
       loaded = true;
     } catch (e) { failed = true; }
     loading = false; render();
@@ -6068,6 +6219,35 @@ window.TEVES_DEMO = (function () {
       body: JSON.stringify([{ key: KEY, value: JSON.stringify(next) }])
     });
     list = next;
+  }
+
+  async function saveGroupTexts(grp) {
+    if (busy) return;
+    const sec = view.querySelector('[data-grp="' + grp + '"]');
+    const msgEl = sec ? sec.querySelector('[data-tmsg]') : null;
+    const next = Object.assign({}, rvTexts);
+    next[grp] = readGroup(grp);
+    busy = true;
+    if (msgEl) { msgEl.className = 'sr-msg'; msgEl.textContent = 'جاري الحفظ...'; }
+    try {
+      await A().request('/rest/v1/site_settings?on_conflict=key', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=representation' },
+        body: JSON.stringify([{ key: 'reviews_texts', value: JSON.stringify(next) }])
+      });
+      rvTexts = next;
+      busy = false;
+      render();
+      const m2 = view.querySelector('[data-grp="' + grp + '"] [data-tmsg]');
+      if (m2) { m2.className = 'sr-msg'; m2.textContent = 'تم الحفظ'; }
+      try { A().showToast('تم حفظ النصوص'); } catch (eT) {}
+      return;
+    } catch (e) {
+      busy = false;
+      render();
+      const m3 = view.querySelector('[data-grp="' + grp + '"] [data-tmsg]');
+      if (m3) { m3.className = 'sr-msg err'; m3.textContent = 'لم يتم الحفظ: ' + (e && e.message || ''); }
+    }
   }
 
   async function saveForm() {
@@ -6154,6 +6334,8 @@ window.TEVES_DEMO = (function () {
   view.addEventListener('click', (e) => {
     if (e.target.closest('#srRetry')) { load(); return; }
     if (e.target.closest('#srSaveBtn')) { saveForm(); return; }
+    const ts = e.target.closest('[data-tsave]');
+    if (ts) { saveGroupTexts(ts.dataset.tsave); return; }
     if (e.target.closest('#srCancelEditBtn')) { resetForm(); note = ''; render(); return; }
     const pre = e.target.closest('[data-badge]');
     if (pre) {
@@ -6179,6 +6361,12 @@ window.TEVES_DEMO = (function () {
     else remove(i);
   });
 
+  view.addEventListener('input', (e) => {
+    const inp = e.target && e.target.closest ? e.target.closest('[data-grp] [data-rt]') : null;
+    if (!inp) return;
+    const sec = inp.closest('[data-grp]');
+    if (sec) updatePreview(sec.dataset.grp);
+  });
   document.addEventListener('teves:view', (e) => { if (e.detail === 'siterev') { if (!loaded) load(); else render(); } });
   { var _sv = document.getElementById('siteRevView'); if (_sv && !_sv.hidden && !loaded) load(); }
 })();
@@ -6264,6 +6452,17 @@ window.TEVES_DEMO = (function () {
     '.sr-prod-wrap{margin-top:22px;border-top:1px solid var(--line);padding-top:16px}' +
     '.sr-prod-h{margin:0 0 4px;font-size:16px;color:var(--wine)}' +
     '.sr-prod-sub{margin:0 0 12px;color:var(--muted);font-size:12.5px}' +
+    '.sr-txt-wrap{margin-top:22px;border-top:1px solid var(--line);padding-top:16px}' +
+    '.sr-prev-card{background:#fffdf9;border:1px solid var(--line);border-radius:16px;padding:14px;margin:6px 0 14px}' +
+    '.sr-prev-h{font-family:Playfair Display,Cairo,serif;font-size:17px;color:var(--wine);margin:0 0 8px}' +
+    '.sr-prev-t{font-size:16px;font-weight:800;color:var(--wine);margin:0 0 4px}' +
+    '.sr-prev-s{font-size:12.5px;color:var(--muted);margin:0 0 10px}' +
+    '.sr-prev-l{font-size:12px;font-weight:700;color:var(--bean);margin:8px 0 4px}' +
+    '.sr-prev-in{border:1px solid var(--line);border-radius:10px;background:#fff;padding:9px 10px;font-size:12px;color:#9a8a80;min-height:34px}' +
+    '.sr-prev-stars{color:#b89a68;font-size:16px;letter-spacing:3px}' +
+    '.sr-prev-btns{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 6px}' +
+    '.sr-prev-btn{border-radius:999px;padding:9px 18px;font-size:12.5px;font-weight:800}' +
+    '.sr-prev-msg{font-size:12px;color:var(--danger)}' +
     '.sr-pend-card{border-style:dashed;border-color:rgba(224,163,92,.9);background:#fffdf7}' +
     '.sr-pend-card .sr-btn.pub{background:#1b9e5a;border-color:#1b9e5a;color:#fff}' +
     '.sr-pend-card .sr-time{font-size:11.5px;color:var(--muted,#8a7a70);direction:ltr;text-align:left}';
