@@ -9008,6 +9008,14 @@ window.TEVES_DEMO = (function () {
 .pol-row{border:1px solid rgba(94,0,45,.12);border-radius:16px;padding:14px;margin:0 0 12px;background:#fffdf9}
 .pol-row-top{display:flex;gap:8px;align-items:center;margin:0 0 10px}
 .pol-row-top input{flex:1;min-width:0;border:1px solid rgba(94,0,45,.2);border-radius:12px;padding:10px 12px;font:inherit;font-size:14px;font-weight:700;color:#5e002d;background:#fff;text-align:start}
+.pol-toggle{display:flex;align-items:center;gap:10px;flex:1;min-width:0;background:#fff;border:1px solid rgba(94,0,45,.2);border-radius:12px;padding:10px 12px;font:inherit;font-size:14px;font-weight:700;color:#5e002d;text-align:start;cursor:pointer}
+.pol-toggle:hover{border-color:#b89a68}
+.pol-ttl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pol-chev{width:18px;height:18px;flex:none;transition:transform .2s ease}
+.pol-row.is-open .pol-chev{transform:rotate(180deg)}
+.pol-body[hidden]{display:none}
+.pol-body input{width:100%;box-sizing:border-box;border:1px solid rgba(94,0,45,.2);border-radius:12px;padding:10px 12px;font:inherit;font-size:14px;font-weight:700;color:#5e002d;background:#fff;text-align:start;margin:0 0 10px}
+.pol-body input:focus{outline:none;border-color:#b89a68;box-shadow:0 0 0 3px rgba(184,154,104,.18)}
 .pol-row textarea{width:100%;min-height:130px;border:1px solid rgba(94,0,45,.2);border-radius:12px;padding:12px;font:inherit;font-size:13.5px;line-height:1.9;color:#3d2a33;background:#fff;resize:vertical;text-align:start}
 .pol-row-top input:focus,.pol-row textarea:focus{outline:none;border-color:#b89a68;box-shadow:0 0 0 3px rgba(184,154,104,.18)}
 .pol-del{border:1px solid rgba(150,30,50,.25);background:#fff;color:#961e32;border-radius:12px;width:40px;height:40px;font-size:18px;cursor:pointer;flex:none}
@@ -9057,12 +9065,27 @@ window.TEVES_DEMO = (function () {
       if (!items.length) { listEl.innerHTML = '<div class="pol-empty">مفيش سياسات. اضغط إضافة سياسة جديدة.</div>'; return; }
       listEl.innerHTML = items.map(function (it, i) {
         return '<div class="pol-row" data-i="' + i + '">' +
-          '<div class="pol-row-top"><input type="text" data-f="t" value="' + esc(it.t) + '" placeholder="اسم السياسة" spellcheck="false">' +
-          '<button type="button" class="pol-del" data-del="' + i + '" aria-label="مسح">×</button></div>' +
-          '<textarea data-f="b" spellcheck="false" placeholder="نص السياسة...">' + esc(it.b) + '</textarea>' +
+          '<div class="pol-row-top">' +
+            '<button type="button" class="pol-toggle" data-pol-toggle="' + i + '" aria-expanded="false">' +
+              '<svg class="pol-chev" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+              '<span class="pol-ttl">' + esc(it.t || 'اسم السياسة') + '</span>' +
+            '</button>' +
+            '<button type="button" class="pol-del" data-del="' + i + '" aria-label="مسح">×</button>' +
+          '</div>' +
+          '<div class="pol-body" hidden>' +
+            '<input type="text" data-f="t" value="' + esc(it.t) + '" placeholder="اسم السياسة" spellcheck="false">' +
+            '<textarea data-f="b" spellcheck="false" placeholder="نص السياسة...">' + esc(it.b) + '</textarea>' +
+          '</div>' +
           '</div>';
       }).join('');
     }
+    host.addEventListener('input', function (e) {
+      var el = e.target;
+      if (!el || !el.getAttribute || el.getAttribute('data-f') !== 't') return;
+      var rowEl = el.closest ? el.closest('.pol-row') : null;
+      var lab = rowEl ? rowEl.querySelector('.pol-ttl') : null;
+      if (lab) lab.textContent = el.value || 'اسم السياسة';
+    });
     function readBack() {
       listEl.querySelectorAll('.pol-row').forEach(function (row) {
         var i = Number(row.getAttribute('data-i'));
@@ -9122,6 +9145,16 @@ window.TEVES_DEMO = (function () {
     host.addEventListener('click', function (e) {
       var t = e.target;
       if (!t) return;
+      var tog = t.closest ? t.closest('[data-pol-toggle]') : null;
+      if (tog) {
+        e.preventDefault();
+        var rowEl = tog.closest('.pol-row');
+        var bodyEl = rowEl ? rowEl.querySelector('.pol-body') : null;
+        var open = rowEl ? rowEl.classList.toggle('is-open') : false;
+        tog.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (bodyEl) bodyEl.hidden = !open;
+        return;
+      }
       if (t.id === 'polAdd') {
         e.preventDefault();
         readBack();
@@ -9130,6 +9163,13 @@ window.TEVES_DEMO = (function () {
         var rows = listEl.querySelectorAll('.pol-row');
         var last = rows[rows.length - 1];
         var inp = last ? last.querySelector('[data-f="t"]') : null;
+        if (last) {
+          last.classList.add('is-open');
+          var bdNew = last.querySelector('.pol-body');
+          if (bdNew) bdNew.hidden = false;
+          var tgNew = last.querySelector('[data-pol-toggle]');
+          if (tgNew) tgNew.setAttribute('aria-expanded', 'true');
+        }
         if (inp) { inp.focus(); inp.select(); }
         return;
       }
@@ -11950,6 +11990,15 @@ window.TEVES_DEMO = (function () {
     buildUI();
     loadAndCheckStatus();
   }
+  /* v47: الريفريش على قسم اللينكات كان بيفتح اللوحة قبل ما المستمع فوق يتسجل، فالقسم يفضل فاضي.
+     هنا بنبني القسم لو هو ظاهر ولسه مااتبناش */
+  try {
+    var tvLinksEl = document.getElementById('linksView');
+    if (tvLinksEl && !tvLinksEl.hidden && !document.getElementById('socLinks')) {
+      buildUI();
+      loadLinks(false);
+    }
+  } catch (eLV) {}
 })();
 </script>
 
@@ -13901,37 +13950,6 @@ window.tvRealPreview = function (host, opts) {
     });
   }
 
-  function paintPolicies(view) {
-    view.querySelectorAll('.pol-row').forEach(function (row) {
-      var t = row.querySelector('[data-f="t"]'), b = row.querySelector('[data-f="b"]');
-      var box = boxIn(row, '');
-      pvMount(box, 'polcard', 390, function(doc) {
-        var head = doc.querySelector('.tv-pp-pol-head');
-        var body = doc.querySelector('.tv-pp-pol-body');
-        if (head) { var sp = head.querySelector('span'); if (sp) sp.textContent = (t && t.value) || 'اسم السياسة'; }
-        if (body) { var pp = body.querySelector('p'); if (pp) pp.textContent = (b && b.value) || 'قيد التحديث.'; }
-        if (!doc.__tvPolWired) {
-          doc.__tvPolWired = 1;
-          doc.addEventListener('click', function (ev) {
-            var btn = ev.target.closest ? ev.target.closest('.tv-pp-pol-head') : null;
-            if (!btn) return;
-            var card = btn.closest('.tv-pp-pol');
-            if (!card) return;
-            var bd = card.querySelector('.tv-pp-pol-body');
-            var open = card.classList.toggle('is-open');
-            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-            if (bd) bd.hidden = !open;
-          });
-        }
-        if (head && body && !head.getAttribute('aria-expanded')) {
-          head.setAttribute('aria-expanded', 'true');
-          body.hidden = false;
-          var c0 = head.closest('.tv-pp-pol');
-          if (c0) c0.classList.add('is-open');
-        }
-      });
-    });
-  }
   window.tvMountExactPreview = pvMount;
 
   function paintLinksSocial() {
@@ -13963,7 +13981,6 @@ window.tvRealPreview = function (host, opts) {
       if (v.id === 'pagetitlesView') paintPagetitles(v);
       else if (v.id === 'linksView') paintLinksSocial();
       else if (v.id === 'couponsView') paintCoupons(v);
-      else if (v.id === 'policiesView') paintPolicies(v);
     } catch (e) {}
   }
   document.addEventListener('teves:view', function () {
