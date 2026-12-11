@@ -5,7 +5,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <script>
-window.TEVES_BUILD = 'v141';
+window.TEVES_BUILD = 'v142';
 (function () {
   var bootEl = document.documentElement;
   var bootDone = false;
@@ -1821,7 +1821,9 @@ body.tv-sub main {
 .tv-rv-form-sub{margin:0 0 18px;font-size:14px;line-height:1.9;color:rgba(94,0,45,.72)}
 .tv-rv-field{display:grid;gap:6px;margin-bottom:14px}
 .tv-rv-field label{font-size:13px;font-weight:700;color:var(--bean,#5e002d)}
-.tv-rv-field input,.tv-rv-field textarea{width:100%;box-sizing:border-box;border:1px solid rgba(184,154,104,.55);border-radius:14px;padding:12px 14px;font:inherit;font-size:14.5px;background:#fff;color:var(--ink,#3b2a22)}
+.tv-rv-field input,.tv-rv-field textarea{width:100%;box-sizing:border-box;border:1px solid rgba(184,154,104,.55);border-radius:14px;padding:12px 14px;font:inherit;font-size:14.5px;background:#fff;color:var(--ink,#3b2a22);transition:border-color .2s ease,box-shadow .2s ease}
+.tv-rv-field input.is-bad,.tv-rv-field textarea.is-bad{border-color:#e8998f;box-shadow:0 0 0 3px rgba(214,92,80,.32)}
+.tv-rv-stars.is-bad{box-shadow:0 0 0 3px rgba(214,92,80,.32);border-radius:12px}
 .tv-rv-field input:focus,.tv-rv-field textarea:focus{outline:none;border-color:#9c776e;box-shadow:0 0 0 3px rgba(156,119,110,.18)}
 .tv-rv-field textarea{min-height:104px;resize:vertical}
 .tv-rv-stars{display:flex;gap:6px}
@@ -7964,6 +7966,14 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0!important;height:0!impor
   });
   nameEl.addEventListener('input', resetBtn);
   textEl.addEventListener('input', resetBtn);
+  var flashTimers = {};
+  function flash(el) {
+    if (!el) return;
+    var k = el.id || 'x';
+    el.classList.add('is-bad');
+    if (flashTimers[k]) clearTimeout(flashTimers[k]);
+    flashTimers[k] = setTimeout(function () { el.classList.remove('is-bad'); }, 1000);
+  }
   function msg(t, isErr) {
     if (!msgEl) return;
     msgEl.textContent = t || '';
@@ -7981,8 +7991,19 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0!important;height:0!impor
     resetBtn();
     var nm = String(nameEl.value || '').trim();
     var tx = String(textEl.value || '').trim();
-    if (!nm || !tx || !stars) { msg('اكملي اسمك وتقييمك ورأيك الأول.', true); return; }
-    if (nm.length < 2 || tx.length < 5) { msg('الاسم أو الرأي ناقص', true); return; }
+    if (!nm || !tx || !stars) {
+      if (!nm) flash(nameEl);
+      if (!stars) flash(starsEl);
+      if (!tx) flash(textEl);
+      msg('اكملي اسمك وتقييمك ورأيك الأول.', true);
+      return;
+    }
+    if (nm.length < 2 || tx.length < 2) {
+      if (nm.length < 2) flash(nameEl);
+      if (tx.length < 2) flash(textEl);
+      msg('الاسم أو الرأي ناقص', true);
+      return;
+    }
     if (btn) btn.disabled = true;
     msg('جاري الإرسال...');
     fetch(BASE + '/rest/v1/rpc/submit_review', {
@@ -8014,5 +8035,13 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0!important;height:0!impor
   });
 }());
 </script>
+<style id="tv-review-card-height-css">
+/* v142: كل كارت رأي بطوله الطبيعي، مش ممدود لطول أطول كارت في الصف */
+.reviews .fc .reviews-grid > .review-card.wa-review-card,
+.reviews .fc .reviews-grid > .review-card{align-self:flex-start!important}
+/* v142: شيل نقط السلايدر من قسم الآراء وقسم «الجديد من Teves» بس */
+#reviews .fc-dots{display:none!important}
+#newArrivals .tvc-dots{display:none!important}
+</style>
 </body>
 </html>
