@@ -5,7 +5,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <script>
-window.TEVES_BUILD = 'v154';
+window.TEVES_BUILD = 'v157';
 (function () {
   var bootEl = document.documentElement;
   var bootDone = false;
@@ -1874,13 +1874,19 @@ body.tv-sub main {
 .tvc-stage:active{cursor:grabbing}
 .tvc-glow{position:absolute;left:50%;top:180px;width:400px;height:360px;transform:translate(-50%,-50%);border-radius:50%;background:#fff;filter:blur(52px);opacity:.95;pointer-events:none;z-index:0}
 @media(min-width:768px){.tvc-glow{width:760px;height:400px;filter:blur(78px);opacity:1}}
-/* v143: blend the glow edge above «الأكثر مبيعاً» — soft fade at both ends + softer tone */
+/* v156: هالة ناعمة حقيقية — تدرّج شعاعي بيختفي في الخلفية، مفيش حدود ولا دايرة */
 #newArrivals .tvc-glow{
-  opacity:.62!important;
-  -webkit-mask-image:linear-gradient(180deg,#000 0%,#000 52%,rgba(0,0,0,0) 97%),linear-gradient(90deg,rgba(0,0,0,0) 0%,#000 11%,#000 89%,rgba(0,0,0,0) 100%);
-  -webkit-mask-composite:source-in;
-  mask-image:linear-gradient(180deg,#000 0%,#000 52%,rgba(0,0,0,0) 97%),linear-gradient(90deg,rgba(0,0,0,0) 0%,#000 11%,#000 89%,rgba(0,0,0,0) 100%);
-  mask-composite:intersect;
+  border-radius:0!important;
+  background:radial-gradient(closest-side at 50% 50%,rgba(255,255,255,.95) 0%,rgba(255,253,249,.80) 30%,rgba(255,251,246,.45) 55%,rgba(255,250,244,.16) 76%,rgba(255,255,255,0) 100%)!important;
+  filter:blur(22px)!important;
+  opacity:.92!important;
+  -webkit-mask-image:none!important;
+  mask-image:none!important;
+  -webkit-mask-composite:initial!important;
+  mask-composite:initial!important;
+}
+@media(min-width:768px){
+  #newArrivals .tvc-glow{filter:blur(30px)!important}
 }
 .tvc-card{position:absolute;left:50%;top:38px;width:196px;height:286px;margin-left:-98px;box-sizing:border-box;border-radius:22px;border:1.5px solid #CDB68C;background:#FFFDF8;overflow:hidden;will-change:transform}
 .tvc-card img{display:block;width:100%;height:206px;object-fit:cover;object-position:center;pointer-events:none;background:#f4ece2}
@@ -1915,10 +1921,6 @@ body.tv-sub main {
 .reviews .fc .reviews-grid > .review-card.wa-review-card{width:calc(var(--fc-vw,300px) - 56px)!important}
 @media(min-width:721px){.reviews .fc .reviews-grid > .review-card.wa-review-card{width:min(364px,calc((var(--fc-vw,900px) - 88px) / 3))!important}}
 
-/* v11: blend the divider under the carousel - no hard hairline, gold accent kept */
-#products .cat-divider:before,#products .cat-divider:after{content:none!important;background:none!important;display:none!important}
-#products .cat-divider{gap:0;justify-content:center}
-#products .cat-divider span{width:56px;height:2px;background:linear-gradient(90deg,rgba(184,154,104,0) 0%,rgba(184,154,104,.85) 50%,rgba(184,154,104,0) 100%);box-shadow:0 0 6px rgba(184,154,104,.28)}
 #products .cat-divider.tv-div-pv span{width:64px;background:var(--gold);background-image:none;box-shadow:none}
 /* reviews: at rest the card sits centred with equal peeks, and reaches the edges while travelling */
 @media(max-width:720px){
@@ -2137,6 +2139,7 @@ body.tv-sub main {
 
 <section class="section products" id="products"><div class="leaf-shadow ls-p1" aria-hidden="true"><svg viewBox="0 0 200 320" xmlns="http://www.w3.org/2000/svg"><path d="M100 318 C 88 250 84 160 106 12" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="119.2" cy="269.0" rx="26.0" ry="10.1" fill="currentColor" transform="rotate(42.6 96.1 269.0)"/><ellipse cx="72.6" cy="232.3" rx="24.1" ry="9.3" fill="currentColor" transform="rotate(-45.4 94.0 232.3)"/><ellipse cx="112.6" cy="195.6" rx="22.2" ry="8.6" fill="currentColor" transform="rotate(47.3 92.9 195.6)"/><ellipse cx="75.1" cy="158.9" rx="20.4" ry="7.9" fill="currentColor" transform="rotate(-48.0 93.1 158.9)"/><ellipse cx="111.2" cy="122.2" rx="18.5" ry="7.2" fill="currentColor" transform="rotate(47.4 94.8 122.2)"/><ellipse cx="83.0" cy="85.4" rx="16.6" ry="6.4" fill="currentColor" transform="rotate(-45.6 97.7 85.4)"/><ellipse cx="114.7" cy="48.7" rx="14.7" ry="5.7" fill="currentColor" transform="rotate(42.8 101.6 48.7)"/></svg></div>
   <div class="container">
+    <div class="cat-divider" aria-hidden="true"><span></span></div>
     <div class="section-head reveal"><div><span class="eyebrow"></span><h2>منتجات Teves</h2></div></div>
     <div class="products-tools reveal">
       <label class="product-search" for="productSearch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg><input id="productSearch" type="search" inputmode="search" autocomplete="off" placeholder="ابحث عن منتج" aria-label="ابحث عن منتج"></label>
@@ -3728,6 +3731,13 @@ try {
           elSocE.textContent = ev;
           elSocE.hidden = !ev;
         }
+        var elPpRvT = document.getElementById('ppWRevTitle');
+        if (elPpRvT) {
+          var pv2 = c.ppReviewsTitle == null ? '' : String(c.ppReviewsTitle).trim();
+          elPpRvT.textContent = pv2 || 'آراء العملاء';
+          var pva = (c.ppReviewsTitleAlign === 'center' || c.ppReviewsTitleAlign === 'left') ? c.ppReviewsTitleAlign : 'right';
+          elPpRvT.style.textAlign = pva;
+        }
         var elRelT = document.getElementById('ppRelatedTitle');
         if (elRelT) {
           var rv = c.secRelatedTitle == null ? '' : String(c.secRelatedTitle).trim();
@@ -3808,13 +3818,12 @@ try {
       }
       function setCartText() {
         var label = cfg.cartText;
-        document.querySelectorAll('.app-add').forEach(function (b) {
+        /* v155: زرار الإضافة على الكارت وصفحة المنتج تحكم واحد — نفس الاسم في المكانين */
+        document.querySelectorAll('.app-add, [data-tvbtn="pp_add"]').forEach(function (b) {
           var sp = b.querySelector('span');
           if (sp) { if (sp.textContent !== label) sp.textContent = label; }
           else { var s2 = document.createElement('span'); s2.textContent = label; b.insertBefore(s2, b.firstChild); }
         });
-        /* v118: زرار صفحة المنتج ونافذة العرض لهما اسمهما من خريطة الأزرار (pp_add / modal_add) — النص القديم مبيغيّرهومش */
-
       }
       function setSocialText(a, txt) {
         if (!a) return;
@@ -3899,6 +3908,7 @@ try {
             if (!/^[a-z0-9_]+$/.test(id)) return;
             var e = map[id];
             if (!e || typeof e !== 'object') return;
+            if (id === 'pp_add') return; /* v155: بياخد شكله من تحكم الكارت */
             var sel = '[data-tvbtn="' + id + '"]';
             if (hexOk(e.bg)) css += sel + '{background:' + String(e.bg).trim() + ' !important}';
             if (hexOk(e.hv)) css += sel + ':hover,' + sel + ':focus-visible,' + sel + ':active{background:' + String(e.hv).trim() + ' !important}';
@@ -7432,15 +7442,42 @@ body.tv-sub .reveal,body.tv-sub footer *{opacity:1!important;transform:none!impo
   }
 
   var Q = '/rest/v1/products?select=*&active=eq.true&is_new=eq.true&order=';
+  var SEL_KEY = 'new_arrivals';
   var headers = /^sb_/.test(KEY) ? { apikey: KEY } : { apikey: KEY, Authorization: 'Bearer ' + KEY };
   function load(orderClause) {
     return fetch(BASE + Q + orderClause, { cache: 'no-store', headers: headers })
       .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); });
   }
+  /* v155: الاختيار اللي اتحفظ من اللوحة هو اللي بيتعرض، مش علامة is_new على المنتجات */
+  function loadSelection() {
+    return fetch(BASE + '/rest/v1/site_settings?select=key,value&key=eq.' + SEL_KEY, { cache: 'no-store', headers: headers })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) {
+        var raw = null;
+        (rows || []).forEach(function (r) { if (r && r.key === SEL_KEY) raw = r.value; });
+        var arr = [];
+        try {
+          var p = JSON.parse(raw == null ? '[]' : raw);
+          if (Array.isArray(p)) arr = p.map(function (x) { return String(x == null ? '' : x).trim(); }).filter(Boolean);
+        } catch (e) { arr = []; }
+        return arr;
+      })
+      .catch(function () { return []; });
+  }
+  function loadBySlugs(slugs) {
+    var parts = slugs.map(function (x) { return '"' + String(x).replace(/[",()\\]/g, '') + '"'; }).join(',');
+    return fetch(BASE + '/rest/v1/products?select=*&active=eq.true&slug=in.(' + parts + ')', { cache: 'no-store', headers: headers })
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function (rows) {
+        var by = {};
+        (rows || []).forEach(function (p) { if (p && p.slug) by[String(p.slug)] = p; });
+        return slugs.map(function (x) { return by[x]; }).filter(Boolean);
+      });
+  }
   var lastSig = '';
   function boot() {
-    return load('new_order.asc.nullslast,created_at.desc')
-    .catch(function () { return load('created_at.desc'); })
+    return loadSelection()
+    .then(function (sel) { return sel.length ? loadBySlugs(sel) : load('new_order.asc.nullslast,created_at.desc'); })
     .then(function (rows) {
       var sig = JSON.stringify((rows || []).map(function (p) { return [p && p.slug, p && p.name, p && p.image_url, p && p.new_order]; }));
       if (sig === lastSig) { if (sec) sec.hidden = !!window.TEVES_NEW_HIDDEN; return; }
@@ -8336,7 +8373,6 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0!important;height:0!impor
     put('rvNameLabel', site.labelName);
     put('rvStarsLabel', site.labelStars);
     put('rvTextLabel', site.labelText);
-    put('ppWRevTitle', prod.blockTitle);
     put('pvFormTitle', prod.title);
     put('pvFormSub', prod.sub);
     put('pvNameLabel', prod.labelName);
