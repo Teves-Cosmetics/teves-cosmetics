@@ -11545,19 +11545,19 @@ window.TEVES_DEMO = (function () {
       '<div class="soc-body" data-soc-body hidden>' +
       '<div class="soc-fields">' +
         field('label','الكلام جوه الزرار','type="text" maxlength="100"','soc-full') +
-        field('url','اللينك','type="url" dir="ltr" placeholder="https://"','soc-full') +
-        field('waPhone','رقم الواتساب','type="tel" inputmode="tel" dir="ltr" placeholder="01XXXXXXXXX"','soc-full') +
-        '<div class="soc-3col">' +
-          colorField('bg','لون الزرار') +
-          colorField('ink','لون الكلام') +
-          field('size','حجم الخط (px)','type="number" min="10" max="30" step="0.5"','soc-num') +
-        '</div>' +
         '<div class="soc-logo soc-full"><label class="soc-check"><input type="checkbox" role="switch" data-soc-field="logo"> إضافة لوجو للزرار</label>' +
           '<div class="soc-picker" data-soc-picker>' +
             '<div class="pt-field"><label for="' + uid + 'icon">اسم اللوجو</label><div class="soc-pick-row"><select class="pt-input" id="' + uid + 'icon" data-soc-field="icon">' +
               Object.keys(SOCIAL_LABELS).map(function(k) { return '<option value="' + k + '">' + SOCIAL_LABELS[k] + '</option>'; }).join('') +
             '</select><span class="soc-mark" data-soc-mark></span></div></div>' +
           '</div>' +
+        '</div>' +
+        field('url','اللينك','type="url" dir="ltr" placeholder="https://"','soc-full') +
+        field('waPhone','رقم الواتساب','type="tel" inputmode="tel" dir="ltr" placeholder="01XXXXXXXXX"','soc-full') +
+        '<div class="soc-3col">' +
+          colorField('bg','لون الزرار') +
+          colorField('ink','لون الكلام') +
+          field('size','حجم الخط (px)','type="number" min="10" max="30" step="0.5"','soc-num') +
         '</div>' +
       '</div>' +
       '<div class="soc-foot"><button type="button" class="pt-btn danger soc-del" data-soc-del="1" data-tvnoask="1">حذف اللينك</button></div>' +
