@@ -3843,17 +3843,17 @@ try {
         var t = txt(v);
         for (var i = el.childNodes.length - 1; i >= 0; i--) {
           var n = el.childNodes[i];
-          if (n.nodeType === 3 && String(n.nodeValue).trim() !== '') { n.nodeValue = t; return; }
+          if (n.nodeType === 3 && String(n.nodeValue).trim() !== '') { if (n.nodeValue !== t) n.nodeValue = t; return; }
         }
         var last = el.lastElementChild;
-        if (last && last.tagName.toLowerCase() !== 'svg' && !last.querySelector('img')) { last.textContent = t; return; }
+        if (last && last.tagName.toLowerCase() !== 'svg' && !last.querySelector('img')) { if (last.textContent !== t) last.textContent = t; return; }
         el.appendChild(document.createTextNode(t));
       }
       function setFirstText(el, v) {
         if (!el || !txt(v)) return;
         for (var i = 0; i < el.childNodes.length; i++) {
           var n = el.childNodes[i];
-          if (n.nodeType === 3 && String(n.nodeValue).trim() !== '') { n.nodeValue = txt(v); return; }
+          if (n.nodeType === 3 && String(n.nodeValue).trim() !== '') { if (n.nodeValue !== txt(v)) n.nodeValue = txt(v); return; }
         }
         el.insertBefore(document.createTextNode(txt(v)), el.firstChild);
       }
@@ -3861,7 +3861,7 @@ try {
         if (!H || typeof H !== 'object') return;
         var brand = document.querySelector('.brand-text');
         if (brand) {
-          if (txt(H.logoText)) brand.textContent = txt(H.logoText);
+          if (txt(H.logoText) && brand.textContent !== txt(H.logoText)) brand.textContent = txt(H.logoText);
           var lc = hex(H.logoColor), lh = hex(H.logoHoverColor);
           var rt = document.documentElement.style;
           if (lc) rt.setProperty('--tv-logo-color', lc); else rt.removeProperty('--tv-logo-color');
@@ -3886,6 +3886,11 @@ try {
         var list = [];
         words.forEach(function (w, i) { var t2 = String(w == null ? '' : w).trim(); if (t2) list.push({ t: t2, h: hrefs[i] }); });
         if (nav && list.length) {
+          /* v126: مبنعيدش بناء اللينكات لو مفيش تغيير — إعادة البناء كل فريم كانت بتشيل اللينك من تحت إيد المستخدم
+             فالكليك بيروح على عنصر اتشال من الصفحة، والزرار يبان كأنه مش شغال */
+          var navSig = list.map(function (it) { return it.t + '\u0001' + String(it.h || ''); }).join('\u0002') + '|' + ns;
+          if (nav.getAttribute('data-tv-nav-sig') !== navSig) {
+          nav.setAttribute('data-tv-nav-sig', navSig);
           nav.innerHTML = '';
           list.forEach(function (it) {
             var a = document.createElement('a');
@@ -3896,6 +3901,7 @@ try {
             if (ns > 0) a.style.setProperty('font-size', ns + 'px', 'important');
             nav.appendChild(a);
           });
+          }
         }
         if (window.tvSyncPageTitlesToNav) window.tvSyncPageTitlesToNav();
       }
@@ -4001,6 +4007,8 @@ try {
       const a = document.createElement('a');
       a.href = '#products';
       a.textContent = c.name;
+      /* v125: لينكات الأقسام بتاخد اسم القسم نفسه ومبتتغيّرش بعنوان صفحة المنتجات */
+      a.setAttribute('data-tv-cat', key(c));
       a.addEventListener('click', go(c));
       box.appendChild(a);
     });
@@ -7825,13 +7833,14 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0!important;height:0!impor
   window.tvSyncPageTitlesToNav = function(){
     var map = getLabels();
     document.querySelectorAll('footer .footer-links a').forEach(function(a){
+      if (a.hasAttribute('data-tv-cat') || a.hasAttribute('data-cat')) return; /* v125: اسم القسم مش عنوان الصفحة */
       var h = a.getAttribute('href') || '';
-      if (map[h]) a.textContent = map[h];
+      if (map[h] && a.textContent !== map[h]) a.textContent = map[h];
     });
     if (!window.__tvHasCustomHeaderNav) {
       document.querySelectorAll('#navLinks a.nav-link').forEach(function(a){
         var h = a.getAttribute('href') || '';
-        if (map[h]) a.textContent = map[h];
+        if (map[h] && a.textContent !== map[h]) a.textContent = map[h];
       });
     }
   };
