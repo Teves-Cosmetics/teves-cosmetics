@@ -5,7 +5,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <script>
-window.TEVES_BUILD = 'v138';
+window.TEVES_BUILD = 'v141';
 (function () {
   var bootEl = document.documentElement;
   var bootDone = false;
@@ -1826,14 +1826,14 @@ body.tv-sub main {
 .tv-rv-field textarea{min-height:104px;resize:vertical}
 .tv-rv-stars{display:flex;gap:6px}
 .tv-rv-star{border:0;background:transparent;font-size:30px;line-height:1;cursor:pointer;color:#e7ddd2;padding:0 2px;transition:color .15s ease,transform .15s ease}
-.tv-rv-star.is-on{color:#d4af37}
+.tv-rv-star.is-on{color:#d4af37;transform:scale(1.18)}
 .tv-rv-star:hover{transform:scale(1.08)}
 .tv-rv-actions{display:flex;justify-content:flex-end}
 .tv-rv-submit{border:0;border-radius:999px;background:#9c776e;color:#fff;font:700 15px Cairo,system-ui,sans-serif;padding:13px 34px;cursor:pointer;box-shadow:0 12px 26px -12px rgba(94,0,45,.6)}
 .tv-rv-submit[disabled]{opacity:.6;cursor:default}
 .tv-rv-msg{margin:12px 0 0;font-size:13.5px;font-weight:700;min-height:18px;color:#1b9e5a}
 .tv-rv-msg.is-err{color:#c0392b}
-.tv-rv-thanks{font-size:15.5px;line-height:2;font-weight:700;color:var(--wine,#5e002d);text-align:center;padding:18px 6px}
+.tv-rv-submit.is-done{background:#1b9e5a}
 @media(max-width:600px){.tv-rv-form-card{padding:20px 16px;border-radius:20px;margin-top:28px}.tv-rv-actions{justify-content:stretch}.tv-rv-submit{width:100%}}
 </style>
 <style id="tv-toast-bottom-css">
@@ -2162,11 +2162,10 @@ body.tv-sub main {
           <textarea id="rvText" maxlength="600" rows="4" placeholder="اكتبي رأيك هنا..."></textarea>
         </div>
         <div class="tv-rv-actions">
-          <button type="submit" class="tv-rv-submit" id="rvSubmit">إرسال الرأي</button>
+          <button type="submit" class="tv-rv-submit" id="rvSubmit">إرسال</button>
         </div>
         <p class="tv-rv-msg" id="rvMsg" role="status" aria-live="polite"></p>
       </form>
-      <div class="tv-rv-thanks" id="rvThanks" hidden>شكراً لمشاركتك</div>
     </div>
   </div>
 </section>
@@ -7939,7 +7938,14 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0!important;height:0!impor
   var starsEl = document.getElementById('rvStars');
   var msgEl = document.getElementById('rvMsg');
   var btn = document.getElementById('rvSubmit');
-  var thanks = document.getElementById('rvThanks');
+  var btnLabel = 'إرسال';
+  var doneTimer = null;
+  function resetBtn() {
+    if (doneTimer) { clearTimeout(doneTimer); doneTimer = null; }
+    if (!btn) return;
+    btn.classList.remove('is-done');
+    btn.textContent = btnLabel;
+  }
   var card = document.getElementById('rvFormCard');
   var stars = 0;
   function setStars(n) {
@@ -7954,7 +7960,10 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0!important;height:0!impor
     var b = e.target && e.target.closest ? e.target.closest('.tv-rv-star') : null;
     if (!b) return;
     setStars(Number(b.getAttribute('data-v')));
+    resetBtn();
   });
+  nameEl.addEventListener('input', resetBtn);
+  textEl.addEventListener('input', resetBtn);
   function msg(t, isErr) {
     if (!msgEl) return;
     msgEl.textContent = t || '';
@@ -7969,10 +7978,11 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0!important;height:0!impor
   }
   form.addEventListener('submit', function (ev) {
     ev.preventDefault();
+    resetBtn();
     var nm = String(nameEl.value || '').trim();
     var tx = String(textEl.value || '').trim();
     if (!nm || !tx || !stars) { msg('اكملي اسمك وتقييمك ورأيك الأول.', true); return; }
-    if (nm.length < 2 || tx.length < 5) { msg('الاسم لازم حرفين على الأقل، والرأي 5 حروف على الأقل.', true); return; }
+    if (nm.length < 2 || tx.length < 5) { msg('الاسم أو الرأي ناقص', true); return; }
     if (btn) btn.disabled = true;
     msg('جاري الإرسال...');
     fetch(BASE + '/rest/v1/rpc/submit_review', {
@@ -7982,16 +7992,19 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0!important;height:0!impor
     }).then(function (r) { return r.json().catch(function () { return null; }); })
       .then(function (j) {
         if (j && j.ok) {
-          /* v138: الفورم بيفضل مكانه، بس بيتفضى، والشكر بيظهر تحته */
+          /* v140: الزرار نفسه بيبقى أخضر ومكتوب عليه الشكر، والفورم بيتفضى */
           try { nameEl.value = ''; textEl.value = ''; setStars(0); } catch (eR0) {}
           msg('');
-          if (btn) btn.disabled = false;
-          if (thanks) thanks.hidden = false;
+          if (btn) {
+            btn.disabled = false; btn.classList.add('is-done'); btn.textContent = 'شكراً لمشاركتك';
+            if (doneTimer) clearTimeout(doneTimer);
+            doneTimer = setTimeout(resetBtn, 30000);
+          }
           try { card.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
           return;
         }
         var c = j && j.code;
-        if (c === 'wait') msg('وصلنا رأيك بالفعل. جرّبي تاني بعد شوية.', true);
+        if (c === 'wait') msg('وصلنا رأيك بالفعل');
         else if (c === 'busy') msg('مش قادرين نستقبل آراء جديدة دلوقتي. جرّبي بعد شوية.', true);
         else if (c === 'name' || c === 'stars' || c === 'body' || c === 'token') msg('اكملي اسمك وتقييمك ورأيك الأول.', true);
         else msg('حصلت مشكلة والإرسال مامشيش. جرّبي تاني.', true);
