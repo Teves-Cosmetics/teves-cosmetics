@@ -5,7 +5,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <script>
-window.TEVES_BUILD = 'v149';
+window.TEVES_BUILD = 'v153';
 (function () {
   var bootEl = document.documentElement;
   var bootDone = false;
@@ -1837,11 +1837,11 @@ body.tv-sub main {
 .tv-rv-star.is-on{color:#d4af37;transform:scale(1.18)}
 .tv-rv-star:hover{transform:scale(1.08)}
 .tv-rv-actions{display:flex;justify-content:flex-end}
-.tv-rv-submit{border:0;border-radius:999px;background:#9c776e;color:#fff;font:700 15px Cairo,system-ui,sans-serif;padding:13px 34px;cursor:pointer;box-shadow:0 12px 26px -12px rgba(94,0,45,.6)}
+.tv-rv-submit{border:0;border-radius:999px;background:var(--rv-btn-bg,#9c776e);color:var(--rv-btn-fg,#fff);font:700 15px Cairo,system-ui,sans-serif;padding:13px 34px;cursor:pointer;box-shadow:0 12px 26px -12px rgba(94,0,45,.6)}
 .tv-rv-submit[disabled]{opacity:.6;cursor:default}
 .tv-rv-msg{margin:12px 0 0;font-size:13.5px;font-weight:700;min-height:18px;color:#1b9e5a}
 .tv-rv-msg.is-err{color:#c0392b}
-.tv-rv-submit.is-done{background:#1b9e5a}
+.tv-rv-submit.is-done{background:var(--rv-btn-done-bg,#1b9e5a);color:var(--rv-btn-done-fg,#fff)}
 @media(max-width:600px){.tv-rv-form-card{padding:20px 16px;border-radius:20px;margin-top:28px}.tv-rv-actions{justify-content:stretch}.tv-rv-submit{width:100%}}
 </style>
 <style id="tv-toast-bottom-css">
@@ -2026,15 +2026,15 @@ body.tv-sub main {
     </div>
 
     <div class="tv-pp-reviews" id="ppReviews" hidden>
-      <h2>آراء العملاء</h2>
+      <h2 id="ppWRevTitle">آراء العملاء</h2>
       <div class="tv-pp-rv-strip" id="ppReviewsStrip"></div>
       <div class="tv-pp-wrev-list" id="ppWRevList"></div>
       <div class="tv-rv-form-card tv-pp-wrev-form" id="pvFormCard" hidden>
-        <h3 class="tv-rv-form-title">اكتبي رأيك في المنتج</h3>
-        <p class="tv-rv-form-sub">رأيك عن المنتج ده بالتحديد.</p>
+        <h3 class="tv-rv-form-title" id="pvFormTitle">اكتبي رأيك في المنتج</h3>
+        <p class="tv-rv-form-sub" id="pvFormSub">رأيك عن المنتج ده بالتحديد.</p>
         <form id="pvForm" novalidate>
           <div class="tv-rv-field">
-            <label for="pvName">الاسم</label>
+            <label for="pvName" id="pvNameLabel">الاسم</label>
             <input id="pvName" type="text" maxlength="40" autocomplete="name">
           </div>
           <div class="tv-rv-field">
@@ -2048,7 +2048,7 @@ body.tv-sub main {
             </div>
           </div>
           <div class="tv-rv-field">
-            <label for="pvText">رأيك</label>
+            <label for="pvText" id="pvTextLabel">رأيك</label>
             <textarea id="pvText" maxlength="600" rows="4" placeholder="اكتبي رأيك هنا..."></textarea>
           </div>
           <div class="tv-rv-actions">
@@ -2184,11 +2184,11 @@ body.tv-sub main {
     <div class="reviews-grid" id="reviewsGrid"></div>
     <div class="reviews-more"><button class="btn btn-cart-style" id="reviewsMore" type="button" hidden data-tvbtn="reviews_more">عرض المزيد</button></div>
     <div class="tv-rv-form-card" id="rvFormCard">
-      <h3 class="tv-rv-form-title">شاركينا رأيك</h3>
-      <p class="tv-rv-form-sub">اكتبي تجربتك مع Teves.</p>
+      <h3 class="tv-rv-form-title" id="rvFormTitle">شاركينا رأيك</h3>
+      <p class="tv-rv-form-sub" id="rvFormSub">اكتبي تجربتك مع Teves.</p>
       <form id="rvForm" novalidate>
         <div class="tv-rv-field">
-          <label for="rvName">الاسم</label>
+          <label for="rvName" id="rvNameLabel">الاسم</label>
           <input id="rvName" type="text" maxlength="40" autocomplete="name">
         </div>
         <div class="tv-rv-field">
@@ -2202,7 +2202,7 @@ body.tv-sub main {
           </div>
         </div>
         <div class="tv-rv-field">
-          <label for="rvText">رأيك</label>
+          <label for="rvText" id="rvTextLabel">رأيك</label>
           <textarea id="rvText" maxlength="600" rows="4" placeholder="اكتبي رأيك هنا..."></textarea>
         </div>
         <div class="tv-rv-actions">
@@ -7982,13 +7982,14 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0!important;height:0!impor
   var starsEl = document.getElementById('rvStars');
   var msgEl = document.getElementById('rvMsg');
   var btn = document.getElementById('rvSubmit');
-  var btnLabel = 'إرسال';
+  function txt(k, d) { try { var t = window.tvRevTexts && window.tvRevTexts.site; if (t && t[k]) return t[k]; } catch (e) {} return d; }
+  var btnLabel = txt('btnSubmit', 'إرسال');
   var doneTimer = null;
   function resetBtn() {
     if (doneTimer) { clearTimeout(doneTimer); doneTimer = null; }
     if (!btn) return;
     btn.classList.remove('is-done');
-    btn.textContent = btnLabel;
+    btn.textContent = txt('btnSubmit', btnLabel);
   }
   var card = document.getElementById('rvFormCard');
   var stars = 0;
@@ -8037,7 +8038,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0!important;height:0!impor
       if (!nm) flash(nameEl);
       if (!stars) flash(starsEl);
       if (!tx) flash(textEl);
-      msg('اكملي اسمك وتقييمك ورأيك الأول.', true);
+      msg(txt('msgMissing', 'اكملي اسمك وتقييمك ورأيك الأول.'), true);
       return;
     }
     if (nm.length < 2 || tx.length < 2) {
@@ -8059,7 +8060,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0!important;height:0!impor
           try { nameEl.value = ''; textEl.value = ''; setStars(0); } catch (eR0) {}
           msg('');
           if (btn) {
-            btn.disabled = false; btn.classList.add('is-done'); btn.textContent = 'شكراً لمشاركتك';
+            btn.disabled = false; btn.classList.add('is-done'); btn.textContent = txt('btnThanks', 'شكراً لمشاركتك');
             if (doneTimer) clearTimeout(doneTimer);
             doneTimer = setTimeout(resetBtn, 30000);
           }
@@ -8169,11 +8170,12 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0!important;height:0!impor
     var msgEl = document.getElementById('pvMsg');
     var btn = document.getElementById('pvSubmit');
     if (!nameEl || !textEl || !starsEl || !btn) return;
-    var st = 0, doneTimer = null, btnLabel = 'إرسال', flashTimers = {};
+    function txt(k, d) { try { var t = window.tvRevTexts && window.tvRevTexts.product; if (t && t[k]) return t[k]; } catch (e) {} return d; }
+    var st = 0, doneTimer = null, btnLabel = txt('btnSubmit', 'إرسال'), flashTimers = {};
     function resetBtn() {
       if (doneTimer) { clearTimeout(doneTimer); doneTimer = null; }
       btn.classList.remove('is-done');
-      btn.textContent = btnLabel;
+      btn.textContent = txt('btnSubmit', btnLabel);
     }
     function setStars(n) {
       st = n;
@@ -8220,7 +8222,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0!important;height:0!impor
         if (!nm) flash(nameEl);
         if (!st) flash(starsEl);
         if (!tx) flash(textEl);
-        msg('اكملي اسمك وتقييمك ورأيك الأول.', true);
+        msg(txt('msgMissing', 'اكملي اسمك وتقييمك ورأيك الأول.'), true);
         return;
       }
       if (nm.length < 2 || tx.length < 2) {
@@ -8242,7 +8244,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0!important;height:0!impor
             msg('');
             btn.disabled = false;
             btn.classList.add('is-done');
-            btn.textContent = 'شكراً لمشاركتك';
+            btn.textContent = txt('btnThanks', 'شكراً لمشاركتك');
             if (doneTimer) clearTimeout(doneTimer);
             doneTimer = setTimeout(resetBtn, 30000);
             return;
@@ -8257,14 +8259,117 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0!important;height:0!impor
         .catch(function () { msg('حصلت مشكلة والإرسال مامشيش. جرّبي تاني.', true); btn.disabled = false; });
     });
   }
+  var TXT_IDS = {
+    ppWRevTitle: 'blockTitle',
+    pvFormTitle: 'prodFormTitle',
+    pvFormSub: 'prodFormSub',
+    pvNameLabel: 'labelName',
+    pvStarsLabel: 'labelStars',
+    pvTextLabel: 'labelText',
+    rvFormTitle: 'siteFormTitle',
+    rvFormSub: 'siteFormSub',
+    rvNameLabel: 'labelName',
+    rvStarsLabel: 'labelStars',
+    rvTextLabel: 'labelText'
+  };
+  var TXT_SHARED = {
+    labelName: 'الاسم',
+    labelStars: 'تقييمك',
+    labelText: 'رأيك',
+    placeholder: 'اكتبي رأيك هنا...',
+    msgMissing: 'اكملي اسمك وتقييمك ورأيك الأول.',
+    btnSubmit: 'إرسال',
+    btnThanks: 'شكراً لمشاركتك',
+    btnBg: '#9c776e',
+    btnFg: '#ffffff',
+    btnDoneBg: '#1b9e5a',
+    btnDoneFg: '#ffffff'
+  };
+  var TXT_DEFAULT = {
+    site: Object.assign({}, TXT_SHARED, { title: 'شاركينا رأيك', sub: 'اكتبي تجربتك مع Teves.' }),
+    product: Object.assign({}, TXT_SHARED, { blockTitle: 'آراء العملاء', title: 'اكتبي رأيك في المنتج', sub: 'رأيك عن المنتج ده بالتحديد.' })
+  };
+  var TXT_COLORS = ['btnBg', 'btnFg', 'btnDoneBg', 'btnDoneFg'];
+  function cleanColor(v, d) {
+    var t = String(v == null ? '' : v).trim();
+    if (/^#[0-9a-fA-F]{6}$/.test(t)) return t.toLowerCase();
+    if (/^#[0-9a-fA-F]{3}$/.test(t)) return ('#' + t[1] + t[1] + t[2] + t[2] + t[3] + t[3]).toLowerCase();
+    return d;
+  }
+  function buildGroup(raw, def) {
+    var g = {};
+    Object.keys(def).forEach(function (k) {
+      var v = raw ? String(raw[k] == null ? '' : raw[k]).trim() : '';
+      g[k] = TXT_COLORS.indexOf(k) >= 0 ? cleanColor(v, def[k]) : (v || def[k]);
+    });
+    return g;
+  }
+  function groupsFrom(raw) {
+    var o = (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
+    if (o.site || o.product) {
+      return { site: buildGroup(o.site, TXT_DEFAULT.site), product: buildGroup(o.product, TXT_DEFAULT.product) };
+    }
+    var flatSite = { title: o.siteFormTitle, sub: o.siteFormSub };
+    Object.keys(TXT_SHARED).forEach(function (k) { flatSite[k] = o[k]; });
+    var flatProd = { blockTitle: o.blockTitle, title: o.prodFormTitle, sub: o.prodFormSub };
+    Object.keys(TXT_SHARED).forEach(function (k) { flatProd[k] = o[k]; });
+    return { site: buildGroup(flatSite, TXT_DEFAULT.site), product: buildGroup(flatProd, TXT_DEFAULT.product) };
+  }
+  function paintBtn(id, g) {
+    var b = document.getElementById(id);
+    if (!b) return;
+    try {
+      b.style.setProperty('--rv-btn-bg', g.btnBg);
+      b.style.setProperty('--rv-btn-fg', g.btnFg);
+      b.style.setProperty('--rv-btn-done-bg', g.btnDoneBg);
+      b.style.setProperty('--rv-btn-done-fg', g.btnDoneFg);
+    } catch (eB) {}
+    if (!b.classList.contains('is-done')) b.textContent = g.btnSubmit;
+  }
+  function applyTexts(raw) {
+    var G = groupsFrom(raw);
+    window.tvRevTexts = G;
+    var site = G.site, prod = G.product;
+    var put = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = v; };
+    put('rvFormTitle', site.title);
+    put('rvFormSub', site.sub);
+    put('rvNameLabel', site.labelName);
+    put('rvStarsLabel', site.labelStars);
+    put('rvTextLabel', site.labelText);
+    put('ppWRevTitle', prod.blockTitle);
+    put('pvFormTitle', prod.title);
+    put('pvFormSub', prod.sub);
+    put('pvNameLabel', prod.labelName);
+    put('pvStarsLabel', prod.labelStars);
+    put('pvTextLabel', prod.labelText);
+    var rvT = document.getElementById('rvText');
+    if (rvT) rvT.setAttribute('placeholder', site.placeholder);
+    var pvT = document.getElementById('pvText');
+    if (pvT) pvT.setAttribute('placeholder', prod.placeholder);
+    paintBtn('rvSubmit', site);
+    paintBtn('pvSubmit', prod);
+  }
+  function loadTexts() {
+    if (!BASE || !KEY) { applyTexts(null); return; }
+    fetch(BASE + '/rest/v1/site_settings?select=key,value&key=eq.reviews_texts', { headers: { apikey: KEY }, cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (rows) {
+        var raw = null;
+        (rows || []).forEach(function (r) { if (r && r.key === 'reviews_texts') raw = r.value; });
+        var obj = null;
+        if (raw && String(raw).trim() !== '') { try { obj = JSON.parse(raw); } catch (e) { obj = null; } }
+        applyTexts(obj);
+      })
+      .catch(function () { applyTexts(null); });
+  }
   var prev = window.teves_onProductOpened;
   window.teves_onProductOpened = function (p) {
     if (typeof prev === 'function') { try { prev(p); } catch (e) {} }
     cur = p ? { slug: String(p.slug || p.id || ''), name: String(p.name || '') } : null;
     render();
   };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { initForm(); load(); });
-  else { initForm(); load(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { initForm(); applyTexts(null); load(); loadTexts(); });
+  else { initForm(); applyTexts(null); load(); loadTexts(); }
 }());
 </script>
 </body>
