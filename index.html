@@ -5,7 +5,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <script>
-window.TEVES_BUILD = 'v157';
+window.TEVES_BUILD = 'v159';
 (function () {
   var bootEl = document.documentElement;
   var bootDone = false;
@@ -37,14 +37,18 @@ window.TEVES_BUILD = 'v157';
       }
     } catch (e0) {}
     try {
+      /* v159: بنلمسش worker أو كاش اللوحة اللي على /dashboard/ — كل واحد بيظبط بتاعه بس */
+      var tvOwnSW = function (s) { return String(s || '').indexOf('/dashboard/') === -1; };
       if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
         navigator.serviceWorker.getRegistrations().then(function (regs) {
-          regs.forEach(function (r) { r.unregister(); });
+          regs.forEach(function (r) {
+            try { if (!tvOwnSW(r.scope) || !tvOwnSW(r.active && r.active.scriptURL)) return; r.unregister(); } catch (eR) {}
+          });
         }).catch(function () {});
       }
       if (window.caches && caches.keys) {
         caches.keys().then(function (keys) {
-          keys.forEach(function (k) { caches.delete(k); });
+          keys.forEach(function (k) { if (tvOwnSW(k)) caches.delete(k); });
         }).catch(function () {});
       }
     } catch (eSw) {}
@@ -5703,7 +5707,7 @@ document.querySelectorAll('a.hero-cta[href="#products"]').forEach(function(a){
       const ov = el('div', 'tvw-overlay');
       const card = el('div', 'tvw-card');
       card.setAttribute('role', 'dialog'); card.setAttribute('aria-modal', 'true');
-      const close = el('button', 'tvw-close', '×'); close.type = 'button'; close.setAttribute('aria-label', 'إغلاق');
+      const close = el('button', 'tvw-close', '×'); close.type = 'button'; close.setAttribute('aria-label', 'إغلاق'); close.setAttribute('data-tvbtn', 'welcome_close');
       card.appendChild(close);
       if (d.title) { const h = el('h2', 'tvw-title', d.title); card.appendChild(h); card.setAttribute('aria-label', d.title); }
       let code = null, wrap = null, revealed = true;
