@@ -14210,42 +14210,6 @@ window.tvRealPreview = function (host, opts) {
   };
   var LABELS = {};
   function A() { return window.TevesAdmin; }
-  function syncHeaderInDB(labels) {
-    var a = A();
-    if (!a || !a.request || !labels || !Object.keys(labels).length) return;
-    a.request('/rest/v1/site_settings?select=key,value&key=eq.header_settings')
-      .then(function (r) { return r.json(); })
-      .then(function (rows) {
-        var cur = null;
-        if (Array.isArray(rows) && rows[0] && rows[0].value) {
-          var v = rows[0].value;
-          if (typeof v === 'string') { try { v = JSON.parse(v); } catch (e) { v = null; } }
-          if (v && typeof v === 'object') cur = v;
-        }
-        var defNames = ['الرئيسية', 'المنتجات', 'وصل حديثاً', 'الأكثر مبيعاً', 'أقسام المنتجات', 'آراء العملاء', 'تواصلي معنا', 'السياسات'];
-        var defHrefs = ['#home', '#products', '#newArrivals', '#bestSellers', '#categories', '#reviews', '#contact', '#sitePolicies'];
-        var base = cur || { logoText: 'Teves', logoColor: '#5e002d', logoHoverColor: '#b89a68', logoSize: '34', navColor: '#5e002d', navSize: '15' };
-        var rawTxt = String(base.navText || '').trim();
-        var isOldDef = !rawTxt || rawTxt.replace(/\s*\|\s*/g, '|') === 'الرئيسية|أقسام المنتجات|تواصلي معنا';
-        var names = isOldDef ? defNames.slice() : rawTxt.split('|').map(function (x) { return x.trim(); });
-        var hrefs = isOldDef ? defHrefs.slice() : (Array.isArray(base.navHrefs) ? base.navHrefs.slice() : []);
-        var changed = false;
-        hrefs.forEach(function (h, i) {
-          if (h && labels[h] && h !== '#home' && h !== '#categories' && names[i] !== labels[h]) {
-            names[i] = labels[h];
-            changed = true;
-          }
-        });
-        if (!changed && !isOldDef) return;
-        var next = Object.assign({}, base, { navText: names.join(' | '), navHrefs: hrefs });
-        return a.request('/rest/v1/site_settings?on_conflict=key', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=representation' },
-          body: JSON.stringify([{ key: 'header_settings', value: JSON.stringify(next) }])
-        });
-      })
-      .catch(function () {});
-  }
   function load(pushToHeader) {
     var a = A();
     if (!a || !a.request) return;
@@ -14272,7 +14236,6 @@ window.tvRealPreview = function (host, opts) {
         if (!LABELS['#contact']) LABELS['#contact'] = 'تابعي عالم Teves';
         if (!LABELS['#sitePolicies']) LABELS['#sitePolicies'] = 'السياسات';
         apply(!!pushToHeader);
-        if (pushToHeader) syncHeaderInDB(LABELS);
       })
       .catch(function () {});
   }
