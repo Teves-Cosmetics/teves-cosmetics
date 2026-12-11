@@ -5,7 +5,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <script>
-window.TEVES_BUILD = 'v143';
+window.TEVES_BUILD = 'v146';
 (function () {
   var bootEl = document.documentElement;
   var bootDone = false;
@@ -1822,8 +1822,14 @@ body.tv-sub main {
 .tv-rv-field{display:grid;gap:6px;margin-bottom:14px}
 .tv-rv-field label{font-size:13px;font-weight:700;color:var(--bean,#5e002d)}
 .tv-rv-field input,.tv-rv-field textarea{width:100%;box-sizing:border-box;border:1px solid rgba(184,154,104,.55);border-radius:14px;padding:12px 14px;font:inherit;font-size:14.5px;background:#fff;color:var(--ink,#3b2a22);transition:border-color .2s ease,box-shadow .2s ease}
-.tv-rv-field input.is-bad,.tv-rv-field textarea.is-bad{border-color:#e8998f;box-shadow:0 0 0 3px rgba(214,92,80,.32)}
-.tv-rv-stars.is-bad{box-shadow:0 0 0 3px rgba(214,92,80,.32);border-radius:12px}
+/* v145: الاسم والرأي بيومضوا أحمر بنفس توقيت النجوم لما يكونوا هما الناقصين */
+@keyframes tvRvFieldBadFlash{0%,50%{border-color:#d45c50;box-shadow:0 0 0 3px rgba(214,92,80,.32)}50.01%,100%{border-color:rgba(184,154,104,.55);box-shadow:0 0 0 3px rgba(214,92,80,0)}}
+.tv-rv-field input.is-bad,.tv-rv-field textarea.is-bad{border-color:#d45c50;box-shadow:0 0 0 3px rgba(214,92,80,.32);animation:tvRvFieldBadFlash .5s linear 2}
+@media (prefers-reduced-motion: reduce){.tv-rv-field input.is-bad,.tv-rv-field textarea.is-bad{animation:none;border-color:#d45c50}}
+/* v144: النجوم نفسها بتومض أحمر لما التقييم ناقص */
+@keyframes tvRvStarBadFlash{0%,50%{color:#d45c50}50.01%,100%{color:#e7ddd2}}
+.tv-rv-stars.is-bad .tv-rv-star{animation:tvRvStarBadFlash .5s linear 2}
+@media (prefers-reduced-motion: reduce){.tv-rv-stars.is-bad .tv-rv-star{animation:none;color:#d45c50}}
 .tv-rv-field input:focus,.tv-rv-field textarea:focus{outline:none;border-color:#9c776e;box-shadow:0 0 0 3px rgba(156,119,110,.18)}
 .tv-rv-field textarea{min-height:104px;resize:vertical}
 .tv-rv-stars{display:flex;gap:6px}
