@@ -5,7 +5,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <script>
-window.TEVES_BUILD = 'v135';
+window.TEVES_BUILD = 'v136';
 (function () {
   var bootEl = document.documentElement;
   var bootDone = false;
@@ -1815,6 +1815,27 @@ body.tv-sub main {
 .rv-empty-note{margin:-10px auto 0;max-width:430px;text-align:center;font-size:15px;line-height:1.9;color:rgba(94,0,45,.78);font-weight:600}
 #reviews.tv-rv-empty .reviews-grid,#reviews.tv-rv-empty .reviews-more,#reviews.tv-rv-empty .rv-fc{display:none!important}
 </style>
+<style id="tv-review-form-css">
+.tv-rv-form-card{max-width:620px;margin:36px auto 0;background:#fffdf9;border:1px solid rgba(184,154,104,.45);border-radius:26px;padding:26px 24px;box-shadow:0 18px 44px -28px rgba(94,0,45,.35)}
+.tv-rv-form-title{margin:0 0 6px;font-size:22px;color:var(--wine,#5e002d)}
+.tv-rv-form-sub{margin:0 0 18px;font-size:14px;line-height:1.9;color:rgba(94,0,45,.72)}
+.tv-rv-field{display:grid;gap:6px;margin-bottom:14px}
+.tv-rv-field label{font-size:13px;font-weight:700;color:var(--bean,#5e002d)}
+.tv-rv-field input,.tv-rv-field textarea{width:100%;box-sizing:border-box;border:1px solid rgba(184,154,104,.55);border-radius:14px;padding:12px 14px;font:inherit;font-size:14.5px;background:#fff;color:var(--ink,#3b2a22)}
+.tv-rv-field input:focus,.tv-rv-field textarea:focus{outline:none;border-color:#9c776e;box-shadow:0 0 0 3px rgba(156,119,110,.18)}
+.tv-rv-field textarea{min-height:104px;resize:vertical}
+.tv-rv-stars{display:flex;gap:6px}
+.tv-rv-star{border:0;background:transparent;font-size:30px;line-height:1;cursor:pointer;color:#d8cbc3;padding:0 2px;transition:color .15s ease,transform .15s ease}
+.tv-rv-star.is-on{color:#b89a68}
+.tv-rv-star:hover{transform:scale(1.08)}
+.tv-rv-actions{display:flex;justify-content:flex-end}
+.tv-rv-submit{border:0;border-radius:999px;background:#9c776e;color:#fff;font:700 15px Cairo,system-ui,sans-serif;padding:13px 34px;cursor:pointer;box-shadow:0 12px 26px -12px rgba(94,0,45,.6)}
+.tv-rv-submit[disabled]{opacity:.6;cursor:default}
+.tv-rv-msg{margin:12px 0 0;font-size:13.5px;font-weight:700;min-height:18px;color:#1b9e5a}
+.tv-rv-msg.is-err{color:#c0392b}
+.tv-rv-thanks{font-size:15.5px;line-height:2;font-weight:700;color:var(--wine,#5e002d);text-align:center;padding:18px 6px}
+@media(max-width:600px){.tv-rv-form-card{padding:20px 16px;border-radius:20px;margin-top:28px}.tv-rv-actions{justify-content:stretch}.tv-rv-submit{width:100%}}
+</style>
 <style id="tv-toast-bottom-css">
 .teves-toast{top:auto;bottom:var(--tv-toast-bottom,24px);width:max-content;max-width:calc(100vw - 32px);transform:translate(-50%,14px)}
 .teves-toast.show{transform:translate(-50%,0)}
@@ -2118,6 +2139,35 @@ body.tv-sub main {
     <div class="section-head reveal"><div><span class="eyebrow">CUSTOMER LOVE</span><h2>آراء عملائنا</h2></div><p>تجارب فعلية من عميلاتنا بعد استخدام منتجات Teves.</p></div>
     <div class="reviews-grid" id="reviewsGrid"></div>
     <div class="reviews-more"><button class="btn btn-cart-style" id="reviewsMore" type="button" hidden data-tvbtn="reviews_more">عرض المزيد</button></div>
+    <div class="tv-rv-form-card" id="rvFormCard">
+      <h3 class="tv-rv-form-title">شاركينا رأيك</h3>
+      <p class="tv-rv-form-sub">اكتبي تجربتك مع Teves.</p>
+      <form id="rvForm" novalidate>
+        <div class="tv-rv-field">
+          <label for="rvName">اسمك</label>
+          <input id="rvName" type="text" maxlength="40" autocomplete="name" placeholder="مثال: منة أ.">
+        </div>
+        <div class="tv-rv-field">
+          <label id="rvStarsLabel">تقييمك</label>
+          <div class="tv-rv-stars" id="rvStars" role="radiogroup" aria-labelledby="rvStarsLabel">
+            <button type="button" class="tv-rv-star" data-v="1" role="radio" aria-checked="false" aria-label="نجمة واحدة">&#9733;</button>
+            <button type="button" class="tv-rv-star" data-v="2" role="radio" aria-checked="false" aria-label="نجمتان">&#9733;</button>
+            <button type="button" class="tv-rv-star" data-v="3" role="radio" aria-checked="false" aria-label="ثلاث نجوم">&#9733;</button>
+            <button type="button" class="tv-rv-star" data-v="4" role="radio" aria-checked="false" aria-label="أربع نجوم">&#9733;</button>
+            <button type="button" class="tv-rv-star" data-v="5" role="radio" aria-checked="false" aria-label="خمس نجوم">&#9733;</button>
+          </div>
+        </div>
+        <div class="tv-rv-field">
+          <label for="rvText">رأيك</label>
+          <textarea id="rvText" maxlength="600" rows="4" placeholder="اكتبي رأيك هنا..."></textarea>
+        </div>
+        <div class="tv-rv-actions">
+          <button type="submit" class="tv-rv-submit" id="rvSubmit">إرسال الرأي</button>
+        </div>
+        <p class="tv-rv-msg" id="rvMsg" role="status" aria-live="polite"></p>
+      </form>
+      <div class="tv-rv-thanks" id="rvThanks" hidden>شكراً لمشاركتك!</div>
+    </div>
   </div>
 </section>
 
@@ -7875,6 +7925,78 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0!important;height:0!impor
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', window.tvSyncPageTitlesToNav);
   else window.tvSyncPageTitlesToNav();
 })();
+</script>
+<script id="tv-review-form-js">
+(function () {
+  'use strict';
+  var form = document.getElementById('rvForm');
+  if (!form) return;
+  var cfg = window.TEVES_CONFIG || {};
+  var BASE = String(cfg.url || cfg.supabaseUrl || '').replace(/\/$/, '');
+  var KEY = String(cfg.anonKey || cfg.supabaseAnonKey || '');
+  var nameEl = document.getElementById('rvName');
+  var textEl = document.getElementById('rvText');
+  var starsEl = document.getElementById('rvStars');
+  var msgEl = document.getElementById('rvMsg');
+  var btn = document.getElementById('rvSubmit');
+  var thanks = document.getElementById('rvThanks');
+  var card = document.getElementById('rvFormCard');
+  var stars = 0;
+  function setStars(n) {
+    stars = n;
+    [].forEach.call(starsEl.querySelectorAll('.tv-rv-star'), function (b) {
+      var v = Number(b.getAttribute('data-v'));
+      b.classList.toggle('is-on', v <= n);
+      b.setAttribute('aria-checked', v === n ? 'true' : 'false');
+    });
+  }
+  starsEl.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('.tv-rv-star') : null;
+    if (!b) return;
+    setStars(Number(b.getAttribute('data-v')));
+  });
+  function msg(t, isErr) {
+    if (!msgEl) return;
+    msgEl.textContent = t || '';
+    msgEl.classList.toggle('is-err', !!isErr);
+  }
+  function token() {
+    try {
+      var k = 'teves_rv_token', v = localStorage.getItem(k);
+      if (!v) { v = 'rv-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10); localStorage.setItem(k, v); }
+      return v;
+    } catch (e) { return 'rv-' + Math.random().toString(36).slice(2, 12); }
+  }
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var nm = String(nameEl.value || '').trim();
+    var tx = String(textEl.value || '').trim();
+    if (!nm || !tx || !stars) { msg('اكملي اسمك وتقييمك ورأيك الأول.', true); return; }
+    if (nm.length < 2 || tx.length < 5) { msg('الاسم لازم حرفين على الأقل، والرأي 5 حروف على الأقل.', true); return; }
+    if (btn) btn.disabled = true;
+    msg('جاري الإرسال...');
+    fetch(BASE + '/rest/v1/rpc/submit_review', {
+      method: 'POST', cache: 'no-store',
+      headers: { apikey: KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_name: nm, p_stars: stars, p_body: tx, p_token: token() })
+    }).then(function (r) { return r.json().catch(function () { return null; }); })
+      .then(function (j) {
+        if (j && j.ok) {
+          form.hidden = true;
+          if (thanks) thanks.hidden = false;
+          try { card.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
+          return;
+        }
+        var c = j && j.code;
+        if (c === 'wait') msg('وصلنا رأيك بالفعل. جرّبي تاني بعد شوية.', true);
+        else if (c === 'busy') msg('مش قادرين نستقبل آراء جديدة دلوقتي. جرّبي بعد شوية.', true);
+        else if (c === 'name' || c === 'stars' || c === 'body' || c === 'token') msg('اكملي اسمك وتقييمك ورأيك الأول.', true);
+        else msg('حصلت مشكلة والإرسال مامشيش. جرّبي تاني.', true);
+        if (btn) btn.disabled = false;
+      })
+      .catch(function () { msg('حصلت مشكلة والإرسال مامشيش. جرّبي تاني.', true); if (btn) btn.disabled = false; });
+  });
+}());
 </script>
 </body>
 </html>
