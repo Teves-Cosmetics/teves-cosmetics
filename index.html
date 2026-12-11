@@ -5,7 +5,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <script>
-window.TEVES_BUILD = 'v133';
+window.TEVES_BUILD = 'v134';
 (function () {
   var bootEl = document.documentElement;
   var bootDone = false;
@@ -4746,7 +4746,7 @@ try {
         const r = await fetch(BASE + '/rest/v1/rpc/create_order', {
           method: 'POST',
           headers: { apikey: KEY, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ p_items: items, p_name: name, p_phone: phone, p_address: address, p_instapay: true, p_request_id: pending.requestId, p_coupon: couponCode(), p_receipt: receiptPath })
+          body: JSON.stringify({ p_items: items, p_name: name, p_phone: phone, p_address: address, p_instapay: true, p_request_id: pending.requestId, p_coupon: couponCode(), p_receipt: receiptPath, p_confirm_method: completionMode })
         });
         if (!r.ok) { const t = await r.text().catch(() => ''); const e = new Error('status ' + r.status); e.limited = /rate_limited/.test(t); e.coupon = /bad coupon/.test(t); e.receipt = /receipt_required/.test(t); throw e; }
         data = await r.json();
