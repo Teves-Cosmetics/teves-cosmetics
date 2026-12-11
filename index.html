@@ -5,7 +5,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <script>
-window.TEVES_BUILD = 'v131';
+window.TEVES_BUILD = 'v133';
 (function () {
   var bootEl = document.documentElement;
   var bootDone = false;
@@ -3945,11 +3945,16 @@ try {
       window.teves_applySiteTexts = function () { applyHeader(); applyCart(); };
       window.teves_applySiteTexts();
       try {
-        var p2 = false;
-        new MutationObserver(function () {
-          if (p2) return; p2 = true;
-          requestAnimationFrame(function () { p2 = false; applyHeader(); applyCart(); });
-        }).observe(document.body, { childList: true, subtree: true });
+        /* v133: observer واحد بس — كل applySettings كان بيعمل observer جديد وكل واحد بيبني نفس اللينكات
+           بأسماء مختلفة، فالهيدر كان بيفضل يعيد البناء كل فريم ويفضل مش شغال */
+        if (!window.__tvSiteTextsMO) {
+          window.__tvSiteTextsPend = false;
+          window.__tvSiteTextsMO = new MutationObserver(function () {
+            if (window.__tvSiteTextsPend) return; window.__tvSiteTextsPend = true;
+            requestAnimationFrame(function () { window.__tvSiteTextsPend = false; if (window.teves_applySiteTexts) window.teves_applySiteTexts(); });
+          });
+          window.__tvSiteTextsMO.observe(document.body, { childList: true, subtree: true });
+        }
       } catch (e2) {}
     }());
     (function () {
