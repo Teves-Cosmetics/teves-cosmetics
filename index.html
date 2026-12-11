@@ -5,7 +5,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <script>
-window.TEVES_BUILD = 'v153';
+window.TEVES_BUILD = 'v154';
 (function () {
   var bootEl = document.documentElement;
   var bootDone = false;
@@ -8324,7 +8324,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0!important;height:0!impor
       b.style.setProperty('--rv-btn-done-bg', g.btnDoneBg);
       b.style.setProperty('--rv-btn-done-fg', g.btnDoneFg);
     } catch (eB) {}
-    if (!b.classList.contains('is-done')) b.textContent = g.btnSubmit;
+    b.textContent = b.classList.contains('is-done') ? g.btnThanks : g.btnSubmit;
   }
   function applyTexts(raw) {
     var G = groupsFrom(raw);
@@ -8368,6 +8368,9 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0!important;height:0!impor
     cur = p ? { slug: String(p.slug || p.id || ''), name: String(p.name || '') } : null;
     render();
   };
+  if (typeof window.teves_liveRegister === 'function') {
+    window.teves_liveRegister(['site_settings'], function () { loadTexts(); });
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { initForm(); applyTexts(null); load(); loadTexts(); });
   else { initForm(); applyTexts(null); load(); loadTexts(); }
 }());
