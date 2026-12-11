@@ -2077,7 +2077,7 @@ button.view-tab{border-radius:0}
 </style>
 <script id="tv-fresh-check">
 (function () {
-  var BUILD_TAG = 'tv-admin-2026-12-11-v42';
+  var BUILD_TAG = 'tv-admin-2026-12-11-v51';
   window.TEVES_ADMIN_BUILD = BUILD_TAG;
   try {
     if (location.protocol === 'file:' || location.protocol === 'about:' || location.protocol === 'blob:') return;
@@ -6071,7 +6071,9 @@ window.TEVES_DEMO = (function () {
           '</div>'
         ).join('') + '</div>' : '<div class="sr-empty">لسه مفيش آراء مضافة. أضف أول رأي من النموذج فوق ليظهر في الموقع.</div>') +
       '</div>';
+    try { if (window.tvPendingPaint) window.tvPendingPaint(); } catch (eP) {}
   }
+  window.tvReloadSiteReviews = function () { return load(); };
 
   async function load() {
     if (loading) return;
@@ -6181,6 +6183,155 @@ window.TEVES_DEMO = (function () {
   { var _sv = document.getElementById('siteRevView'); if (_sv && !_sv.hidden && !loaded) load(); }
 })();
 
+</script>
+<script id="tv-pending-reviews-js">
+(function () {
+  'use strict';
+  var A = function () { return window.TevesAdmin; };
+  var pending = null, loading = false, failed = false, busy = false, note = '';
+  function esc(v) { try { return A().esc(v); } catch (e) { return String(v == null ? '' : v); } }
+  function stars(n) { n = Math.max(0, Math.min(5, Number(n) || 0)); return '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n); }
+  function fmtDate(s) {
+    try { var d = new Date(s); if (isNaN(d.getTime())) return String(s || '');
+      return d.toLocaleString('ar-EG', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }); }
+    catch (e) { return String(s || ''); }
+  }
+  var st = document.createElement('style');
+  st.textContent =
+    '.sr-pend-flag{display:inline-flex;align-items:center;gap:6px;background:#fff4e5;border:1px solid #e0a35c;color:#8a5a12;border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:800}' +
+    '.sr-pend-card{border-style:dashed;border-color:rgba(224,163,92,.9);background:#fffdf7}' +
+    '.sr-pend-card .sr-btn.pub{background:#1b9e5a;border-color:#1b9e5a;color:#fff}' +
+    '.sr-pend-card .sr-time{font-size:11.5px;color:var(--muted,#8a7a70);direction:ltr;text-align:left}';
+  document.head.appendChild(st);
+
+  function card(r) {
+    return '<div class="sr-tcard sr-pend-card" data-pend="' + esc(r.id) + '">' +
+      '<div class="sr-tcard-top">' +
+        '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
+          '<span class="sr-pend-flag">بانتظار المراجعة</span>' +
+          (Number(r.stars) > 0 ? '<span class="sr-stars">' + stars(r.stars) + '</span>' : '') +
+        '</div>' +
+        '<span class="sr-time">' + esc(fmtDate(r.created_at)) + '</span>' +
+      '</div>' +
+      '<div class="sr-author"><strong>' + esc(r.name) + '</strong></div>' +
+      '<p class="sr-text">' + esc(r.body) + '</p>' +
+      '<div class="sr-acts">' +
+        '<button type="button" class="sr-btn pub" data-tvnoask="1" data-pact="pub" data-id="' + esc(r.id) + '"' + (busy ? ' disabled' : '') + '>نشر</button>' +
+        '<button type="button" class="sr-btn del" data-tvnoask="1" data-pact="del" data-id="' + esc(r.id) + '"' + (busy ? ' disabled' : '') + '>حذف</button>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function paint() {
+    var view = document.getElementById('siteRevView');
+    if (!view) return;
+    var wrap = view.querySelector('.sr-wrap');
+    if (!wrap) return;
+    var mine = wrap.querySelectorAll('.sr-pend-card, .sr-pend-note');
+    for (var i = 0; i < mine.length; i++) { if (mine[i].parentNode) mine[i].parentNode.removeChild(mine[i]); }
+    var listEl = wrap.querySelector('.sr-list');
+    if (!listEl) {
+      listEl = document.createElement('div');
+      listEl.className = 'sr-list';
+      var empty = wrap.querySelector('.sr-empty');
+      if (empty) wrap.insertBefore(listEl, empty); else wrap.appendChild(listEl);
+    }
+    var rows = Array.isArray(pending) ? pending : [];
+    var emptyEl = wrap.querySelector('.sr-empty');
+    if (emptyEl) emptyEl.style.display = rows.length ? 'none' : '';
+    var html = '';
+    if (loading && !rows.length) html += '<div class="sr-pend-note sr-empty">جار تحميل الآراء الجديدة...</div>';
+    if (failed) html += '<div class="sr-pend-note sr-empty">تعذر تحميل الآراء الجديدة <button type="button" class="sr-btn" id="srPendRetry">إعادة المحاولة</button></div>';
+    if (note) html += '<div class="sr-pend-note sr-msg' + (note.charAt(0) === '!' ? ' err' : '') + '" role="status">' + esc(note.replace(/^!/, '')) + '</div>';
+    html += rows.map(card).join('');
+    if (html) listEl.insertAdjacentHTML('afterbegin', html);
+  }
+
+  async function load(force) {
+    if (loading) return;
+    if (pending && !force) { paint(); return; }
+    loading = true; failed = false; paint();
+    try {
+      var res = await A().request('/rest/v1/review_submissions?select=id,name,stars,body,created_at&status=eq.pending&order=created_at.asc');
+      var j = await res.json();
+      pending = Array.isArray(j) ? j : [];
+    } catch (e) { failed = true; }
+    loading = false; paint();
+  }
+
+  async function publish(id) {
+    var item = (pending || []).filter(function (x) { return String(x.id) === String(id); })[0];
+    if (!item) return;
+    var ok = await A().customConfirm('نشر الرأي', 'هيظهر رأي "' + item.name + '" في الموقع بعد النشر. متأكد؟', 'نشر');
+    if (!ok) return;
+    busy = true; note = 'جاري النشر...'; paint();
+    try {
+      var res = await A().request('/rest/v1/site_settings?select=value&key=eq.site_reviews');
+      var j = await res.json();
+      var raw = (Array.isArray(j) && j[0]) ? j[0].value : '';
+      var arr = [];
+      if (raw && String(raw).trim() !== '') { try { arr = JSON.parse(raw); } catch (e2) { arr = []; } }
+      if (!Array.isArray(arr)) arr = [];
+      var nonText = arr.filter(function (x) { return !x || typeof x !== 'object'; });
+      if (nonText.length) throw new Error('قائمة الآراء الحالية فيها صور مش آراء نصية');
+      if (arr.length >= 40) throw new Error('الحد الأقصى 40 رأي');
+      arr.push({
+        name: String(item.name || ''),
+        role: '',
+        badge: '',
+        stars: Math.max(1, Math.min(5, Number(item.stars) || 5)),
+        text: String(item.body || ''),
+        time: ''
+      });
+      await A().request('/rest/v1/site_settings?on_conflict=key', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=representation' },
+        body: JSON.stringify([{ key: 'site_reviews', value: JSON.stringify(arr) }])
+      });
+      await A().request('/rest/v1/review_submissions?id=eq.' + encodeURIComponent(item.id), {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify({ status: 'published', decided_at: new Date().toISOString() })
+      });
+      pending = (pending || []).filter(function (x) { return String(x.id) !== String(id); });
+      note = '';
+      try { A().showToast('تم نشر الرأي في الموقع'); } catch (eT) {}
+      try { if (window.tvReloadSiteReviews) window.tvReloadSiteReviews(); } catch (eR) {}
+    } catch (e) {
+      note = '!' + (e && e.message ? ('تعذر نشر الرأي: ' + e.message) : 'تعذر نشر الرأي');
+    }
+    busy = false; paint();
+  }
+
+  async function removeItem(id) {
+    var item = (pending || []).filter(function (x) { return String(x.id) === String(id); })[0];
+    if (!item) return;
+    var ok = await A().customConfirm('حذف الرأي', 'هيحذف رأي "' + item.name + '" نهائي ومش هيظهر في الموقع. متأكد؟', 'حذف');
+    if (!ok) return;
+    busy = true; note = 'جاري الحذف...'; paint();
+    try {
+      await A().request('/rest/v1/review_submissions?id=eq.' + encodeURIComponent(item.id), { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
+      pending = (pending || []).filter(function (x) { return String(x.id) !== String(id); });
+      note = '';
+      try { A().showToast('تم حذف الرأي'); } catch (eT) {}
+    } catch (e) { note = '!تعذر حذف الرأي'; }
+    busy = false; paint();
+  }
+
+  window.tvPendingPaint = paint;
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-pact]') : null;
+    if (b) {
+      e.preventDefault();
+      if (b.getAttribute('data-pact') === 'pub') publish(b.getAttribute('data-id'));
+      else removeItem(b.getAttribute('data-id'));
+      return;
+    }
+    if (e.target && e.target.closest && e.target.closest('#srPendRetry')) load(true);
+  });
+  document.addEventListener('teves:view', function (e) { if (e.detail === 'siterev') load(true); });
+  paint();
+}());
 </script>
   <script>
 
