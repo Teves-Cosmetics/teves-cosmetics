@@ -5,7 +5,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <script>
-window.TEVES_BUILD = 'v136';
+window.TEVES_BUILD = 'v138';
 (function () {
   var bootEl = document.documentElement;
   var bootDone = false;
@@ -1825,8 +1825,8 @@ body.tv-sub main {
 .tv-rv-field input:focus,.tv-rv-field textarea:focus{outline:none;border-color:#9c776e;box-shadow:0 0 0 3px rgba(156,119,110,.18)}
 .tv-rv-field textarea{min-height:104px;resize:vertical}
 .tv-rv-stars{display:flex;gap:6px}
-.tv-rv-star{border:0;background:transparent;font-size:30px;line-height:1;cursor:pointer;color:#d8cbc3;padding:0 2px;transition:color .15s ease,transform .15s ease}
-.tv-rv-star.is-on{color:#b89a68}
+.tv-rv-star{border:0;background:transparent;font-size:30px;line-height:1;cursor:pointer;color:#e7ddd2;padding:0 2px;transition:color .15s ease,transform .15s ease}
+.tv-rv-star.is-on{color:#d4af37}
 .tv-rv-star:hover{transform:scale(1.08)}
 .tv-rv-actions{display:flex;justify-content:flex-end}
 .tv-rv-submit{border:0;border-radius:999px;background:#9c776e;color:#fff;font:700 15px Cairo,system-ui,sans-serif;padding:13px 34px;cursor:pointer;box-shadow:0 12px 26px -12px rgba(94,0,45,.6)}
@@ -2144,8 +2144,8 @@ body.tv-sub main {
       <p class="tv-rv-form-sub">اكتبي تجربتك مع Teves.</p>
       <form id="rvForm" novalidate>
         <div class="tv-rv-field">
-          <label for="rvName">اسمك</label>
-          <input id="rvName" type="text" maxlength="40" autocomplete="name" placeholder="مثال: منة أ.">
+          <label for="rvName">الاسم</label>
+          <input id="rvName" type="text" maxlength="40" autocomplete="name">
         </div>
         <div class="tv-rv-field">
           <label id="rvStarsLabel">تقييمك</label>
@@ -2166,7 +2166,7 @@ body.tv-sub main {
         </div>
         <p class="tv-rv-msg" id="rvMsg" role="status" aria-live="polite"></p>
       </form>
-      <div class="tv-rv-thanks" id="rvThanks" hidden>شكراً لمشاركتك!</div>
+      <div class="tv-rv-thanks" id="rvThanks" hidden>شكراً لمشاركتك</div>
     </div>
   </div>
 </section>
@@ -7982,7 +7982,10 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0!important;height:0!impor
     }).then(function (r) { return r.json().catch(function () { return null; }); })
       .then(function (j) {
         if (j && j.ok) {
-          form.hidden = true;
+          /* v138: الفورم بيفضل مكانه، بس بيتفضى، والشكر بيظهر تحته */
+          try { nameEl.value = ''; textEl.value = ''; setStars(0); } catch (eR0) {}
+          msg('');
+          if (btn) btn.disabled = false;
           if (thanks) thanks.hidden = false;
           try { card.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
           return;
