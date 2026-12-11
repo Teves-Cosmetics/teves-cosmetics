@@ -2077,7 +2077,7 @@ button.view-tab{border-radius:0}
 </style>
 <script id="tv-fresh-check">
 (function () {
-  var BUILD_TAG = 'tv-admin-2026-12-11-v56';
+  var BUILD_TAG = 'tv-admin-2026-12-11-v63';
   window.TEVES_ADMIN_BUILD = BUILD_TAG;
   try {
     if (location.protocol === 'file:' || location.protocol === 'about:' || location.protocol === 'blob:') return;
@@ -2337,38 +2337,17 @@ input.tv-sw:checked{background:#1b7a43!important;border-color:#1b7a43!important}
   </dialog>
 
   
-  <dialog id="reviewsDialog">
-    <div class="dialog-content">
-      <h2>
-        <span id="reviewsModalTitle">آراء العملاء</span>
-        <span class="badge-count" id="reviewsModalCount">0</span>
-      </h2>
-      <input type="hidden" id="reviewsProductId">
-
-      <div class="upload-area" id="reviewsDropZone" style="min-height: 115px;" onclick="document.getElementById('reviewScreenshotsInput').click()">
-        <input type="file" id="reviewScreenshotsInput" accept="image/*" multiple hidden>
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--wine)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
-        <div style="font-weight:700; font-size:14px; color:var(--wine); margin-top:4px;">اضغط أو اسحب صور سكرين شوت لآراء العملاء هنا</div>
-        <div class="muted" style="font-size:12px;">يمكنك اختيار أكثر من صورة في نفس الوقت</div>
-      </div>
-
-      <div id="reviewsPending" style="display:none; margin-top:12px;">
-        <div class="muted" style="font-size:12.5px; margin-bottom:6px;">صور جاهزة للرفع — اضغط «تأكيد الرفع» لإضافتها للمنتج</div>
-        <div id="reviewsPendingStrip" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
-        <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
-          <button type="button" class="primary" id="reviewsConfirmBtn">تأكيد الرفع</button>
-          <button type="button" class="secondary" id="reviewsCancelBtn">إلغاء</button>
-        </div>
-      </div>
-      <div id="reviewsStatus" class="muted" style="font-size:12.5px; margin-top:8px; min-height:18px;"></div>
-
-      <div id="reviewsListContainer"></div>
-
-      <div class="dialog-footer">
-        <button class="secondary" type="button" id="closeReviewsBtn">إغلاق</button>
-      </div>
-    </div>
-  </dialog>
+  <style>
+    .prod-rv-sec{margin:18px auto 0;max-width:1180px;border-top:1px solid var(--line);padding-top:14px}
+    .prod-rv-h{margin:0 0 6px;font-size:16px;color:var(--wine)}
+    .wrv-pend{border-style:dashed;border-color:rgba(224,163,92,.9);background:#fffdf7}
+    .wrv-card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px;display:grid;gap:6px}
+    .wrv-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .wrv-stars{color:#b89a68;font-size:15px;letter-spacing:3px}
+    .wrv-name{display:block;font-size:14px;color:var(--wine)}
+    .wrv-text{margin:0;font-size:13.5px;line-height:1.8;color:var(--bean);white-space:pre-line}
+    .wrv-del{font-size:12px;padding:5px 12px;border-radius:10px}
+  </style>
 
   
   <dialog id="lightboxDialog" onclick="this.close()">
@@ -2618,10 +2597,6 @@ input.tv-sw:checked{background:#1b7a43!important;border-color:#1b7a43!important}
               <div class="muted" style="font-size:11.5px;">بتظهر 6 منتجات تحت المنتج في الموقع، و«عرض المزيد» بيضيف 6 كمان. ولو اخترتي «منتجات أحددها» بتظهر بالترتيب اللي تحدديه.</div>
             </div>
 
-            <div class="form-group full" id="offersGroup">
-              <label>العرض تحت المنتج <span class="tv-soon">تحت التطوير</span></label>
-              <div id="offersHost"><div class="tv-soon-box">قسم العروض تحت التطوير، وهنظبطه هنا الأول وبعد كده نضيفه.</div></div>
-            </div>
           </div>
 
           
@@ -2672,6 +2647,11 @@ input.tv-sw:checked{background:#1b7a43!important;border-color:#1b7a43!important}
             <span class="lp-hidden" id="liveCardHidden" hidden>مخفي عن المتجر</span>
           </article>
         </aside>
+      </div>
+
+      <div class="prod-rv-sec" id="prodReviewsSec" hidden>
+        <h3 class="prod-rv-h">آراء العملاء</h3>
+        <div id="prodReviewsList"></div>
       </div>
 
       <div class="dialog-footer">
@@ -2941,7 +2921,8 @@ window.TEVES_DEMO = (function () {
   const productForm = $('productForm');
   const categoriesDialog = $('categoriesDialog');
   const editCategoryDialog = $('editCategoryDialog');
-  const reviewsDialog = $('reviewsDialog');
+  let prodTextMap = {};
+  let prodPending = [];
   const noticeText = $('noticeText');
   const bulkBar = $('bulkBar');
   const imageFileInput = $('productImageFile');
@@ -3259,7 +3240,7 @@ window.TEVES_DEMO = (function () {
     });
   }
 
-  [categoriesDialog, editCategoryDialog, reviewsDialog].forEach((dlg) => {
+  [categoriesDialog, editCategoryDialog].forEach((dlg) => {
     dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
   });
 
@@ -3306,7 +3287,46 @@ window.TEVES_DEMO = (function () {
     });
     attachReviews();
     syncCategorySelects();
+    await loadProdTextReviews();
+    await loadProdPendingReviews();
     renderProducts();
+  }
+
+  async function loadProdPendingReviews() {
+    try {
+      const rows = await dbSelect('review_submissions', 'select=id,name,stars,body,created_at,product_slug,product_name&status=eq.pending&order=created_at.desc');
+      prodPending = Array.isArray(rows) ? rows.filter((r) => r && (String(r.product_slug || '').trim() || String(r.product_name || '').trim())) : [];
+    } catch (e) { prodPending = []; }
+  }
+
+  async function loadProdTextReviews() {
+    try {
+      const res = await window.TevesAdmin.request('/rest/v1/site_settings?select=value&key=eq.product_text_reviews');
+      const j = await res.json();
+      const raw = (Array.isArray(j) && j[0]) ? j[0].value : '';
+      let o = {};
+      if (raw && String(raw).trim() !== '') {
+        try { const t = JSON.parse(raw); if (t && typeof t === 'object' && !Array.isArray(t)) o = t; } catch (eP) { o = {}; }
+      }
+      prodTextMap = o;
+    } catch (e) { prodTextMap = {}; }
+  }
+
+  function prodSlugOf(p) { return String((p && (p.slug || p.id)) || ''); }
+
+  window.tvProdTextReload = async function () {
+    await loadProdTextReviews();
+    await loadProdPendingReviews();
+    try { renderProducts(); } catch (e) {}
+  };
+
+  async function saveProdTextMap(next) {
+    await window.TevesAdmin.request('/rest/v1/site_settings?on_conflict=key', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=representation' },
+      body: JSON.stringify([{ key: 'product_text_reviews', value: JSON.stringify(next) }])
+    });
+    prodTextMap = next;
   }
 
   function attachReviews() {
@@ -3485,7 +3505,7 @@ window.TEVES_DEMO = (function () {
           <thead><tr>
             <th style="width:44px;"></th>
             <th style="width:64px;"><input type="checkbox" id="selectAllBox" ${allSelected ? 'checked' : ''}></th>
-            <th style="min-width:220px;">المنتج</th><th style="width:152px;">القسم</th><th style="width:112px;">السعر</th><th style="width:104px;">الخصم</th><th style="width:132px;text-align:center;">الظهور</th><th style="width:120px;text-align:center;">آراء العملاء</th>
+            <th style="min-width:220px;">المنتج</th><th style="width:152px;">القسم</th><th style="width:112px;">السعر</th><th style="width:104px;">الخصم</th><th style="width:132px;text-align:center;">الظهور</th>
             <th style="width:150px;text-align:left;">الإجراءات</th>
           </tr></thead>
           <tbody>
@@ -3516,7 +3536,6 @@ window.TEVES_DEMO = (function () {
                   <span class="vis-label ${isVis ? 'visible' : 'hidden-prod'}">${isVis ? 'ظاهر' : 'مخفي'}</span>
                 </label>
               </td>
-              <td><button type="button" class="gold-btn reviews-btn" style="padding:5px 10px; font-size:12px;">${p.reviews.length} صور</button></td>
               <td><div class="table-actions">
                 <button type="button" class="secondary edit-btn">تعديل</button>
                 <button type="button" class="danger delete-btn">حذف</button>
@@ -3556,7 +3575,6 @@ window.TEVES_DEMO = (function () {
               ${disc ? `<span class="old-price">بدلاً من ${esc(fmtMoney(p.original_price))}</span>` : ''}
             </div>
             <div class="card-actions">
-              <button type="button" class="gold-btn reviews-btn">آراء العملاء (${p.reviews.length})</button>
               <div class="card-actions-row">
                 <button type="button" class="secondary edit-btn">تعديل</button>
                 <button type="button" class="danger delete-btn">حذف</button>
@@ -3577,7 +3595,6 @@ window.TEVES_DEMO = (function () {
     const t = e.target;
     if (t.closest('.edit-btn')) return editProduct(rowId(t));
     if (t.closest('.delete-btn')) return deleteProduct(rowId(t));
-    if (t.closest('.reviews-btn')) return openProductReviews(rowId(t));
   });
 
   productsContainer.addEventListener('change', (e) => {
@@ -3830,213 +3847,123 @@ window.TEVES_DEMO = (function () {
   
   
   
-  function openProductReviews(productId) {
-    const p = products.find((x) => String(x.id) === String(productId));
-    if (!p) return;
-    $('reviewsProductId').value = p.id;
-    $('reviewsModalTitle').textContent = `آراء العملاء: ${p.name}`;
-    pendingReviewFiles = [];
-    renderPendingReviews();
-    setReviewsStatus('');
-    renderReviewsGrid(p);
-    reviewsDialog.showModal();
+  function normProdName(v) {
+    return String(v == null ? '' : v).replace(/\s+/g, ' ').trim().toLowerCase();
   }
 
-  function renderReviewsGrid(product) {
-    const list = product.reviews || [];
-    $('reviewsModalCount').textContent = `${list.length} صورة`;
-    const container = $('reviewsListContainer');
-    if (!list.length) {
-      container.innerHTML = '<div class="muted" style="text-align:center; padding:30px; margin-top:16px; border:2px dashed var(--line); border-radius:12px;">لا توجد صور سكرين شوت مرفوعة لهذا المنتج بعد.</div>';
-      return;
-    }
-    container.innerHTML = '<div class="reviews-grid">' + list.map((r, idx) => `
-      <div class="review-shot-card" data-review-id="${esc(r.id)}">
-        <img src="${esc(r.image_url)}" alt="رأي عميل ${idx + 1}" loading="lazy" class="review-img">
-        <button type="button" class="edit-shot-btn" title="قص وتعديل الصورة">✎</button>
-        <button type="button" class="delete-shot-btn" title="حذف هذه الصورة">✕</button>
-      </div>`).join('') + '</div>';
+  function matchProductRow(row, p) {
+    if (!row || !p) return false;
+    const slug = String(p.slug || ''), pid = String(p.id || '');
+    const rs = String(row.product_slug == null ? '' : row.product_slug).trim();
+    if (rs && (rs === slug || rs === pid)) return true;
+    const rn = normProdName(row.product_name);
+    return !!rn && rn === normProdName(p.name);
   }
 
-  $('reviewsListContainer').addEventListener('click', (e) => {
-    const card = e.target.closest('[data-review-id]');
-    if (!card) return;
-    if (e.target.closest('.delete-shot-btn')) return deleteReview(card.dataset.reviewId);
-    if (e.target.closest('.edit-shot-btn')) return editExistingReview(card.dataset.reviewId);
-    if (e.target.closest('.review-img')) {
-      $('lightboxImg').src = card.querySelector('img').src;
-      $('lightboxDialog').showModal();
-    }
-  });
-
-  async function handleReviewFilesUpload(files) {
-    if (!files.length || busy) return;
-    const productId = $('reviewsProductId').value;
-    const product = products.find((p) => String(p.id) === String(productId));
-    if (!product) return;
-    busy = true;
-    const zone = $('reviewsDropZone');
-    zone.classList.add('is-busy');
-    setReviewsStatus('جاري رفع الصور...');
-    const uploaded = [];
-    try {
-      
-      const blobs = [];
-      for (const f of files) blobs.push(await compressImage(f, 0.8, LIMITS.review));
-      const base = reviews.filter((r) => String(r.product_id) === String(productId)).reduce((m, r) => Math.max(m, Number(r.sort_order) || 0), 0);
-      const stamp = Date.now();
-      const rows = [];
-      for (let i = 0; i < blobs.length; i += 1) {
-        const path = `reviews/${productId}/${stamp}-${String(i + 1).padStart(2, '0')}-${randomId()}.jpg`;
-        const url = await storageUpload(path, blobs[i]);
-        uploaded.push(path);
-        rows.push({ product_id: productId, image_url: url, sort_order: base + i + 1 });
-      }
-      await dbInsert('product_reviews', rows);
-      showToast(`تمت إضافة (${rows.length}) صورة من آراء العملاء`);
-      setReviewsStatus(`تمت إضافة (${rows.length}) صورة. الصور هتظهر تحت المنتج في الموقع بعد تحديث الصفحة.`);
-    } catch (err) {
-      for (const p of uploaded) { try { await storageRemove(p); } catch (e) {  } }
-      showToast(err.full ? FULL_MSG : 'خطأ في رفع الصور: ' + err.message);
-      setReviewsStatus('لم تتم الإضافة: ' + (err.full ? FULL_MSG : err.message), true);
-    }
-    zone.classList.remove('is-busy');
-    busy = false;
-    await reloadSafely();
-    const fresh = products.find((p) => String(p.id) === String(productId));
-    if (fresh) renderReviewsGrid(fresh);
-  }
-
-  
-  let pendingReviewFiles = [];
-  function setReviewsStatus(text, isErr) {
-    const el = $('reviewsStatus');
-    if (!el) return;
-    el.textContent = text || '';
-    el.style.color = isErr ? '#c92a2a' : 'var(--muted)';
-  }
-  function renderPendingReviews() {
-    const wrap = $('reviewsPending'), strip = $('reviewsPendingStrip');
-    if (!wrap || !strip) return;
-    strip.innerHTML = '';
-    pendingReviewFiles.forEach((f, i) => {
-      const box = document.createElement('div');
-      box.style.cssText = 'position:relative;width:78px;height:104px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff';
-      const img = document.createElement('img');
-      img.onload = () => { try { URL.revokeObjectURL(img.src); } catch (e) {} };
-      img.src = URL.createObjectURL(f);
-      img.alt = '';
-      img.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block';
-      const ed = document.createElement('button');
-      ed.type = 'button';
-      ed.title = 'قص وتعديل الصورة';
-      ed.textContent = '✎';
-      ed.style.cssText = 'position:absolute;top:2px;inset-inline-start:2px;background:rgba(94,0,45,.9);color:#fff;border:0;border-radius:50%;width:20px;height:20px;padding:0;display:grid;place-items:center;font-size:11px;line-height:1;cursor:pointer';
-      ed.addEventListener('click', (ev) => {
-        ev.stopPropagation();
-        openImageEditor(f, {
-          onSave: (croppedFile) => {
-            pendingReviewFiles[i] = croppedFile;
-            renderPendingReviews();
-            showToast('تم تعديل الصورة بنجاح');
-          }
-        });
+  function approvedForProduct(p) {
+    const out = [];
+    Object.keys(prodTextMap).forEach((k) => {
+      const arr = Array.isArray(prodTextMap[k]) ? prodTextMap[k] : [];
+      arr.forEach((it, i) => {
+        if (!it || typeof it !== 'object') return;
+        const keyHit = (k === String(p.slug || '') || k === String(p.id || ''));
+        const nameHit = normProdName(it.product_name) && normProdName(it.product_name) === normProdName(p.name);
+        if (keyHit || nameHit) out.push({ k: k, i: i, it: it });
       });
-      const x = document.createElement('button');
-      x.type = 'button';
-      x.title = 'إزالة هذه الصورة';
-      x.textContent = '×';
-      x.style.cssText = 'position:absolute;top:2px;inset-inline-end:2px;background:rgba(201,42,42,.9);color:#fff;border:0;border-radius:50%;width:20px;height:20px;padding:0;display:grid;place-items:center;font-size:12px;line-height:1;cursor:pointer';
-      x.addEventListener('click', () => { pendingReviewFiles.splice(i, 1); renderPendingReviews(); });
-      box.appendChild(img); box.appendChild(ed); box.appendChild(x);
-      strip.appendChild(box);
     });
-    wrap.style.display = pendingReviewFiles.length ? 'block' : 'none';
-    const btn = $('reviewsConfirmBtn');
-    if (btn) btn.textContent = pendingReviewFiles.length > 1 ? ('تأكيد رفع (' + pendingReviewFiles.length + ') صور') : 'تأكيد الرفع';
+    return out;
   }
 
-  async function editExistingReview(reviewId) {
-    const r = reviews.find((x) => String(x.id) === String(reviewId));
-    if (!r || busy) return;
-    openImageEditor(r.image_url, {
-      onSave: async (croppedFile) => {
-        if (busy) return;
-        busy = true;
-        setReviewsStatus('جاري حفظ الصورة المعدلة...');
-        let uploadedPath = '';
-        try {
-          const blob = await compressImage(croppedFile, 0.85, LIMITS.review);
-          const path = `reviews/${r.product_id}/${Date.now()}-${randomId()}.jpg`;
-          const newUrl = await storageUpload(path, blob);
-          uploadedPath = path;
-          await dbPatch('product_reviews', `id=eq.${encodeURIComponent(r.id)}`, { image_url: newUrl });
-          const oldUrl = r.image_url;
-          if (oldUrl) { try { await storageRemove(oldUrl); } catch (e) {  } }
-          showToast('تم تعديل وحفظ صورة الرأي');
-          setReviewsStatus('تم حفظ التعديل بنجاح.');
-        } catch (err) {
-          if (uploadedPath) { try { await storageRemove(uploadedPath); } catch (e) {  } }
-          showToast(err.full ? FULL_MSG : 'تعذر حفظ التعديل: ' + err.message);
-          setReviewsStatus('لم يتم الحفظ: ' + (err.full ? FULL_MSG : err.message), true);
-        }
-        busy = false;
-        await reloadSafely();
-        const fresh = products.find((p) => String(p.id) === String(r.product_id));
-        if (fresh) renderReviewsGrid(fresh);
-      }
-    });
-  }
-  function queueReviewFilesWithEditor(files) {
-    files = Array.from(files || []).filter(Boolean);
-    if (!files.length) return;
-    openImageEditorQueue(files, (edited) => {
-      if (!edited.length) return;
-      pendingReviewFiles = pendingReviewFiles.concat(edited);
-      setReviewsStatus('');
-      renderPendingReviews();
-    });
+  function starsHtml(n) {
+    const v = Math.max(0, Math.min(5, Number(n) || 0));
+    return v ? '★'.repeat(v) : '';
   }
 
-  $('reviewScreenshotsInput').addEventListener('change', (e) => {
-    const files = Array.from(e.target.files || []);
-    e.target.value = '';
-    queueReviewFilesWithEditor(files);
-  });
-  $('reviewsCancelBtn').addEventListener('click', () => {
-    pendingReviewFiles = [];
-    renderPendingReviews();
-    setReviewsStatus('تم إلغاء الصور المختارة.');
-  });
-  $('reviewsConfirmBtn').addEventListener('click', async () => {
-    if (!pendingReviewFiles.length || busy) return;
-    const files = pendingReviewFiles.slice();
-    pendingReviewFiles = [];
-    renderPendingReviews();
-    await handleReviewFilesUpload(files);
-  });
-  setupFileDragAndDrop($('reviewsDropZone'), (files) => {
-    queueReviewFilesWithEditor(files);
-  });
+  function renderProdReviews(p) {
+    const sec = $('prodReviewsSec');
+    const box = $('prodReviewsList');
+    if (!sec || !box) return;
+    if (!p) { sec.hidden = true; box.innerHTML = ''; return; }
+    const pend = (prodPending || []).filter((r) => matchProductRow(r, p));
+    const appr = approvedForProduct(p);
+    sec.hidden = false;
+    let html = '';
+    pend.forEach((r) => {
+      html += '<div class="wrv-card wrv-pend">' +
+        '<div class="wrv-top">' +
+          '<span class="sr-pend-flag">بانتظار المراجعة</span>' +
+          '<button type="button" class="danger wrv-del" data-tvnoask="1" data-pdel-id="' + esc(r.id) + '">حذف</button>' +
+        '</div>' +
+        (Number(r.stars) > 0 ? '<span class="wrv-stars">' + starsHtml(r.stars) + '</span>' : '') +
+        (r.name ? '<strong class="wrv-name">' + esc(r.name) + '</strong>' : '') +
+        (r.body ? '<p class="wrv-text">' + esc(r.body) + '</p>' : '') +
+      '</div>';
+    });
+    appr.forEach((row) => {
+      const r = row.it;
+      html += '<div class="wrv-card">' +
+        '<div class="wrv-top">' +
+          (Number(r.stars) > 0 ? '<span class="wrv-stars">' + starsHtml(r.stars) + '</span>' : '<span></span>') +
+          '<button type="button" class="danger wrv-del" data-tvnoask="1" data-wrv-k="' + esc(row.k) + '" data-wrv-i="' + row.i + '">حذف</button>' +
+        '</div>' +
+        (r.name ? '<strong class="wrv-name">' + esc(r.name) + '</strong>' : '') +
+        (r.text ? '<p class="wrv-text">' + esc(r.text) + '</p>' : '') +
+      '</div>';
+    });
+    box.innerHTML = html;
+  }
 
-  async function deleteReview(reviewId) {
-    const r = reviews.find((x) => String(x.id) === String(reviewId));
-    if (!r) return;
-    const ok = await customConfirm('حذف صورة الرأي', 'هل أنت متأكد من حذف صورة رأي العميل هذه؟', 'حذف الصورة');
+  async function deletePendingReview(id, p) {
+    if (busy) return;
+    const row = (prodPending || []).find((x) => String(x.id) === String(id));
+    if (!row) return;
+    const ok = await customConfirm('حذف الرأي', 'هيتحذف رأي "' + (row.name || '') + '" نهائي ومش هيتنشر. متأكد؟', 'حذف');
     if (!ok) return;
+    busy = true;
     try {
-      await storageRemove(r.image_url);
-      await dbDelete('product_reviews', `id=eq.${encodeURIComponent(r.id)}`);
-      showToast('تم حذف الصورة');
+      await dbDelete('review_submissions', 'id=eq.' + encodeURIComponent(id));
+      prodPending = (prodPending || []).filter((x) => String(x.id) !== String(id));
+      showToast('تم حذف الرأي');
+      renderProdReviews(p);
+      try { if (window.tvReviewsPoll) window.tvReviewsPoll(); } catch (e) {}
     } catch (err) {
-      showToast('خطأ في الحذف: ' + err.message);
+      showToast('تعذر الحذف: ' + (err && err.message || ''));
     }
-    await reloadSafely();
-    const fresh = products.find((p) => String(p.id) === String(r.product_id));
-    if (fresh) renderReviewsGrid(fresh);
+    busy = false;
   }
 
-  $('closeReviewsBtn').addEventListener('click', () => reviewsDialog.close());
+  async function deleteWrittenReview(p, key, i) {
+    if (busy) return;
+    const slug = (key === undefined || key === null) ? prodSlugOf(p) : String(key);
+    const list = Array.isArray(prodTextMap[slug]) ? prodTextMap[slug] : [];
+    const item = list[i];
+    if (!item) return;
+    const ok = await customConfirm('حذف رأي المنتج', 'هيتحذف رأي "' + (item.name || '') + '" من تحت منتج "' + (p.name || '') + '". متأكد؟', 'حذف');
+    if (!ok) return;
+    busy = true;
+    const next = Object.assign({}, prodTextMap);
+    const arr = list.slice(); arr.splice(i, 1);
+    if (arr.length) next[slug] = arr; else delete next[slug];
+    try {
+      await saveProdTextMap(next);
+      showToast('تم حذف الرأي');
+      renderProdReviews(p);
+      renderProducts();
+    } catch (err) {
+      showToast('تعذر الحذف: ' + (err && err.message || ''));
+    }
+    busy = false;
+  }
+
+  $('prodReviewsList').addEventListener('click', (e) => {
+    const p = products.find((x) => String(x.id) === String($('productId').value));
+    if (!p) return;
+    const pd = e.target.closest('[data-pdel-id]');
+    if (pd) { deletePendingReview(pd.dataset.pdelId, p); return; }
+    const b = e.target.closest('[data-wrv-i]');
+    if (!b) return;
+    deleteWrittenReview(p, b.dataset.wrvK, Number(b.dataset.wrvI));
+  });
 
   
   
@@ -4403,6 +4330,7 @@ window.TEVES_DEMO = (function () {
     $('productDiscountMode').value = 'amount';
     $('formTitle').textContent = 'إضافة منتج جديد';
     setFieldError('productPrice', ''); setFieldError('productOriginalPrice', ''); setFieldError('productName', '');
+    renderProdReviews(null);
     updateLiveCardPreview();
     productDialog.showModal();
   });
@@ -4449,6 +4377,7 @@ window.TEVES_DEMO = (function () {
     setFieldError('productPrice', ''); setFieldError('productOriginalPrice', ''); setFieldError('productName', '');
     setPreviewImage('');
     resetGallery(Array.isArray(p.images) && p.images.length ? p.images : [p.image_url]);
+    renderProdReviews(p);
     productDialog.showModal();
   }
 
@@ -5952,7 +5881,7 @@ window.TEVES_DEMO = (function () {
   const view = document.getElementById('siteRevView');
   if (!view) return;
   const KEY = 'site_reviews', MAX = 40;
-  let list = [], loaded = false, loading = false, failed = false, busy = false, note = '', editIdx = -1;
+  let list = [], prodMap = {}, loaded = false, loading = false, failed = false, busy = false, note = '', editIdx = -1;
   let form = { name: '', role: '', badge: '', stars: 0, text: '', time: '' };
   const esc = (v) => A().esc(v);
 
@@ -6014,6 +5943,44 @@ window.TEVES_DEMO = (function () {
     } catch (e) { return []; }
   };
 
+  function parseProdMap(v) {
+    try {
+      const o = JSON.parse(v || '{}');
+      return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
+    } catch (e) { return {}; }
+  }
+  function prodRows() {
+    const out = [];
+    Object.keys(prodMap).forEach((slug) => {
+      const a = prodMap[slug];
+      if (!Array.isArray(a)) return;
+      a.forEach((it, i) => { if (it && typeof it === 'object') out.push({ slug: slug, i: i, it: it }); });
+    });
+    return out;
+  }
+  function prodSection() {
+    const rows = prodRows();
+    if (!rows.length) return '';
+    return '<div class="sr-prod-wrap">' +
+      '<h3 class="sr-prod-h">آراء تحت المنتجات</h3>' +
+      '<p class="sr-prod-sub">آراء العملاء اللي اتكتبت على صفحة منتج واتنشرت.</p>' +
+      '<div class="sr-list sr-prod-list">' + rows.map((row) => {
+        const it = row.it;
+        return '<div class="sr-tcard">' +
+          '<div class="sr-tcard-top">' +
+            '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
+              '<span class="sr-prod-flag">رأي تحت منتج ' + esc(String(it.product_name || row.slug)) + '</span>' +
+            '</div>' +
+            (Number(it.stars) > 0 ? '<span class="sr-stars">' + '★'.repeat(Math.max(1, Math.min(5, Number(it.stars)))) + '</span>' : '') +
+          '</div>' +
+          (it.name ? ('<div class="sr-author"><div><strong>' + esc(it.name) + '</strong></div></div>') : '') +
+          (it.text ? ('<p class="sr-text">' + esc(it.text) + '</p>') : '') +
+          '<div class="sr-acts">' +
+            '<button type="button" class="sr-btn del" data-tvnoask="1" data-pdel="1" data-slug="' + esc(row.slug) + '" data-i="' + row.i + '"' + (busy ? ' disabled' : '') + '>حذف</button>' +
+          '</div>' +
+        '</div>';
+      }).join('') + '</div></div>';
+  }
   function readFormInputs() {
     const g = (id) => view.querySelector('#' + id);
     if (g('srName')) form.name = g('srName').value;
@@ -6073,6 +6040,7 @@ window.TEVES_DEMO = (function () {
             '</div>' +
           '</div>');
         }).join('') + '</div>' : '<div class="sr-empty">لسه مفيش آراء مضافة. أضف أول رأي من النموذج فوق ليظهر في الموقع.</div>') +
+        prodSection() +
       '</div>';
     try { if (window.tvPendingPaint) window.tvPendingPaint(); } catch (eP) {}
   }
@@ -6085,7 +6053,10 @@ window.TEVES_DEMO = (function () {
       const res = await A().request('/rest/v1/site_settings?select=*');
       const rows = await res.json();
       const r = (rows || []).find((x) => x && x.key === KEY);
-      list = parse(r && r.value); loaded = true;
+      list = parse(r && r.value);
+      const pr = (rows || []).find((x) => x && x.key === 'product_text_reviews');
+      prodMap = parseProdMap(pr && pr.value);
+      loaded = true;
     } catch (e) { failed = true; }
     loading = false; render();
   }
@@ -6156,6 +6127,30 @@ window.TEVES_DEMO = (function () {
     busy = false; render();
   }
 
+  async function removeProd(slug, i) {
+    if (busy) return;
+    const a = prodMap[slug];
+    if (!Array.isArray(a) || !a[i]) return;
+    const it = a[i];
+    const ok = await A().customConfirm('حذف رأي المنتج', 'هيتحذف رأي "' + (it.name || '') + '" من تحت منتج "' + (it.product_name || slug) + '". متأكد؟', 'حذف');
+    if (!ok) return;
+    busy = true; render();
+    const next = Object.assign({}, prodMap);
+    const arr = a.slice(); arr.splice(i, 1);
+    if (arr.length) next[slug] = arr; else delete next[slug];
+    try {
+      await A().request('/rest/v1/site_settings?on_conflict=key', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=representation' },
+        body: JSON.stringify([{ key: 'product_text_reviews', value: JSON.stringify(next) }])
+      });
+      prodMap = next;
+      note = 'تم حذف الرأي'; A().showToast('تم حذف الرأي');
+      try { if (window.tvProdTextReload) window.tvProdTextReload(); } catch (eT3) {}
+    } catch (e) { note = '!لم يتم الحذف: ' + (e && e.message || ''); }
+    busy = false; render();
+  }
+
   view.addEventListener('click', (e) => {
     if (e.target.closest('#srRetry')) { load(); return; }
     if (e.target.closest('#srSaveBtn')) { saveForm(); return; }
@@ -6168,6 +6163,8 @@ window.TEVES_DEMO = (function () {
       if (inp) inp.value = form.badge;
       return;
     }
+    const pd = e.target.closest('[data-pdel]');
+    if (pd) { removeProd(pd.dataset.slug, Number(pd.dataset.i)); return; }
     const b = e.target.closest('[data-act]'); if (!b) return;
     const i = Number(b.dataset.i);
     if (b.dataset.act === 'edit') {
@@ -6263,6 +6260,10 @@ window.TEVES_DEMO = (function () {
   var st = document.createElement('style');
   st.textContent =
     '.sr-pend-flag{display:inline-flex;align-items:center;gap:6px;background:#fff4e5;border:1px solid #e0a35c;color:#8a5a12;border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:800}' +
+    '.sr-prod-flag{display:inline-flex;align-items:center;gap:6px;background:#eef4ff;border:1px solid #9db4d8;color:#26456e;border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:800}' +
+    '.sr-prod-wrap{margin-top:22px;border-top:1px solid var(--line);padding-top:16px}' +
+    '.sr-prod-h{margin:0 0 4px;font-size:16px;color:var(--wine)}' +
+    '.sr-prod-sub{margin:0 0 12px;color:var(--muted);font-size:12.5px}' +
     '.sr-pend-card{border-style:dashed;border-color:rgba(224,163,92,.9);background:#fffdf7}' +
     '.sr-pend-card .sr-btn.pub{background:#1b9e5a;border-color:#1b9e5a;color:#fff}' +
     '.sr-pend-card .sr-time{font-size:11.5px;color:var(--muted,#8a7a70);direction:ltr;text-align:left}';
@@ -6273,6 +6274,7 @@ window.TEVES_DEMO = (function () {
       '<div class="sr-tcard-top">' +
         '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
           '<span class="sr-pend-flag">بانتظار المراجعة</span>' +
+          (r.product_name ? '<span class="sr-prod-flag">رأي تحت منتج ' + esc(r.product_name) + '</span>' : '') +
           (Number(r.stars) > 0 ? '<span class="sr-stars">' + stars(r.stars) + '</span>' : '') +
         '</div>' +
         '<span class="sr-time">' + esc(fmtDate(r.created_at)) + '</span>' +
@@ -6316,7 +6318,7 @@ window.TEVES_DEMO = (function () {
     if (pending && !force) { paint(); return; }
     loading = true; failed = false; paint();
     try {
-      var res = await A().request('/rest/v1/review_submissions?select=id,name,stars,body,created_at&status=eq.pending&order=created_at.desc');
+      var res = await A().request('/rest/v1/review_submissions?select=id,name,stars,body,created_at,product_name,product_slug&status=eq.pending&order=created_at.desc');
       var j = await res.json();
       pending = Array.isArray(j) ? j : [];
       lastSeen = pending.length;
@@ -6328,10 +6330,35 @@ window.TEVES_DEMO = (function () {
   async function publish(id) {
     var item = (pending || []).filter(function (x) { return String(x.id) === String(id); })[0];
     if (!item) return;
-    var ok = await A().customConfirm('نشر الرأي', 'هيظهر رأي "' + item.name + '" في الموقع بعد النشر. متأكد؟', 'نشر');
+    var ok = await A().customConfirm('نشر الرأي', item.product_slug ? ('هيظهر رأي "' + item.name + '" تحت منتج "' + (item.product_name || '') + '" في الموقع بعد النشر. متأكد؟') : ('هيظهر رأي "' + item.name + '" في الموقع بعد النشر. متأكد؟'), 'نشر');
     if (!ok) return;
     busy = true; note = 'جاري النشر...'; paint();
     try {
+      if (item.product_slug) {
+        /* v57: رأي تحت منتج — بيتحفظ في خريطة آراء المنتجات */
+        var pres = await A().request('/rest/v1/site_settings?select=value&key=eq.product_text_reviews');
+        var pj = await pres.json();
+        var praw = (Array.isArray(pj) && pj[0]) ? pj[0].value : '';
+        var pmap = {};
+        if (praw && String(praw).trim() !== '') { try { var po = JSON.parse(praw); if (po && typeof po === 'object' && !Array.isArray(po)) pmap = po; } catch (eP2) { pmap = {}; } }
+        var pkey = String(item.product_slug);
+        var parr = Array.isArray(pmap[pkey]) ? pmap[pkey].slice() : [];
+        parr.unshift({
+          name: String(item.name || ''),
+          role: '',
+          badge: '',
+          stars: Math.max(1, Math.min(5, Number(item.stars) || 5)),
+          text: String(item.body || ''),
+          time: '',
+          product_name: String(item.product_name || '')
+        });
+        pmap[pkey] = parr;
+        await A().request('/rest/v1/site_settings?on_conflict=key', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=representation' },
+          body: JSON.stringify([{ key: 'product_text_reviews', value: JSON.stringify(pmap) }])
+        });
+      } else {
       var res = await A().request('/rest/v1/site_settings?select=value&key=eq.site_reviews');
       var j = await res.json();
       var raw = (Array.isArray(j) && j[0]) ? j[0].value : '';
@@ -6355,6 +6382,7 @@ window.TEVES_DEMO = (function () {
         headers: { 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=representation' },
         body: JSON.stringify([{ key: 'site_reviews', value: JSON.stringify(arr) }])
       });
+      }
       await A().request('/rest/v1/review_submissions?id=eq.' + encodeURIComponent(item.id), {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json', Prefer: 'return=minimal' },
@@ -6365,6 +6393,7 @@ window.TEVES_DEMO = (function () {
       note = '';
       try { A().showToast('تم نشر الرأي في الموقع'); } catch (eT) {}
       try { if (window.tvReloadSiteReviews) window.tvReloadSiteReviews(); } catch (eR) {}
+      try { if (window.tvProdTextReload) window.tvProdTextReload(); } catch (eT2) {}
     } catch (e) {
       note = '!' + (e && e.message ? ('تعذر نشر الرأي: ' + e.message) : 'تعذر نشر الرأي');
     }
@@ -8583,7 +8612,6 @@ window.TEVES_DEMO = (function () {
   function paintOffers() {
     var box = $('offersHost');
     if (!box) return;
-    box.innerHTML = '<div class="tv-soon-box">قسم العروض تحت التطوير، وهنظبطه هنا الأول وبعد كده نضيفه.</div>';
     return;
     if (!slug) {
       box.innerHTML = '<div class="tv-off-note">احفظ المنتج الأول، وبعدها تقدر تضيف له عرض.</div>';
