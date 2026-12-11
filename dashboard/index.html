@@ -2077,7 +2077,7 @@ button.view-tab{border-radius:0}
 </style>
 <script id="tv-fresh-check">
 (function () {
-  var BUILD_TAG = 'tv-admin-2026-12-11-v54';
+  var BUILD_TAG = 'tv-admin-2026-12-11-v55';
   window.TEVES_ADMIN_BUILD = BUILD_TAG;
   try {
     if (location.protocol === 'file:' || location.protocol === 'about:' || location.protocol === 'blob:') return;
@@ -5125,7 +5125,7 @@ window.TEVES_DEMO = (function () {
   
   const tabs = document.createElement('div');
   tabs.className = 'view-tabs'; tabs.id = 'viewTabs'; tabs.hidden = true;
-  tabs.innerHTML = '<button type="button" class="view-tab" data-v="products">المنتجات</button><button type="button" class="view-tab on" data-v="orders">الطلبات <span class="new-count" id="newCount" hidden>0</span></button><button type="button" class="view-tab" data-v="customers">العملاء</button><button type="button" class="view-tab" data-v="coupons">الكوبونات</button><button type="button" class="view-tab" data-v="shipping">الشحن</button><button type="button" class="view-tab" data-v="welcome">الإعلانات والرسالة</button><button type="button" class="view-tab" data-v="stats">الاحصائيات</button><button type="button" class="view-tab" data-v="siterev">آراء العملاء</button><button type="button" class="view-tab" data-v="policies">السياسات</button><button type="button" class="view-tab" data-v="homepage">الصفحة الرئيسية</button><button type="button" class="view-tab" data-v="pagetitles">عناوين الصفحات</button><button type="button" class="view-tab" data-v="links">اللينكات</button><button type="button" class="view-tab" data-v="cart">عربة التسوق</button><button type="button" class="view-tab" data-v="header">الهيدر</button><button type="button" class="view-tab" data-v="buttons">الأزرار</button>';
+  tabs.innerHTML = '<button type="button" class="view-tab" data-v="products">المنتجات</button><button type="button" class="view-tab on" data-v="orders">الطلبات <span class="new-count" id="newCount" hidden>0</span></button><button type="button" class="view-tab" data-v="customers">العملاء</button><button type="button" class="view-tab" data-v="coupons">الكوبونات</button><button type="button" class="view-tab" data-v="shipping">الشحن</button><button type="button" class="view-tab" data-v="welcome">الإعلانات والرسالة</button><button type="button" class="view-tab" data-v="stats">الاحصائيات</button><button type="button" class="view-tab" data-v="siterev">آراء العملاء <span class="new-count" id="srPendCount" hidden>0</span></button><button type="button" class="view-tab" data-v="policies">السياسات</button><button type="button" class="view-tab" data-v="homepage">الصفحة الرئيسية</button><button type="button" class="view-tab" data-v="pagetitles">عناوين الصفحات</button><button type="button" class="view-tab" data-v="links">اللينكات</button><button type="button" class="view-tab" data-v="cart">عربة التسوق</button><button type="button" class="view-tab" data-v="header">الهيدر</button><button type="button" class="view-tab" data-v="buttons">الأزرار</button>';
   const ordersView = document.createElement('section');
   ordersView.id = 'ordersView'; ordersView.hidden = true;
   const siteRevView = document.createElement('section');
@@ -6199,6 +6199,67 @@ window.TEVES_DEMO = (function () {
       return d.toLocaleString('ar-EG', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }); }
     catch (e) { return String(s || ''); }
   }
+  /* v55: عدّاد الآراء المنتظرة على زر «آراء العملاء» + إشعار بصوت لما يوصل رأي جديد */
+  var lastSeen = null, pollBusy = false;
+  function setPendBadge(n) {
+    n = Number(n) || 0;
+    var el = document.getElementById('srPendCount');
+    if (el) { el.textContent = String(n); el.hidden = n === 0; }
+    try {
+      var dr = document.getElementById('tvDrawer'), sd = document.getElementById('tvSide');
+      var open = (dr && !dr.hidden) || (sd && sd.classList.contains('on'));
+      if (open && typeof window.tvBuildMenu === 'function') window.tvBuildMenu();
+    } catch (eB) {}
+  }
+  function notifyNew(extra) {
+    try {
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      var title = 'رأي جديد بانتظار المراجعة';
+      var body = extra > 1
+        ? ('وصل ' + extra + ' آراء جديدة محتاجة موافقتك في «آراء العملاء».')
+        : 'وصل رأي جديد محتاج موافقتك في «آراء العملاء».';
+      var opts = { body: body, lang: 'ar', dir: 'rtl', tag: 'teves-review-' + Date.now(), renotify: true };
+      var done = false;
+      function fallback() { if (done) return; done = true; try { new Notification(title, opts); } catch (e2) {} }
+      if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+        navigator.serviceWorker.ready.then(function (reg) {
+          if (done) return;
+          try { reg.showNotification(title, opts); done = true; } catch (e) { fallback(); }
+        }).catch(fallback);
+        setTimeout(fallback, 1500);
+      } else { fallback(); }
+    } catch (eN) {}
+  }
+  async function pollPending() {
+    if (pollBusy) return;
+    if (document.visibilityState && document.visibilityState !== 'visible') return;
+    pollBusy = true;
+    try {
+      var res = await A().request('/rest/v1/review_submissions?select=id&status=eq.pending');
+      var j = await res.json();
+      if (Array.isArray(j)) {
+        var n = j.length;
+        if (lastSeen !== null && n > lastSeen) notifyNew(n - lastSeen);
+        lastSeen = n;
+        setPendBadge(n);
+      }
+    } catch (eP) {}
+    pollBusy = false;
+  }
+  try { window.tvReviewsPoll = pollPending; window.tvReviewsBadge = setPendBadge; } catch (eW) {}
+  /* أول ما اللوحة تفتح بنجيب العدد فورًا، وبعدها فحص كل دقيقة */
+  var kickT = null;
+  function kick() {
+    var dp = document.getElementById('dashboardPanel');
+    if (!dp || dp.hidden) return false;
+    try { pollPending(); } catch (eK) {}
+    return true;
+  }
+  kickT = setInterval(function () { if (kick()) { clearInterval(kickT); kickT = null; } }, 700);
+  setTimeout(function () { if (kickT) { clearInterval(kickT); kickT = null; } }, 60000);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { try { pollPending(); } catch (eV) {} } });
+  try { setInterval(pollPending, 60000); } catch (eI) {}
+
   var st = document.createElement('style');
   st.textContent =
     '.sr-pend-flag{display:inline-flex;align-items:center;gap:6px;background:#fff4e5;border:1px solid #e0a35c;color:#8a5a12;border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:800}' +
@@ -6258,6 +6319,8 @@ window.TEVES_DEMO = (function () {
       var res = await A().request('/rest/v1/review_submissions?select=id,name,stars,body,created_at&status=eq.pending&order=created_at.desc');
       var j = await res.json();
       pending = Array.isArray(j) ? j : [];
+      lastSeen = pending.length;
+      setPendBadge(pending.length);
     } catch (e) { failed = true; }
     loading = false; paint();
   }
@@ -6298,6 +6361,7 @@ window.TEVES_DEMO = (function () {
         body: JSON.stringify({ status: 'published', decided_at: new Date().toISOString() })
       });
       pending = (pending || []).filter(function (x) { return String(x.id) !== String(id); });
+      lastSeen = pending.length; setPendBadge(pending.length);
       note = '';
       try { A().showToast('تم نشر الرأي في الموقع'); } catch (eT) {}
       try { if (window.tvReloadSiteReviews) window.tvReloadSiteReviews(); } catch (eR) {}
@@ -6316,6 +6380,7 @@ window.TEVES_DEMO = (function () {
     try {
       await A().request('/rest/v1/review_submissions?id=eq.' + encodeURIComponent(item.id), { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
       pending = (pending || []).filter(function (x) { return String(x.id) !== String(id); });
+      lastSeen = pending.length; setPendBadge(pending.length);
       note = '';
       try { A().showToast('تم حذف الرأي'); } catch (eT) {}
     } catch (e) { note = '!تعذر حذف الرأي'; }
@@ -9688,6 +9753,11 @@ window.TEVES_DEMO = (function () {
         var n = c && !c.hidden ? (c.textContent || '').trim() : '';
         if (n && n !== '0') { var badge = document.createElement('span'); badge.className = 'tvd-badge'; badge.textContent = n; item.appendChild(badge); }
       }
+      if (b.dataset.v === 'siterev') {
+        var sc = document.getElementById('srPendCount');
+        var sn = sc && !sc.hidden ? (sc.textContent || '').trim() : '';
+        if (sn && sn !== '0') { var sb = document.createElement('span'); sb.className = 'tvd-badge'; sb.textContent = sn; item.appendChild(sb); }
+      }
       nav.appendChild(item);
     });
   }
@@ -9696,6 +9766,7 @@ window.TEVES_DEMO = (function () {
     navs.forEach(function (n) { if (n) fillList(n); });
     markActive();
   }
+  try { window.tvBuildMenu = buildList; } catch (eBM) {}
   var lockY = 0, locked = false;
   function lockScroll() {
     if (locked) return;
@@ -12350,7 +12421,8 @@ window.TEVES_DEMO = (function () {
           '<button type="button" class="order-back" data-pv="id_back_cart">رجوع للعربة</button>' +
           '</div></div></div>' : '';
       /* v43: مجموعة «صفحة الطلب بعد الشراء» بتفتح مقفولة زي باقي المجموعات — المعاينة متفتحش لوحدها */
-      html += '<details class="bt-group"' + (gi === 0 ? ' open' : '') + '><summary><span>' + g.name + '</span><span class="bt-count">' + g.items.length + '</span></summary>' +
+      /* v55: مفيش مجموعة بتفتح لوحدها — كلها مقفولة لحد ما هو يفتحها */
+      html += '<details class="bt-group"><summary><span>' + g.name + '</span><span class="bt-count">' + g.items.length + '</span></summary>' +
         '<div class="bt-rows">' +
         g.items.map(rowHTML).join('') + '</div>' + ppPv + '</details>';
     });
