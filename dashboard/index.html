@@ -12092,6 +12092,16 @@ window.TEVES_DEMO = (function () {
     });
     fillFb();
   }
+  /* v43: بعد «استعادة الافتراضي» المعاينة كانت بتفضل على القيمة القديمة لحد ما الصفحة تتعمل لها ريفريش،
+     لأن التلوين اللي اتكتب على المعاينة وقت التعديل مكانش بيتشال. بنشيله ونعيد رسم المعاينات من الخانات. */
+  function clearPvOverrides() {
+    view.querySelectorAll('.bt-pv .bt-live > *, .bt-pv .bt-live-one > *').forEach(function (root) {
+      root.style.background = '';
+      root.style.color = '';
+    });
+    rows().forEach(function (it) { pv(it); });
+    if (typeof window.__tvPaintPP === 'function') window.__tvPaintPP();
+  }
   function rowHTML(it) {
     var key = kOf(it);
     var cur = it.id ? (map[it.id] || {}) : {};
@@ -12129,7 +12139,8 @@ window.TEVES_DEMO = (function () {
           '<button type="button" class="btn btn-wa" data-pv="id_open_wa">فتح واتساب بالكود</button>' +
           '<button type="button" class="order-back" data-pv="id_back_cart">رجوع للعربة</button>' +
           '</div></div></div>' : '';
-      html += '<details class="bt-group"' + ((gi === 0 || isPP) ? ' open' : '') + '><summary><span>' + g.name + '</span><span class="bt-count">' + g.items.length + '</span></summary>' +
+      /* v43: مجموعة «صفحة الطلب بعد الشراء» بتفتح مقفولة زي باقي المجموعات — المعاينة متفتحش لوحدها */
+      html += '<details class="bt-group"' + (gi === 0 ? ' open' : '') + '><summary><span>' + g.name + '</span><span class="bt-count">' + g.items.length + '</span></summary>' +
         '<div class="bt-rows">' +
         g.items.map(rowHTML).join('') + '</div>' + ppPv + '</details>';
     });
@@ -12164,6 +12175,7 @@ window.TEVES_DEMO = (function () {
         idsOf(it).forEach(function (id) { delete map[id]; });
       }
       sync();
+      clearPvOverrides();
       var hvEl = document.getElementById('bt_' + key + '_hv');
       if (hvEl) hvEl.value = it.bg || it.fg || hvEl.value;
       try { A().showToast('الزرار رجع للافتراضي — اضغط «حفظ الأزرار» عشان يوصل للموقع'); } catch (eT) {}
@@ -12172,6 +12184,7 @@ window.TEVES_DEMO = (function () {
       var ok = await A().customConfirm('هل تريد استعادة كل إعدادات الأزرار للوضع الافتراضي؟');
       if (!ok) return;
       map = {}; legacy = Object.assign({}, LEGACY_DEF); sync();
+      clearPvOverrides();
       await save();
     });
     function paintPP() {
@@ -12188,6 +12201,7 @@ window.TEVES_DEMO = (function () {
         if (fgEl && fgEl.value) b.style.color = fgEl.value;
       });
     }
+    window.__tvPaintPP = paintPP;
     paintPP();
     view.addEventListener('input', function (e) {
       var t = e.target;
@@ -12337,7 +12351,7 @@ window.TEVES_DEMO = (function () {
       if (bEl) bEl.value = it.bg || bEl.value;
       if (fEl) fEl.value = it.fg || fEl.value;
       if (hEl) hEl.value = it.bg || hEl.value;
-      try { pv(it); } catch (eP) {}
+      try { clearPvOverrides(); } catch (eP) {}
       try { A().showToast('الزرار رجع للافتراضي — اضغط «حفظ الأزرار» عشان يوصل للموقع'); } catch (eT) {}
     } catch (eR) {}
   };
@@ -12863,6 +12877,21 @@ window.TEVES_DEMO = (function () {
     ['#contact', 'تواصلي معنا'],
     ['#sitePolicies', 'السياسات']
   ];
+  /* v44: لو اللينك ملوش هدف محفوظ، بنجيب الهدف الافتراضي من اسم اللينك بدل ما يتحوّل لـ #home وكل اللينكات تروح للرئيسية */
+  function defaultHrefFor(label) {
+    var t = String(label == null ? '' : label).replace(/\s+/g, ' ').trim();
+    if (!t) return '';
+    for (var i = 0; i < SITE_PAGES.length; i++) if (SITE_PAGES[i][1] === t) return SITE_PAGES[i][0];
+    if (/^الرئيسية$/.test(t) || /^الرئيسيه$/.test(t)) return '#home';
+    if (/^المنتجات$/.test(t) || /^منتجات/.test(t)) return '#products';
+    if (/وصل حديث/.test(t) || /الجديد/.test(t)) return '#newArrivals';
+    if (/الأكثر مبيع/.test(t) || /الاكثر مبيع/.test(t)) return '#bestSellers';
+    if (/أقسام/.test(t) || /اقسام/.test(t)) return '#categories';
+    if (/آراء|اراء/.test(t)) return '#reviews';
+    if (/تواصل/.test(t)) return '#contact';
+    if (/السياس/.test(t)) return '#sitePolicies';
+    return '';
+  }
   /* v37: قايمة الصفحات بقت زرار + ليستة عادية بدل select الأصلي (الـ select كان بيوقّع المتصفح في الشاشة دي) */
   function pageSelect(value) {
     var wrap = document.createElement('div');
@@ -12878,7 +12907,7 @@ window.TEVES_DEMO = (function () {
     menu.setAttribute('role', 'listbox');
     menu.hidden = true;
     wrap.appendChild(menu);
-    var v = value || SITE_PAGES[0][0];
+    var v = String(value == null ? '' : value).trim();
     if (/^https?:\/\//i.test(v)) v = '__ext__';
     wrap.setAttribute('data-v', v);
     fillPageSelect(wrap);
@@ -12886,12 +12915,13 @@ window.TEVES_DEMO = (function () {
   }
   function fillPageSelect(wrap) {
     if (!wrap || !wrap.classList || !wrap.classList.contains('hd-nav-page')) return;
-    var value = wrap.getAttribute('data-v') || SITE_PAGES[0][0];
+    var value = wrap.getAttribute('data-v') || '';
     var menu = wrap.querySelector('.hd-nav-menu');
     var btn = wrap.querySelector('.hd-nav-btn');
     if (!menu || !btn) return;
     var known = false, items = [];
     var LB = window.tvPageLabels || {};
+    if (!value) items.push(['', '— اختار الصفحة اللي يفتحها —']);
     SITE_PAGES.forEach(function (pg) {
       items.push([pg[0], 'يفتح: ' + (LB[pg[0]] || pg[1])]);
       if (pg[0] === value) known = true;
@@ -12910,6 +12940,7 @@ window.TEVES_DEMO = (function () {
     });
     var cur = items.filter(function (it) { return it[0] === value; })[0] || items[0];
     btn.textContent = cur[1] + ' \u25BE';
+    btn.classList.toggle('hd-nav-unset', !value);
   }
   function navHrefValues(root) {
     return hdRowData(root).map(function (r) { return r.href; });
@@ -12956,7 +12987,7 @@ window.TEVES_DEMO = (function () {
     host.innerHTML = '';
     var arr = (Array.isArray(list) ? list : []).filter(function (t, i, a) { return !(t === '' && a.length > 1); });
     if (!arr.length) arr = [''];
-    arr.forEach(function (v, i) { addNavRow(root, v, hrefs && hrefs[i]); });
+    arr.forEach(function (v, i) { addNavRow(root, v, (hrefs && hrefs[i]) || defaultHrefFor(v)); });
   }
   function fill(root, obj) {
     root.querySelectorAll('[data-k]').forEach(function (el) {
@@ -13051,7 +13082,7 @@ window.TEVES_DEMO = (function () {
       var ext = row.querySelector('.hd-ext');
       var name = inp ? String(inp.value || '').trim() : '';
       var v = sel ? String(sel.getAttribute ? (sel.getAttribute('data-v') || '') : '') : '';
-      var href = (v === '__ext__') ? (ext ? String(ext.value || '').trim() : '') : (v || '#home');
+      var href = (v === '__ext__') ? (ext ? String(ext.value || '').trim() : '') : v;
       return { name: name, href: href, ext: v === '__ext__' };
     });
   }
@@ -13210,7 +13241,7 @@ window.TEVES_DEMO = (function () {
       var btn = t2.closest('.hd-nav-btn');
       var opt = t2.closest('.hd-nav-menu button');
       if (opt) {
-        pick.setAttribute('data-v', opt.getAttribute('data-v') || '#home');
+        pick.setAttribute('data-v', opt.getAttribute('data-v') || '');
         fillPageSelect(pick);
         pick.querySelector('.hd-nav-menu').hidden = true;
         pick.querySelector('.hd-nav-btn').setAttribute('aria-expanded', 'false');
@@ -13285,6 +13316,20 @@ window.TEVES_DEMO = (function () {
       }
       var data = Object.assign({}, HEAD_DEF, saved || {}, read(view));
       var keep = hdRowData(view).filter(function (r) { return r.name; });
+      /* v44: كل اسم لازم يبقى معاه هدفه. لو ملوش هدف بنجيب الافتراضي من الاسم، ولو مفيش بنرفض الحفظ
+         بدل ما نكتب #home وكل لينكات الهيدر تروح للرئيسية */
+      var missing = [];
+      keep.forEach(function (r) { if (!r.href) r.href = defaultHrefFor(r.name); if (!r.href) missing.push(r.name); });
+      if (missing.length) {
+        if (A() && A().showToast) A().showToast('اختار الصفحة اللي يفتحها «' + missing[0] + '» الأول — مفيش لينك هيتحفظ من غير هدف');
+        var badPick = Array.prototype.slice.call(view.querySelectorAll('#hdNavRows .hd-nav-row')).filter(function (row) {
+          var nm = row.querySelector('.hd-nav-name');
+          return nm && missing.indexOf(String(nm.value || '').trim()) >= 0;
+        })[0];
+        var pickEl = badPick ? badPick.querySelector('.hd-nav-page') : null;
+        if (pickEl) { var pb = pickEl.querySelector('.hd-nav-btn'); if (pb) { try { pb.focus(); } catch (ef) {} } }
+        return;
+      }
       data.navText = keep.map(function (r) { return r.name; }).join(' | ');
       data.navHrefs = keep.map(function (r) { return r.href; });
       saved = data;
