@@ -5,7 +5,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <script>
-window.TEVES_BUILD = 'v134';
+window.TEVES_BUILD = 'v135';
 (function () {
   var bootEl = document.documentElement;
   var bootDone = false;
@@ -3837,6 +3837,7 @@ try {
       }());
     }());
     if (window.teves_applySocialButtons && Array.isArray(window.__tvSocialRaw)) window.teves_applySocialButtons(window.__tvSocialRaw);
+    else if (window.teves_socialRelease) window.teves_socialRelease();
     (function () {
       var H = null, C = null;
       try { H = (typeof s.header_settings === 'string') ? JSON.parse(s.header_settings) : s.header_settings; } catch (eH) { H = null; }
@@ -7587,7 +7588,24 @@ body.tv-sub .reveal,body.tv-sub footer *{opacity:1!important;transform:none!impo
   window.teves_applySocialButtons = apply;
   window.teves_socialIcon = svgFor;
   window.teves_waNumber = waNumber;
-  if (window.__tvSocialRaw) apply(window.__tvSocialRaw);
+  function release() {
+    var r0 = document.querySelector('.social-intro');
+    if (!r0) return;
+    var h0 = r0.closest('section') || r0;
+    if (h0 && h0.hasAttribute('data-tv-social-wait')) { h0.hidden = false; h0.removeAttribute('data-tv-social-wait'); }
+  }
+  window.teves_socialRelease = release;
+  if (Array.isArray(window.__tvSocialRaw)) apply(window.__tvSocialRaw);
+  else {
+    /* v135: مفيش socialButtons محفوظة — القسم كان بيفضل مخفي على طول، فلينك «تواصلي معنا» مكان بيوصل لحاجة */
+    var tries = 0;
+    var timer = setInterval(function () {
+      tries++;
+      if (Array.isArray(window.__tvSocialRaw)) { clearInterval(timer); apply(window.__tvSocialRaw); return; }
+      if (Array.isArray(window.__tvLatestSettings) && window.__tvLatestSettings.length) { clearInterval(timer); release(); return; }
+      if (tries >= 40) { clearInterval(timer); release(); }
+    }, 150);
+  }
 }());
 </script>
 
