@@ -7733,7 +7733,7 @@ body.tv-sub .reveal,body.tv-sub footer *{opacity:1!important;transform:none!impo
     var isOpen=info.getAttribute('data-pp-open')==='1';
     if(isOpen){
       if(nat>room+2){
-        btn.textContent='عرض أقل';
+        if(btn.textContent!=='عرض أقل') btn.textContent='عرض أقل';
         btn.setAttribute('aria-expanded','true');
         btn.hidden=false;
       } else {
@@ -7744,7 +7744,7 @@ body.tv-sub .reveal,body.tv-sub footer *{opacity:1!important;transform:none!impo
     block.style.height=room+'px';
     if(nat>room+2){
       block.classList.add('tv-pp-clamped');
-      btn.textContent='عرض المزيد';
+      if(btn.textContent!=='عرض المزيد') btn.textContent='عرض المزيد';
       btn.setAttribute('aria-expanded','false');
       btn.hidden=false;
       if(par){
